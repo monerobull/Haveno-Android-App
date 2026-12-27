@@ -1,0 +1,5 @@
+<data-extraction-rules>
+    <!-- A wallet copied to a second device by the system would run twice. Backups are made in the app. -->
+    <cloud-backup><exclude domain="root" path="."/><exclude domain="file" path="."/><exclude domain="sharedpref" path="."/></cloud-backup>
+    <device-transfer><exclude domain="root" path="."/><exclude domain="file" path="."/><exclude domain="sharedpref" path="."/></device-transfer>
+</data-extraction-rules>

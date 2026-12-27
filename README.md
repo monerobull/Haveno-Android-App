@@ -1,0 +1,122 @@
+<div align="center">
+
+# Haveno Android App
+
+**Trade Monero directly with other people, from your phone.**
+
+A native Android app for [Haveno](https://github.com/haveno-dex/haveno), the decentralized Monero exchange.
+No company in the middle, no account to register. Everything runs over Tor.
+
+![Android 10+](https://img.shields.io/badge/Android-10%2B-3ddc84)
+![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff)
+![Haveno 1.15.0](https://img.shields.io/badge/Haveno-1.15.0-ff6600)
+![AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)
+
+<img src="docs/screenshots/offers.png" width="24%" alt="Offer book"> <img src="docs/screenshots/take-offer.png" width="24%" alt="Taking an offer"> <img src="docs/screenshots/trade.png" width="24%" alt="A running trade"> <img src="docs/screenshots/chat.png" width="24%" alt="Chat with the other trader">
+
+<img src="docs/screenshots/create-offer.png" width="24%" alt="Creating an offer"> <img src="docs/screenshots/passphrase.png" width="24%" alt="Passphrase of a private offer"> <img src="docs/screenshots/market.png" width="24%" alt="Market prices"> <img src="docs/screenshots/wallet.png" width="24%" alt="Wallet">
+
+</div>
+
+> [!WARNING]
+> **This is an early version, set up for Monero's test network (stagenet).** Whole trades were tested on a private test network, but not
+> yet over Tor with real waiting times. Do not trust it with money you cannot afford to lose.
+
+## Two ways to use it
+
+- **Everything on your phone.** The app downloads Haveno, Tor and what they need (396 MB, once; 1.6 GB of storage) and runs them itself.
+- **Your own node.** Connect to a Haveno node at home or on a server, over Tor with [Orbot](https://orbot.app). Easy on battery and storage.
+
+You need Android 10 or newer on a 64-bit phone.
+
+## What is new
+
+This app is a complete rewrite of [atsamd21/Haveno-app](https://github.com/atsamd21/Haveno-app). It adds and fixes the following.
+
+### New features
+
+**Trading**
+- Every trade says what to do next, with its steps and deadline
+- Ask to cancel a trade, and accept or decline when the other side asks
+- Send pictures and files in chats
+- Attach the trade chat to a dispute, because the arbitrator does not get it otherwise
+- Any offer can be private, with or without a buyer deposit
+- The passphrase of a private offer is shown right after publishing, with a copy button
+- Copy an offer, for example for a second payment method backed by the same funds
+- One-tap price steps: more for you, or taken faster
+
+**Wallet and market**
+- Scan a QR code to send Monero; an amount in the code is filled in too
+- Copy button for the seed words, which clears the clipboard afterwards
+- Price chart with the daily median, so single odd trades do not distort it
+
+**Safety and information**
+- App lock with fingerprint or screen lock
+- Screenshots are blocked on sensitive pages
+- Notifications say what happened in a trade and open the right page
+- Messages from the network arrive as notifications
+- A trading halt is explained in plain words instead of a technical error
+
+### Fixes
+
+- **Trades do not get lost.** Every trade the app has seen is stored on the phone, encrypted, and stays visible while the node is off
+- Failed trades are listed
+- A trade or chat on screen is only updated by its own trade, so a payment cannot be confirmed on the wrong one
+- One failing request no longer empties the whole trades page
+- If an answer gets lost, the app says "result unknown" instead of hiding the error
+- The node is shut down cleanly, so it can save its data
+- Works with Haveno 1.15.0, which needs a value for taking offers that older clients do not send
+- Every installation has its own random account password
+- Downloads are only used if their checksum matches
+- Android's cloud backup is switched off for the app's data
+
+### For network operators
+
+- One command sets the app up for your network. It reads the trading fees, version and data folder from your own daemon
+- It refuses settings that would hide users' wallets or mix up test and real networks
+- Signed releases and several networks from one copy of the code
+
+See **[OPERATORS.md](OPERATORS.md)**.
+
+### Not there yet
+
+- "Update available" messages from the network are not shown
+- English only
+- No 32-bit phones
+
+## Build it
+
+You need JDK 21 and the Android SDK.
+
+```
+git clone https://github.com/monerobull/Haveno-Android-App
+cd Haveno-Android-App
+./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug
+```
+
+The app is then in `app/build/outputs/apk/debug`.
+
+| Folder | What is in it |
+|---|---|
+| `app` | The Android app: pages, notifications, and running Haveno and Tor on the phone |
+| `core` | Everything that decides what you see about your money, free of Android and covered by tests |
+| `proto` | Haveno's interface, copied unchanged from the daemon |
+| `tools/network.py` | Setup for network operators |
+
+## Thanks and licenses
+
+This app is under the [GNU AGPL v3](LICENSE), like Haveno itself. It is not endorsed by the Haveno developers.
+
+- [Haveno](https://github.com/haveno-dex/haveno), the exchange this app is for (AGPL-3.0)
+- [atsamd21](https://github.com/atsamd21) for the [original app](https://github.com/atsamd21/Haveno-app), and for the builds of the
+  [daemon](https://github.com/atsamd21/haveno), its [Linux environment](https://github.com/atsamd21/rootfs) and
+  [proot](https://github.com/atsamd21/proot) (GPL-2.0) this app uses
+- [Ionicons](https://ionic.io/ionicons) for the icons (MIT)
+
+## Support development
+
+If this app is useful to you, you can support its development with Monero:
+
+```
+83wX6s6CfpwSBAWy7XGZsBamxuhECDmfretTdTjaYkgW7csz89gKpi7c1qQ7nFXLDked45Zc5UrwMLz8css8JnRFCegfTNy
+```

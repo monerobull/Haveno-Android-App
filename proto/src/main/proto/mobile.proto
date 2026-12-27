@@ -1,0 +1,33 @@
+// On-device storage of this app. Not part of the daemon API.
+syntax = "proto3";
+package haveno.mobile;
+
+import "grpc.proto";
+import "pb.proto";
+
+option java_package = "haveno.mobile.store";
+option java_multiple_files = true;
+
+message StoredTrade {
+    io.haveno.protobuffer.TradeInfo info = 1;
+    int32 bucket = 2;
+    int64 seen_at = 3;
+    int64 missing_since = 4; // 0 while the daemon lists the trade
+}
+
+message StoredChat {
+    string trade_id = 1;
+    repeated io.haveno.protobuffer.ChatMessage messages = 2;
+}
+
+message StoredLedger {
+    int32 format = 1;
+    string endpoint_id = 2;
+    repeated StoredTrade trades = 3;
+    repeated io.haveno.protobuffer.Dispute disputes = 4;
+    repeated StoredChat chats = 5;
+    repeated string read_uids = 6;
+    repeated string dismissed_trade_ids = 7;
+    repeated io.haveno.protobuffer.OfferInfo offers = 8; // my own, as last listed
+    repeated io.haveno.protobuffer.OfferInfo lost_offers = 9;
+}

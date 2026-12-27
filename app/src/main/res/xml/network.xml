@@ -1,0 +1,9 @@
+<network-security-config>
+    <!-- Onion services encrypt on their own and have no certificates; the app refuses plain http for anything else. -->
+    <base-config cleartextTrafficPermitted="false"/>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">onion</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

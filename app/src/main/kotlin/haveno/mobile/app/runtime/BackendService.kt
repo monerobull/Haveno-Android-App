@@ -13,6 +13,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import haveno.mobile.app.HavenoApplication
 import haveno.mobile.app.MainActivity
+import haveno.mobile.app.Place
 import haveno.mobile.app.R
 import haveno.mobile.app.data.Mode
 import haveno.mobile.app.session.Link
@@ -26,8 +27,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 /** Keeps the process, and with it the local node, alive while the app is not on screen. */
 class BackendService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -37,13 +42,14 @@ class BackendService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val graph = (application as HavenoApplication).graph
+        val hub = (application as HavenoApplication).hub
         show("Starting", quiet = true)
-        if (graph.settings.now.mode != Mode.Local) { stopSelf(); return }
+        // while the app leaves a network, its node is still there and needs us until it has saved everything
+        if ((hub.place.value as? Place.With)?.graph?.settings?.now?.mode != Mode.Local) { stopSelf(); return }
         wakeLock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "haveno:node").apply { setReferenceCounted(false) }
 
         scope.launch {
-            combine(graph.session.link, graph.session.ledgerState, graph.session.activeOffers) { link, ledger, offers ->
+            hub.place.filterIsInstance<Place.With>().map { it.graph }.distinctUntilChanged().flatMapLatest { graph -> combine(graph.session.link, graph.session.ledgerState, graph.session.activeOffers) { link, ledger, offers ->
                 val trades = ledger.trades.values.count { it.bucket == Bucket.Open && it.missingSince == null && !it.view.finished }
                 val busy = listOfNotNull(
                     "$trades open ${if (trades == 1) "trade" else "trades"}".takeIf { trades > 0 },
@@ -52,7 +58,7 @@ class BackendService : Service() {
                 val text = if (link is Link.Ready) busy.ifEmpty { "Running" } else link.title
                 // the peer and the arbitrator need answers from us; with nothing going on the phone may sleep
                 text to (link !is Link.Ready || trades > 0 || offers > 0)
-            }.distinctUntilChanged().collectLatest { (text, awake) ->
+            } }.distinctUntilChanged().collectLatest { (text, awake) ->
                 show(text, quiet = true)
                 if (!awake) wakeLock?.release()
                 // renewed in time, because a trade can go on for days without any change here
@@ -63,7 +69,7 @@ class BackendService : Service() {
 
     // sticky: if Android needed the memory, it starts us again when it can
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val graph = (application as HavenoApplication).graph
+        val graph = (application as HavenoApplication).hub.graph ?: return START_STICKY // the next network says whether it needs us
         if (graph.settings.now.mode != Mode.Local) return START_NOT_STICKY
         graph.scope.launch { graph.backend.start() }
         return START_STICKY
@@ -96,7 +102,7 @@ class BackendService : Service() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val prefs = (context.applicationContext as HavenoApplication).graph.settings.now
+        val prefs = (context.applicationContext as HavenoApplication).hub.graph?.settings?.now ?: return
         if (prefs.mode == Mode.Local && prefs.keepRunning) runCatching { BackendService.start(context) }
     }
 }

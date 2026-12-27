@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Sets up this app for a Haveno network. See OPERATORS.md.
+"""Sets up the Haveno networks this app offers. See OPERATORS.md.
 
-network.py set RELEASE [--name NAME] [--id APP_ID] [--link URL] [--stagenet] [--data-name NAME] [--other-version] [--file FILE]
+network.py set ID RELEASE [--name NAME] [--stagenet] [--data-name NAME] [--other-version]
+    Adds the network ID to the app, or gives it a newer daemon. ID is a short name of your choice that never changes, like retoswap.
     RELEASE is the GitHub release (…/releases/tag/…) or a folder on a web server with daemon-linux-x86_64.jar and daemon-linux-aarch64.jar.
-    Everything else about the network, like the trading fees, is read out of the daemon. Run it again with a newer release to update.
-network.py show [--file FILE]       what the app is set up for
+    Everything else about the network, like the trading fees, is read out of the daemon.
+network.py show                     which networks the app offers
 network.py key                      makes the key that signs your releases (once; keep a backup)
 """
-import argparse, hashlib, io, json, os, re, secrets, shutil, subprocess, sys, tempfile, urllib.error, urllib.request, zipfile
+import argparse, hashlib, http.client, io, json, os, re, secrets, shutil, subprocess, sys, tempfile, urllib.error, urllib.request, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JARS = {"x86_64": "daemon-linux-x86_64.jar", "arm64-v8a": "daemon-linux-aarch64.jar"}
-HEAD = """# The Haveno network this app is for. Written by tools/network.py, see OPERATORS.md.
+APP = ROOT + "/app.properties"
+HEAD = """# Written by tools/network.py, see OPERATORS.md.
 """
 
 
@@ -22,7 +24,14 @@ def read(path):
 
 
 def get(url, **headers):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "network.py", **headers}), timeout=60)
+    for attempt in range(4):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "network.py", **headers}), timeout=15)
+        except urllib.error.HTTPError:
+            raise
+        except OSError:
+            if attempt == 3:
+                raise
 
 
 def tool(name):
@@ -49,10 +58,17 @@ class Remote(io.RawIOBase):
         if self.at >= self.size:
             return 0
         end = min(self.at + len(buffer), self.size)
-        with get(self.url, Range=f"bytes={self.at}-{end - 1}") as r:
-            if r.status != 206:
-                raise OSError("the server cannot send parts of a file")
-            data = r.read()
+        for attempt in range(3):  # one lost part should not mean starting over
+            try:
+                with get(self.url, Range=f"bytes={self.at}-{end - 1}") as r:
+                    if r.status != 206:
+                        sys.exit("The server cannot send parts of a file")
+                    data = r.read()
+                self.url = r.url  # GitHub sends every request on to another server; the next one goes there directly
+                break
+            except (OSError, http.client.HTTPException) as e:
+                if attempt == 2:
+                    sys.exit(f"Could not read the daemon, the connection broke: {e}")
         buffer[:len(data)] = data
         self.at += len(data)
         return len(data)
@@ -95,6 +111,36 @@ def find(release):
     return found
 
 
+def signed_at(network, found):
+    """Checks the signed list of checksums that comes with the release against networks/ID.asc. Returns when it was signed, or None if the network has no key."""
+    public = f"{ROOT}/networks/{network}.asc"
+    if not os.path.exists(public):
+        return None
+    m = re.match(r"(https://github\.com/[^/]+/[^/]+/releases/download/[^/]+)/", found["x86_64"][0])
+    if not m:
+        sys.exit("The network has a key, but signatures can only be checked for releases on GitHub.")
+    project, tag = re.match(r"https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)", m[1]).groups()
+    with get(f"https://api.github.com/repos/{project}/releases/tags/{tag}") as r:
+        names = [a["name"] for a in json.load(r)["assets"]]
+    lists = [n for n in names if n.endswith(".hashes.sig") and n[:-4] in names]
+    if len(lists) != 1:
+        sys.exit("The release is not signed: it needs one file ending in .hashes and its signature ending in .hashes.sig")
+    with tempfile.TemporaryDirectory() as d:
+        for name, url in (("list.sig", lists[0]), ("list", lists[0][:-4])):
+            with get(f"{m[1]}/{url}") as r, open(f"{d}/{name}", "wb") as f:
+                f.write(r.read())
+        subprocess.run(["gpg", "--batch", "--yes", "-q", "--dearmor", "-o", f"{d}/key.gpg", public], check=True)
+        check = subprocess.run(["gpgv", "--status-fd", "1", "--keyring", f"{d}/key.gpg", f"{d}/list.sig", f"{d}/list"], capture_output=True, text=True)
+        valid = re.search(r"^\[GNUPG:\] VALIDSIG \S+ \S+ (\d+)", check.stdout, re.M)
+        if check.returncode or not valid:
+            sys.exit("The signature of the release is wrong:\n" + check.stderr)
+        lines = [line.strip() for line in open(f"{d}/list") if line.strip()]
+    for abi, jar in JARS.items():
+        if [lines[i + 1] for i, line in enumerate(lines[:-1]) if line == jar] != ["sha256:" + found[abi][2]]:
+            sys.exit(f"The signed list has another checksum for {jar}, or none.")
+    return valid[1]
+
+
 def constants(jar, *classes):
     """The constants of some classes. The daemon is only read, not run."""
     out = {}
@@ -113,32 +159,50 @@ def short(number):
     return f"{float(number):.6f}".rstrip("0").rstrip(".")
 
 
-def show(p):
+def path(network):
+    return f"{ROOT}/networks/{network}.properties"
+
+
+def show(network):
+    p = read(path(network))
+    if not p:
+        return print(f"{network}: networks/{network}.properties is missing")
     def fees(key):
         maker, taker, both = (f"{float(x) * 100:g} %" for x in p[key].split())
         return f"maker {maker}, taker {taker}, maker if the buyer needs no deposit {both}"
-    print(f"""{p['app.name']} ({p['app.id']}), build {p['app.build']}
+    print(f"""{p['name']} ({network})
 network   {p['network']}, Haveno {p['daemon.version']}, data folder {p['haveno.appName']}
 fees      {fees('fee.traditional')}
   crypto  {fees('fee.crypto')}
-daemon    {p['daemon.arm64-v8a.url']}""")
+daemon    {p['daemon.arm64-v8a.url']}
+""")
+
+
+def in_app(network, changed):
+    """Puts the network on the app's list, and raises the build number so that phones accept the update."""
+    text, p = open(APP).read(), read(APP)
+    listed = p["app.networks"].split()
+    if network not in listed:
+        text = text.replace("app.networks=" + p["app.networks"], "app.networks=" + " ".join(listed + [network]))
+    if network not in listed or changed:
+        text = text.replace("app.build=" + p["app.build"], f"app.build={int(p['app.build']) + 1}")
+    with open(APP, "w") as f:
+        f.write(text)
 
 
 def set_up(a):
-    old = read(a.file)
-    app_id, name = a.id or old.get("app.id"), a.name or old.get("app.name")
-    if not app_id or not name:
-        sys.exit("--name and --id are needed the first time")
-    if not re.fullmatch(r"[a-zA-Z]\w*(\.[a-zA-Z]\w*)+", app_id):
-        sys.exit(f"{app_id} is not a valid app id; use something like org.example.haveno")
-    same = app_id == old.get("app.id")
-    if not same and (not a.id or not a.name):
-        sys.exit("a new app needs both --name and --id")
+    if not re.fullmatch(r"[a-z0-9-]+", a.id) or a.id.startswith("custom-"):
+        sys.exit("The id may only have small letters, digits and -, and not start with custom-")
+    old = read(path(a.id))
+    name = a.name or old.get("name")
+    if not name:
+        sys.exit("--name is needed the first time")
     supported = read(ROOT + "/runtime.properties")["daemon.supported"]
     try:
         found = find(a.release)
         url, size, _, file = found["x86_64"]
-        c = constants(file or io.BufferedReader(Remote(url, size), 1 << 18), "haveno/core/trade/HavenoUtils", "haveno/common/app/Version", "haveno/core/app/HavenoExecutable")
+        c = constants(file or io.BufferedReader(Remote(url, size), 1 << 20), "haveno/core/trade/HavenoUtils", "haveno/common/app/Version", "haveno/core/app/HavenoExecutable")
+        signed = signed_at(a.id, found)
     except urllib.error.HTTPError as e:
         sys.exit(f"Not found: {e.url}. Copy the address of the release page from the browser." if e.code == 404 else f"Could not read the daemon: {e}")
     except (urllib.error.URLError, zipfile.BadZipFile, OSError) as e:
@@ -147,34 +211,39 @@ def set_up(a):
         version = c["VERSION"]
         fees = {kind: " ".join(short(c[key]) for key in (f"MAKER_FEE_PCT_{kind}", f"TAKER_FEE_PCT_{kind}", f"MAKER_FEE_FOR_TAKER_WITHOUT_DEPOSIT_PCT_{kind}"))
                 for kind in ("TRADITIONAL", "CRYPTO")}
-        data_name = a.data_name or (old["haveno.appName"] if same else c["DEFAULT_APP_NAME"])
+        data_name = a.data_name or old.get("haveno.appName") or c["DEFAULT_APP_NAME"]
     except KeyError as e:
         sys.exit(f"This daemon has no {e}; its version is probably too different from {supported}")
     if version != supported and not a.other_version:
         sys.exit(f"This daemon is version {version}, the app is made for {supported}. Taking part with another version can break trades. "
                  "Update the app first, or add --other-version to try it.")
-    if same and data_name != old["haveno.appName"]:
-        sys.exit("Another data folder would hide the wallets of everyone who uses the app. Only a new app (--id) can have one.")
+    if old and data_name != old["haveno.appName"]:
+        sys.exit("Another data folder would hide the wallets of everyone who uses this network. Only a new network can have one.")
     network = "XMR_STAGENET" if a.stagenet else "XMR_MAINNET"
-    if same and network != old["network"]:
-        sys.exit(f"This app is for {old['network']}." + (" Add --stagenet." if old["network"] == "XMR_STAGENET" else " A test network needs an own --id."))
+    if old and network != old["network"]:
+        sys.exit(f"{a.id} is for {old['network']}." + (" Add --stagenet." if old["network"] == "XMR_STAGENET" else " A test network needs an id of its own."))
     changed = any(old.get(f"daemon.{abi}.sha256") != f[2] for abi, f in found.items())
-    p = {
-        "app.id": app_id, "app.name": name, "app.link": a.link or (old.get("app.link") if same else None) or re.sub(r"/releases/.*", "", a.release),
-        "app.build": str(int(old.get("app.build", 1)) + (1 if changed else 0)) if same else "1",
-        "network": network, "haveno.appName": data_name, "fee.traditional": fees["TRADITIONAL"], "fee.crypto": fees["CRYPTO"], "daemon.version": version,
-    }
+    if signed and int(signed) < int(old.get("daemon.signed", 0)):
+        sys.exit("This release was signed before the one the app has. Phones would not accept it.")
+    p = {"name": name, "network": network, "haveno.appName": data_name, "haveno.ownName": c["DEFAULT_APP_NAME"], "fee.traditional": fees["TRADITIONAL"], "fee.crypto": fees["CRYPTO"], "daemon.version": version}
+    # networks do not always raise the version inside for a small fix; the app compares releases by this number
+    number = re.search(r"\d+(\.\d+){1,3}", found["x86_64"][0].split("/")[-2])
+    p["daemon.release"] = number[0] if number else version
+    if signed:
+        p["daemon.signed"] = signed
     for abi, (url, size, sha, _) in found.items():
         p |= {f"daemon.{abi}.url": url, f"daemon.{abi}.bytes": str(size), f"daemon.{abi}.sha256": sha}
     notes = {
-        "app.build": "Android only installs an update with a higher number",
-        "haveno.appName": "folder of the daemon's data, also inside a backup; never change it for an app that people use",
+        "haveno.appName": "folder of the daemon's data, also inside a backup; never change it for a network that people use",
         "fee.traditional": "share of the amount: maker, taker, maker if the buyer needs no deposit. Must be what the daemon charges",
+        "haveno.ownName": "what the daemon calls itself",
+        "daemon.signed": "when the network signed this daemon; the app does not accept one that was signed earlier",
         "daemon.version": "downloads are only used if their SHA-256 matches",
     }
-    with open(a.file, "w") as f:
+    with open(path(a.id), "w") as f:
         f.write(HEAD + "".join(("\n# " + notes[k] + "\n" if k in notes else "") + f"{k}={v}\n" for k, v in p.items()))
-    show(p)
+    in_app(a.id, changed)
+    show(a.id)
 
 
 def key():
@@ -195,19 +264,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="what", required=True)
     s = sub.add_parser("set")
+    s.add_argument("id")
     s.add_argument("release")
-    for option in ("--name", "--id", "--link", "--data-name"):
+    for option in ("--name", "--data-name"):
         s.add_argument(option)
     s.add_argument("--stagenet", action="store_true")
     s.add_argument("--other-version", action="store_true")
-    for x in (s, sub.add_parser("show")):
-        x.add_argument("--file", default=ROOT + "/network.properties")
+    sub.add_parser("show")
     sub.add_parser("key")
     a = parser.parse_args()
     if a.what == "set":
         set_up(a)
     elif a.what == "show":
-        show(read(a.file))
+        for network in read(APP)["app.networks"].split():
+            show(network)
     else:
         key()
 

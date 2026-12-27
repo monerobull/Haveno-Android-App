@@ -1,0 +1,10 @@
+# Haveno versions that work with this app. The app reads this file from the main branch before it offers an update.
+# It decides only whether a version works. The daemon itself always comes from the network, and is checked against the network's signature.
+#
+#   1.16            1.16.0 and every 1.16.x
+#   1.17 needs 2    only for apps with app.interface=2 or higher in runtime.properties
+#   !1.16.2         not this one, although 1.16 is approved
+#
+# Before adding a version: compare its grpc.proto and pb.proto with the module proto, and play the test trades against its daemon.
+
+1.15

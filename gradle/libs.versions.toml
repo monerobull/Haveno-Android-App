@@ -20,6 +20,8 @@ zxing = "3.6.0"
 camera = "1.7.0"
 commonsCompress = "1.28.0"
 junit = "4.13.2"
+json = "20250517"
+bouncycastle = "1.87"
 
 [libraries]
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -50,6 +52,8 @@ camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
 zxing = { module = "com.google.zxing:core", version.ref = "zxing" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompress" }
 desugar = { module = "com.android.tools:desugar_jdk_libs_nio", version.ref = "desugar" }
+bouncycastle-pgp = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "bouncycastle" }
+json = { module = "org.json:json", version.ref = "json" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

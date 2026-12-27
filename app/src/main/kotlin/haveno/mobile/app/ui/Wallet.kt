@@ -157,7 +157,7 @@ fun ReceiveScreen() {
             SideButton("Share", Modifier.weight(1f)) { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, address), null)) }
         }
         Body("A new address is made each time you open this, so payments cannot be linked. Older ones keep working.", color = palette.soft)
-        if (haveno.mobile.app.BuildConfig.NETWORK != "XMR_MAINNET") Notice("This is a test network. Do not send real Monero here; it would be lost.", Mood.Warn)
+        if (LocalGraph.current.network.test) Notice("This is a test network. Do not send real Monero here; it would be lost.", Mood.Warn)
     }
 }
 

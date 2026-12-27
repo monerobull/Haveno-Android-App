@@ -19,8 +19,20 @@ No company in the middle, no account to register. Everything runs over Tor.
 </div>
 
 > [!WARNING]
-> **This is an early version, set up for Monero's test network (stagenet).** Whole trades were tested on a private test network, but not
+> **This is an early version.** Whole trades were tested on a private test network, but not
 > yet over Tor with real waiting times. Do not trust it with money you cannot afford to lose.
+
+## Pick your network
+
+On the first start you pick a Haveno network: **RetoSwap (Mainnet)**, **Haveno (Testnet)**, or your own by the link to its daemon. The app opens that one from
+then on. You can switch under *More → Network*: every network has its own Monero wallet, trades, accounts and backups, and only one runs at a time.
+
+**This app is not affiliated with any Haveno network.**
+
+## Updates of Haveno
+
+Networks release new versions of Haveno more often than this app changes. Under *More → Haveno version* the app offers them once they are known to work with it, and
+installs them when you say so. Daemons of RetoSwap are only accepted with RetoSwap's signature. There is no way back to an older version, so make a backup first.
 
 ## Two ways to use it
 
@@ -72,15 +84,15 @@ This app is a complete rewrite of [atsamd21/Haveno-app](https://github.com/atsam
 
 ### For network operators
 
-- One command sets the app up for your network. It reads the trading fees, version and data folder from your own daemon
+- People can add your network by the link to its daemon, or you ship it on the list
+- One command puts your network on the list. It reads the trading fees, version and data folder from your own daemon
 - It refuses settings that would hide users' wallets or mix up test and real networks
-- Signed releases and several networks from one copy of the code
+- Signed releases of your own app
 
 See **[OPERATORS.md](OPERATORS.md)**.
 
 ### Not there yet
 
-- "Update available" messages from the network are not shown
 - English only
 - No 32-bit phones
 
@@ -101,7 +113,9 @@ The app is then in `app/build/outputs/apk/debug`.
 | `app` | The Android app: pages, notifications, and running Haveno and Tor on the phone |
 | `core` | Everything that decides what you see about your money, free of Android and covered by tests |
 | `proto` | Haveno's interface, copied unchanged from the daemon |
+| `networks` | The networks on the list; which of them the app has is in `app.properties` |
 | `tools/network.py` | Setup for network operators |
+| `approved-versions.txt` | The Haveno versions that work with the app; every installed app reads it before it offers an update |
 
 ## Thanks and licenses
 

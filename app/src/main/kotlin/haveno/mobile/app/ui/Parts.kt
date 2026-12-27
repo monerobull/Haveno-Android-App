@@ -284,12 +284,12 @@ fun OpNotice(op: Op?, onDismiss: () -> Unit) {
 @Composable
 fun Entry(
     value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, hint: String? = null, error: String? = null,
-    keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, suffix: String? = null, style: TextStyle = MaterialTheme.typography.bodyLarge,
+    keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, most: Int = Int.MAX_VALUE, suffix: String? = null, style: TextStyle = MaterialTheme.typography.bodyLarge,
     keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
     trailing: (@Composable () -> Unit)? = null, enabled: Boolean = true,
 ) = OutlinedTextField(
     value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, isError = error != null, enabled = enabled,
-    supportingText = (error ?: hint)?.let { { Text(it) } }, singleLine = lines == 1, minLines = lines, textStyle = style.figures(),
+    supportingText = (error ?: hint)?.let { { Text(it) } }, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else most, textStyle = style.figures(),
     suffix = suffix?.let { { Text(it, color = palette.soft) } }, keyboardOptions = keyboardOptions, trailingIcon = trailing, shape = RoundedCornerShape(12.dp),
 )
 

@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import haveno.mobile.app.BuildConfig
 import haveno.mobile.app.R
 import haveno.mobile.app.session.Op
 import haveno.mobile.core.client.DaemonError
@@ -126,7 +125,7 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
     }
     val privateNoDeposit = selling && private && noDeposit
     val funds = amount?.let {
-        val (maker, _, makerForBoth) = if (crypto) BuildConfig.FEE_CRYPTO else BuildConfig.FEE_TRADITIONAL
+        val (maker, _, makerForBoth) = if (crypto) LocalGraph.current.network.crypto else LocalGraph.current.network.traditional
         OfferMath.toMake(side, it, deposit / 100.0, if (privateNoDeposit) makerForBoth else maker)
     }
     val short = clone == null && edit == null && funds != null && (balances.value?.availableBalance ?: Long.MAX_VALUE) < funds.total

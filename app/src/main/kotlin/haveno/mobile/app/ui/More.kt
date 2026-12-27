@@ -41,6 +41,7 @@ import haveno.mobile.app.session.Link
 import haveno.mobile.app.session.Op
 import haveno.mobile.core.client.DaemonError
 import haveno.mobile.core.client.HavenoClient
+import haveno.mobile.core.network.Update
 import haveno.mobile.core.trade.Bucket
 import haveno.proto.grpc.UrlConnection
 import java.io.File
@@ -54,6 +55,7 @@ fun MoreScreen() {
     val nav = LocalNav.current
     val link by graph.session.link.collectAsStateWithLifecycle()
     val prefs by graph.settings.state.collectAsStateWithLifecycle()
+    val update by graph.updates.state.collectAsStateWithLifecycle()
     ListPage("More") {
         item {
             Group {
@@ -70,7 +72,12 @@ fun MoreScreen() {
         }
         item {
             Group {
+                LinkRow(R.drawable.ic_people_outline, "Network", graph.network.title) { nav.navigate("network") }; Line()
                 LinkRow(if (prefs.mode == Mode.Remote) R.drawable.ic_link_outline else R.drawable.ic_phone_portrait_outline, "Connection", link.title) { nav.navigate("connection") }; Line()
+                if (prefs.mode == Mode.Local) {
+                    val new = update.found as? Update.Ready
+                    LinkRow(R.drawable.ic_refresh, "Haveno version", if (new != null) "${new.version} is available" else graph.network.release, badge = if (new != null) "New" else null) { nav.navigate("update") }; Line()
+                }
                 LinkRow(R.drawable.ic_server_outline, "Monero nodes", "Where the wallet gets the blockchain from") { nav.navigate("nodes") }; Line()
                 LinkRow(R.drawable.ic_document_text_outline, "Log", "For finding problems") { nav.navigate("logs") }; Line()
                 LinkRow(R.drawable.ic_information_circle_outline, "About") { nav.navigate("about") }
@@ -116,7 +123,7 @@ fun ConnectionScreen() {
         if (local) {
             BatteryPanel()
             if (now !is Link.Off) Group { LinkRow(R.drawable.ic_power_outline, "Stop Haveno", "Saves everything and goes offline until you start it again", mood = Mood.Bad) { stopping = true } }
-            Small("Haveno ${BuildConfig.DAEMON_VERSION} runs on this phone. It starts again after a reboot unless you stop it.")
+            Small("Haveno ${graph.network.release} runs on this phone. It starts again after a reboot unless you stop it.")
         } else Group {
             LinkRow(R.drawable.ic_create_outline, "Change address or password", prefs.remoteUrl) { editing = true }
         }
@@ -126,8 +133,8 @@ fun ConnectionScreen() {
         }
     }
     if (stopping) {
-        val open = ledger.trades.values.count { it.bucket == Bucket.Open && it.missingSince == null && !it.view.finished }
-        Confirm("Stop Haveno?", (if (open > 0) "You have $open open ${if (open == 1) "trade" else "trades"}. They do not move on while Haveno is stopped, and their deadlines keep running. " else "") + "Your offers go offline until you start it again.", "Stop", { stopping = false }, danger = open > 0) { graph.stopNode() }
+        val open = ledger.openTrades()
+        Confirm("Stop Haveno?", openTradesText(open) + (if (open > 0) "They do not move on while Haveno is stopped, and their deadlines keep running. " else "") + "Your offers go offline until you start it again.", "Stop", { stopping = false }, danger = open > 0) { graph.stopNode() }
     }
 }
 
@@ -215,11 +222,12 @@ fun BackupScreen() {
     }
     if (shown) Secret()
     ScrollPage("Backup", { nav.popBackStack() }, bottom = {
-        MainButton((op as? Op.Running)?.label ?: "Save backup file", enabled = connected(), busy = op is Op.Running) { saved = false; create.launch("haveno-backup-${LocalDate.now()}.zip") }
+        MainButton((op as? Op.Running)?.label ?: "Save backup file", enabled = connected(), busy = op is Op.Running) { saved = false; create.launch("haveno-backup-${graph.network.name.filter(Char::isLetterOrDigit).lowercase()}-${LocalDate.now()}.zip") }
     }) {
         OpNotice(op) { graph.session.operations.clear(key) }
         if (op is Op.Running) Notice("Haveno first closes the wallet, which can take a few minutes. Leave the app installed and running; you can look at other screens.", Mood.Accent, "Making the backup")
         if (saved) Notice("Move the file somewhere outside this phone.", Mood.Good, "Backup saved")
+        Notice("This backup covers only the currently selected network (${graph.network.name}).", Mood.Warn)
         Body("The file holds your trades, disputes, payment accounts and wallet. Make a new one whenever a trade starts, because older files do not contain it.")
         if (ledger.trades.values.any { it.bucket == Bucket.Open && !it.view.finished }) Notice("You have open trades. A backup taken now can bring them back.", Mood.Accent)
         Panel {
@@ -231,7 +239,7 @@ fun BackupScreen() {
                 if (shown) shown = false else if (activity.canLock) activity.authenticate("Show the account password") { shown = true } else shown = true
             }
         }
-        Small("The account is locked for a moment while the backup is made. To restore one, install the app fresh and choose “Restore a backup file”.")
+        Small("The account is locked for a moment while the backup is made. To restore one, install the app fresh, pick ${graph.network.name} and choose “Restore a backup file”.")
     }
 }
 
@@ -240,7 +248,7 @@ fun SecurityScreen() {
     val graph = LocalGraph.current
     val nav = LocalNav.current
     val activity = LocalContext.current as MainActivity
-    val prefs by graph.settings.state.collectAsStateWithLifecycle()
+    val settings by graph.hub.settings.state.collectAsStateWithLifecycle()
     var problem by remember { mutableStateOf<String?>(null) }
     var first by remember { mutableStateOf("") }; var second by remember { mutableStateOf("") }
     val key = "password"; val op = operation(key)
@@ -248,8 +256,8 @@ fun SecurityScreen() {
     OnDone(key) { first = ""; second = ""; changed = true }
     ScrollPage("Security", { nav.popBackStack() }) {
         Panel {
-            Toggle("Lock the app", if (activity.canLock) "Ask for your fingerprint, face or phone PIN" else "Set a screen lock on your phone first", prefs.appLock, enabled = activity.canLock || prefs.appLock) { on ->
-                activity.authenticate(if (on) "Turn the app lock on" else "Turn the app lock off", { problem = it }) { problem = null; graph.settings.update { copy(appLock = on) } }
+            Toggle("Lock the app", if (activity.canLock) "Ask for your fingerprint, face or phone PIN" else "Set a screen lock on your phone first", settings.appLock, enabled = activity.canLock || settings.appLock) { on ->
+                activity.authenticate(if (on) "Turn the app lock on" else "Turn the app lock off", { problem = it }) { problem = null; graph.hub.settings.setAppLock(on) }
             }
             problem?.let { Small(it, color = palette.bad) }
         }
@@ -312,10 +320,11 @@ fun AboutScreen() {
         Panel {
             Fact("App", BuildConfig.VERSION_NAME)
             Fact("Haveno node", version ?: "not connected")
-            Fact("Network", if (BuildConfig.NETWORK == "XMR_MAINNET") "Monero" else "Monero stagenet (test money)")
+            Fact("Network", graph.network.title)
         }
         Body("Haveno is free software for trading Monero without a company in between. This app shows and controls a Haveno node; nobody operates it for you.", color = palette.soft)
         Group { LinkRow(R.drawable.ic_link_outline, "Project page", BuildConfig.APP_LINK.substringAfter("://")) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.APP_LINK))) } } }
+        Notice(NOT_AFFILIATED)
         Small("Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone.")
     }
 }

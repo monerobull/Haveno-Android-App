@@ -3,10 +3,12 @@ package haveno.mobile.app.runtime
 import android.app.ActivityManager
 import android.content.Context
 import haveno.mobile.app.BuildConfig
+import haveno.mobile.app.data.Mode
 import haveno.mobile.app.data.Settings
 import haveno.mobile.core.client.DaemonError
 import haveno.mobile.core.client.Endpoint
 import haveno.mobile.core.client.HavenoClient
+import haveno.mobile.core.network.Network
 import java.io.File
 import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
@@ -32,8 +34,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Installs, starts, supervises and cleanly stops the Haveno daemon on this phone. */
-class LocalBackend(context: Context, private val settings: Settings, private val scope: CoroutineScope, private val log: LogBook) {
+/** Installs, starts, supervises and cleanly stops the Haveno daemon of one network on this phone. */
+class LocalBackend(
+    context: Context, private val network: Network, folder: File, private val settings: Settings,
+    private val scope: CoroutineScope, private val log: LogBook,
+) {
 
     sealed interface State {
         data object Stopped : State
@@ -48,22 +53,26 @@ class LocalBackend(context: Context, private val settings: Settings, private val
 
     private val _state = MutableStateFlow<State>(State.Stopped)
     val state: StateFlow<State> = _state
-    val installer = Installer(context.filesDir)
+    val installer = Installer(context.filesDir, folder, network)
     private val proot = Proot(File(context.applicationInfo.nativeLibraryDir), installer)
     private val memoryMb = ActivityManager.MemoryInfo().also { (context.getSystemService(ActivityManager::class.java)).getMemoryInfo(it) }.totalMem / 1_000_000
     private val lifecycle = Mutex()
     private var job: Job? = null
+    private var closed = false
     private val retry = Channel<Unit>(Channel.CONFLATED)
 
     val endpoint get() = Endpoint.Local(API_PORT, settings.apiPassword)
 
     suspend fun start() = lifecycle.withLock {
+        // the wish to start may have waited here while the user turned to another network
+        if (closed || settings.now.mode != Mode.Local) return@withLock
         if (job?.isActive == true) { retry.trySend(Unit); return@withLock }
         job = scope.launch(Dispatchers.IO) { supervise() }
     }
 
-    /** Lets the daemon save and say goodbye before anything is killed. */
-    suspend fun stop() = lifecycle.withLock {
+    /** Lets the daemon save and say goodbye before anything is killed. After [forGood] it cannot be started again, so another network's can. */
+    suspend fun stop(forGood: Boolean = false) = lifecycle.withLock {
+        if (forGood) closed = true
         val running = job
         job = null
         if (running?.isActive != true && _state.value == State.Stopped) return@withLock
@@ -174,7 +183,7 @@ class LocalBackend(context: Context, private val settings: Settings, private val
         return proot.start(
             "java", "-Xmx${heap}m", "-jar", "/home/daemon/daemon.jar",
             "--useTorForXmr=" + if (settings.now.moneroOverTor) "on" else "after_sync",
-            "--userDataDir=/home/data", "--appName=${BuildConfig.HAVENO_APP_NAME}", "--baseCurrencyNetwork=${BuildConfig.NETWORK}",
+            "--userDataDir=/home/data", "--appName=${network.dataName}", "--baseCurrencyNetwork=${network.currencyNetwork}",
             "--logLevel=INFO", "--maxMemory=${heap * 6 / 10}", "--disableRateLimits=true", "--ignoreLocalXmrNode=true",
             "--useDevPrivilegeKeys=false", "--nodePort=$NODE_PORT", "--apiPort=$API_PORT", "--apiPassword=${settings.apiPassword}",
             "--passwordRequired=true", "--useNativeXmrWallet=true",
@@ -232,19 +241,11 @@ class LocalBackend(context: Context, private val settings: Settings, private val
 
     private fun sweep() = Proot.kill(Proot.running().keys)
 
-    /** Removes the node with everything it stored. Only for starting over. */
-    suspend fun erase() {
-        stop()
-        withContext(Dispatchers.IO) { Installer.deleteTree(File(installer.home, "data")); Installer.deleteTree(File(installer.home, "tor")) }
-    }
-
-    val hasData: Boolean get() = File(installer.home, "data/${BuildConfig.HAVENO_APP_NAME}").exists()
-
     companion object {
         // different from the legacy app, so both can run side by side
-        const val API_PORT = 3211
-        const val SOCKS_PORT = 9160
-        const val CONTROL_PORT = 9161
-        const val NODE_PORT = 9998
+        const val API_PORT = 3211 + BuildConfig.PORT_OFFSET
+        const val SOCKS_PORT = 9160 + BuildConfig.PORT_OFFSET
+        const val CONTROL_PORT = 9161 + BuildConfig.PORT_OFFSET
+        const val NODE_PORT = 9998 + BuildConfig.PORT_OFFSET
     }
 }

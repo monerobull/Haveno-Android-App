@@ -65,11 +65,11 @@ class Notifier(private val context: Context) {
     }
 
     /** The daemon reports the same message again after every start; it is announced once. */
-    fun showNetworkMessage(alert: protobuf.Alert) {
+    fun showNetworkMessage(alert: protobuf.Alert, network: String) {
         if (!allowed || alert.message.isBlank()) return
         val seen = context.getSharedPreferences("notifier", Context.MODE_PRIVATE)
-        if (seen.getString("networkMessage", null) == alert.signatureAsBase64) return
-        seen.edit().putString("networkMessage", alert.signatureAsBase64).apply()
+        if (seen.getString("networkMessage.$network", null) == alert.signatureAsBase64) return
+        seen.edit().putString("networkMessage.$network", alert.signatureAsBase64).apply()
         post(MESSAGES, "offers", "Message from the Haveno network", alert.message, "Message from the Haveno network", tag = NETWORK)
     }
 
@@ -78,6 +78,21 @@ class Notifier(private val context: Context) {
         manager.cancel(route, ID)
         // the system reports the cancelled one for a moment, so leave it out by hand
         if (manager.activeNotifications.none { it.id == ID && it.tag != route }) manager.cancel(SUMMARY_ID)
+    }
+
+    /** Once for every version. */
+    fun showUpdate(version: String, network: haveno.mobile.core.network.Network) {
+        if (!allowed) return
+        val seen = context.getSharedPreferences("notifier", Context.MODE_PRIVATE)
+        if (seen.getString("update.${network.id}", null) == version) return
+        seen.edit().putString("update.${network.id}", version).apply()
+        post(MESSAGES, "update", "Haveno $version is available", "${network.name} has a new version. Your node runs ${network.release}.", "A new Haveno version is available")
+    }
+
+    /** Takes back all news, because their trades cannot be opened while another network is in use. */
+    fun forget() {
+        visibleRoute = null
+        manager.activeNotifications.filter { it.id == ID || it.id == SUMMARY_ID }.forEach { manager.cancel(it.tag, it.id) }
     }
 
     private fun opening(route: String) = PendingIntent.getActivity(

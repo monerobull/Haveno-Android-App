@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import haveno.mobile.app.R
 import haveno.mobile.core.money.Fiat
 import haveno.mobile.app.session.HALTED
+import haveno.mobile.core.network.Update
 import haveno.mobile.app.session.Link
 import haveno.mobile.core.offer.OfferMath
 import haveno.mobile.core.trade.Side
@@ -54,6 +55,7 @@ fun OffersScreen() {
     val ledger by session.ledgerState.collectAsStateWithLifecycle()
     val alert by session.alert.state.collectAsStateWithLifecycle()
     val prefs by graph.settings.state.collectAsStateWithLifecycle()
+    val update by graph.updates.state.collectAsStateWithLifecycle()
     val halted by session.tradingHalted.collectAsStateWithLifecycle()
     val connected = connected()
     val link by session.link.collectAsStateWithLifecycle()
@@ -97,6 +99,7 @@ fun OffersScreen() {
                 alert.value?.takeIf { it.message.isNotBlank() && !it.isUpdateInfo && it.signatureAsBase64 != prefs.messageRead }?.let { message ->
                     item { Notice(message.message, Mood.Warn, "Message from the Haveno network", "Understood") { graph.settings.update { copy(messageRead = message.signatureAsBase64) } } }
                 }
+                (update.found as? Update.Ready)?.let { new -> item { Notice("Your node runs ${graph.network.release}.", Mood.Accent, "Haveno ${new.version} is available", "Show") { nav.navigate("update") } } }
                 if (halted) item { Notice(HALTED, Mood.Bad, "Trading is stopped") }
                 if (ledger.lostOffers.isNotEmpty()) item {
                     Notice(lostOffersText(ledger.lostOffers.values), Mood.Warn, lostOffersTitle(ledger.lostOffers.size), "Understood") {

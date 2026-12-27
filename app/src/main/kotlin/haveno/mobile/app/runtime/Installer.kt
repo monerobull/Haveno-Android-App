@@ -3,6 +3,9 @@ package haveno.mobile.app.runtime
 import android.os.Build
 import android.system.Os
 import haveno.mobile.app.BuildConfig
+import haveno.mobile.core.network.DaemonJar
+import haveno.mobile.core.network.Download
+import haveno.mobile.core.network.Network
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -23,84 +26,120 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 
-/** A pinned download from network.properties. */
-data class Artifact(val name: String, val url: String, val bytes: Long, val sha256: String) {
-    companion object {
-        private fun pick(name: String, entries: Array<String>): Artifact? = Build.SUPPORTED_64_BIT_ABIS.firstNotNullOfOrNull { abi ->
-            entries.map { it.split('|') }.firstOrNull { it[0] == abi }
-        }?.let { (_, url, bytes, sha) -> Artifact(name, url, bytes.toLong(), sha) }
+/** Something the node needs to run. */
+data class Artifact(val name: String, val file: Download) {
+    /** Tells this file from every other one, also from its own newer versions. */
+    val id get() = file.sha256 ?: ("unchecked " + file.url)
 
-        val daemon = pick("Haveno", BuildConfig.DAEMON)
-        val rootfs = pick("Linux environment", BuildConfig.ROOTFS)
-        val supported get() = daemon != null && rootfs != null
-        val downloadBytes get() = (daemon?.bytes ?: 0) + (rootfs?.bytes ?: 0)
+    companion object {
+        /** What the daemon calls processors like the one in this phone. Null if there is no daemon for it. */
+        val abi: String? = Build.SUPPORTED_64_BIT_ABIS.firstOrNull { it in Network.ABIS }
+        val rootfs: Artifact? = BuildConfig.ROOTFS.map { it.split('|') }.firstOrNull { it[0] == abi }?.let { (_, url, bytes, sha) -> Artifact("Linux environment", Download(url, bytes.toLong(), sha)) }
+        val supported get() = abi != null
         /** Downloads plus the unpacked environment plus room for the wallet to grow. */
-        const val SPACE_NEEDED = 1_600_000_000L
+        private const val SPACE_FIRST = 1_600_000_000L
+        /** For another network: its daemon and its wallet. */
+        private const val SPACE_NEXT = 600_000_000L
+        fun space(first: Boolean) = if (first) SPACE_FIRST else SPACE_NEXT
+        fun spaceText(first: Boolean) = if (first) "1.6 GB" else "600 MB"
     }
 }
 
-class NotEnoughSpace : IOException("Not enough free storage. Haveno needs about 1.6 GB.")
+class NotEnoughSpace(first: Boolean) : IOException("Not enough free storage. Haveno needs about ${Artifact.spaceText(first)}.")
 
-/** Fetches and unpacks what the local node runs on. Interrupted downloads continue; nothing unverified is ever used. */
-class Installer(private val root: File) {
-    val rootfs = File(root, "rootfs")
-    val home = File(root, "home")
-    val tmp = File(root, "tmp")
+/**
+ * Fetches and unpacks what the local node runs on. Interrupted downloads continue; nothing unverified is ever used.
+ * The Linux environment in [shared] is the same for all networks. The daemon and its data are in [own], which no other network uses.
+ */
+class Installer(private val shared: File, private val own: File, private val network: Network) {
+    val rootfs = File(shared, "rootfs")
+    val home = File(own, "home")
+    val tmp = File(shared, "tmp")
     val daemonJar = File(home, "daemon/daemon.jar")
-    private val downloads = File(root, "downloads")
+    private val downloads = File(shared, "downloads")
     private val http by lazy { OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build() }
+    private val daemonArtifact = network.daemon[Artifact.abi]?.let { Artifact("Haveno", it) }
 
-    private fun stamp(artifact: Artifact) = File(root, "installed-" + artifact.name.lowercase().replace(' ', '-'))
-    private fun installed(artifact: Artifact, content: File) =
-        content.exists() && stamp(artifact).run { exists() && readText() == artifact.sha256 }
+    private val daemonStamp = File(own, "installed-haveno")
+    private val rootfsStamp = File(shared, "installed-linux-environment")
+    private fun installed(artifact: Artifact, content: File, stamp: File) = content.exists() && stamp.exists() && stamp.readText() == artifact.id
+    private val haveDaemon get() = daemonArtifact != null && installed(daemonArtifact, daemonJar, daemonStamp)
+    private val haveRootfs get() = Artifact.rootfs != null && installed(Artifact.rootfs, rootfs, rootfsStamp)
 
-    val complete: Boolean get() =
-        Artifact.supported && installed(Artifact.rootfs!!, rootfs) && installed(Artifact.daemon!!, daemonJar)
+    private fun missing() = listOfNotNull(daemonArtifact.takeIf { !haveDaemon }, Artifact.rootfs.takeIf { !haveRootfs })
+    /** What still has to be loaded for this network. */
+    val downloadBytes: Long get() = missing().sumOf { it.file.bytes }
+    /** Whether nothing was set up on this phone yet, for any network. */
+    val first: Boolean get() = !haveRootfs
 
     suspend fun install(onDownload: (what: String, done: Long, total: Long) -> Unit, onUnpack: () -> Unit) = withContext(Dispatchers.IO) {
-        val daemon = Artifact.daemon
+        val daemon = daemonArtifact
         val rootfsArtifact = Artifact.rootfs
         if (daemon == null || rootfsArtifact == null) throw IOException("This phone's processor is not supported. Haveno needs a 64-bit phone.")
         listOf(home, tmp, downloads, daemonJar.parentFile!!).forEach { it.mkdirs() }
-        if (complete) return@withContext
-        if (!installed(rootfsArtifact, rootfs) && root.usableSpace + downloaded() < Artifact.SPACE_NEEDED) throw NotEnoughSpace()
+        if (haveDaemon && haveRootfs) return@withContext
+        val begun = missing().sumOf { partial(it).length() }
+        if ((!haveRootfs || !daemonJar.exists()) && shared.usableSpace + begun < Artifact.space(first)) throw NotEnoughSpace(first)
 
-        val total = listOf(rootfsArtifact to rootfs, daemon to daemonJar).filter { !installed(it.first, it.second) }.sumOf { it.first.bytes }
+        val total = downloadBytes
         var before = 0L
-        if (!installed(daemon, daemonJar)) {
+        if (!haveDaemon) {
             val file = download(daemon) { onDownload(daemon.name, it, total) }
-            before = daemon.bytes
-            stamp(daemon).delete()
+            before = daemon.file.bytes
+            daemonStamp.delete()
             Files.move(file.toPath(), daemonJar.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-            stamp(daemon).writeText(daemon.sha256)
+            daemonStamp.writeText(daemon.id)
         }
-        if (!installed(rootfsArtifact, rootfs)) {
+        if (!haveRootfs) {
             val file = download(rootfsArtifact) { onDownload(rootfsArtifact.name, before + it, total) }
             onUnpack()
-            val unpacked = File(root, "rootfs.new")
+            val unpacked = File(shared, "rootfs.new")
             deleteTree(unpacked)
             unpack(file, unpacked)
-            stamp(rootfsArtifact).delete()
+            rootfsStamp.delete()
             deleteTree(rootfs)
             if (!unpacked.renameTo(rootfs)) throw IOException("Could not move the unpacked files into place")
-            stamp(rootfsArtifact).writeText(rootfsArtifact.sha256)
+            rootfsStamp.writeText(rootfsArtifact.id)
             file.delete()
         }
     }
 
-    private fun downloaded(): Long = downloads.listFiles()?.sumOf { it.length() } ?: 0
-
-    private suspend fun download(artifact: Artifact, onProgress: (Long) -> Unit): File {
-        val file = File(downloads, artifact.sha256)
-        repeat(2) {
-            fetchRest(artifact, file, onProgress)
-            if (sha256(file) == artifact.sha256) return file
-            file.delete() // damaged or not what was promised: once more from the start
-        }
-        throw IOException("The download of ${artifact.name} is not the expected file and was discarded")
+    /** Loads the daemon, while an older one may still be running. [install] then finds it. Returns the network with the checksum of what was loaded. */
+    suspend fun prepare(onDownload: (done: Long, total: Long) -> Unit): Network = withContext(Dispatchers.IO) {
+        val daemon = daemonArtifact ?: throw IOException("This phone's processor is not supported.")
+        downloads.mkdirs()
+        if (shared.usableSpace + partial(daemon).length() < daemon.file.bytes + 200_000_000) throw IOException("Not enough free storage for the download.")
+        val file = download(daemon) { onDownload(it, daemon.file.bytes) }
+        // The checksum alone does not say that this is the version that was offered, and not an older one that was signed as well.
+        if (!isAsAdded(file)) { file.delete(); throw IOException("The download is not the version that was offered, and was discarded.") }
+        if (daemon.file.sha256 != null) return@withContext network
+        val sha = sha256(file)
+        Files.move(file.toPath(), File(downloads, sha).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        network.copy(daemon = network.daemon + (Artifact.abi!! to daemon.file.copy(sha256 = sha)))
     }
 
-    private suspend fun fetchRest(artifact: Artifact, file: File, onProgress: (Long) -> Unit) {
+    private fun partial(artifact: Artifact) = File(downloads, artifact.file.sha256 ?: "unchecked-${network.id}")
+
+    private suspend fun download(artifact: Artifact, onProgress: (Long) -> Unit): File {
+        val file = partial(artifact)
+        repeat(2) {
+            // without a checksum nobody would notice that the rest comes from another file
+            if (artifact.file.sha256 == null) file.delete()
+            fetchRest(artifact.file, file, onProgress)
+            if (artifact.file.sha256?.let { sha256(file) == it } ?: isAsAdded(file)) return file
+            file.delete() // damaged or not what was promised: once more from the start
+        }
+        throw IOException(if (artifact.file.sha256 != null) "The download of ${artifact.name} is not the expected file and was discarded"
+            else "The daemon behind the link of ${network.name} has changed since you added it. Enter the link again under More, Network.")
+    }
+
+    /** For a daemon without a checksum: whether it still says the same about its network as when the user added it. */
+    private fun isAsAdded(file: File): Boolean = try {
+        java.util.zip.ZipFile(file).use { zip -> DaemonJar.read { name -> zip.getEntry(name)?.let { entry -> zip.getInputStream(entry).use { it.readBytes() } } } } ==
+            DaemonJar(network.version, network.ownName, network.test, network.traditional, network.crypto)
+    } catch (_: IOException) { false }
+
+    private suspend fun fetchRest(artifact: Download, file: File, onProgress: (Long) -> Unit) {
         if (file.length() > artifact.bytes) file.delete()
         var have = file.length()
         onProgress(have)

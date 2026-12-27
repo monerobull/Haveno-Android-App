@@ -1,6 +1,5 @@
 package haveno.mobile.app.session
 
-import android.content.Context
 import android.net.TrafficStats
 import android.os.Process
 import android.os.SystemClock
@@ -15,6 +14,7 @@ import haveno.mobile.core.client.DaemonError
 import haveno.mobile.core.client.Endpoint
 import haveno.mobile.core.client.HavenoClient
 import haveno.mobile.core.client.TradeSource
+import haveno.mobile.core.network.Network
 import haveno.mobile.core.trade.LedgerState
 import haveno.mobile.core.trade.SyncPace
 import haveno.mobile.core.trade.TradeLedger
@@ -62,10 +62,12 @@ sealed interface Link {
     data class NeedsAccount(val problem: String?) : Link { override val title = "No account yet"; override val detail = problem ?: "This node has no Haveno account." }
 }
 
-/** The app's connection to one daemon and everything known through it. Lives as long as the process. */
+/** The app's connection to one network's daemon and everything known through it. Lives until the user turns to another network. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class Session(
-    private val context: Context,
+    private val network: Network,
+    /** Belongs to this network alone. */
+    private val folder: File,
     private val scope: CoroutineScope,
     private val settings: Settings,
     private val vault: Vault,
@@ -147,7 +149,7 @@ class Session(
             override fun notifications() = flow { emitAll(now().notifications()) }
         }
         lateinit var created: TradeLedger
-        created = TradeLedger(endpointId, source, FileLedgerStore(File(context.filesDir, "ledger"), endpointId, vault), onEvents = { events ->
+        created = TradeLedger(endpointId, source, FileLedgerStore(File(folder, "ledger"), endpointId, vault), onEvents = { events ->
             // the events are about a state that is being committed right now, so look it up a moment later
             scope.launch { delay(100); notifier.show(events, created.state.value) }
         })
@@ -155,7 +157,7 @@ class Session(
         sync = TradeSync(source, created, { pace() }) {
             when (it.type) {
                 haveno.proto.grpc.NotificationMessage.NotificationType.TRADE_UPDATE -> { balances.refresh(); myOffers.refresh() }
-                haveno.proto.grpc.NotificationMessage.NotificationType.ALERT -> { alert.refresh(); if (!it.alert.isUpdateInfo) notifier.showNetworkMessage(it.alert) }
+                haveno.proto.grpc.NotificationMessage.NotificationType.ALERT -> { alert.refresh(); if (!it.alert.isUpdateInfo) notifier.showNetworkMessage(it.alert, network.id) }
                 else -> {}
             }
         }
@@ -330,7 +332,7 @@ class Session(
             val quiet = SystemClock.elapsedRealtime() - movedAt > (if (flowing) 15_000 else 75_000)
             _link.value = when {
                 quiet && flowing -> // also with the full height reported, which the daemon does before it has loaded anything
-                    Link.Working("Loading from a Monero node", "${(received - before) / 1_000_000} MB so far. This can take about 75 MB, more if the node is slow and Haveno has to start over with another one.")
+                    Link.Working("Loading from a Monero node", "${(received - before) / 1_000_000} MB so far. This usually takes about 75 MB, more if the node is slow and Haveno has to start over with another one.")
                 quiet && (now == 0L || target == 0L || now < target - 1) ->
                     Link.Working("Waiting for a Monero node",
                         if (local && settings.now.moneroOverTor) "Over Tor this is slow. If it does not end, turn off \"Always use Tor\" under Monero nodes and restart Haveno."
@@ -388,7 +390,7 @@ class Session(
         true
     } ?: false
 
-    val backupToRestore: File get() = File(context.filesDir, "restore.zip")
+    val backupToRestore: File get() = File(folder.apply { mkdirs() }, "restore.zip")
 
     companion object {
         /** The legacy app used this for every account, so its backups open without asking. */

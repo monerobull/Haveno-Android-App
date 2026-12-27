@@ -20,7 +20,6 @@ data class Prefs(
     val proxy: String,
     /** Local mode: whether the node should be running, also after a reboot. */
     val keepRunning: Boolean,
-    val appLock: Boolean,
     val currency: String,
     /** Whether the user confirmed having written down the seed. */
     val seedSaved: Boolean,
@@ -31,8 +30,9 @@ data class Prefs(
     val messageRead: String,
 )
 
-class Settings(context: Context, private val vault: Vault) {
-    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+/** Settings and passwords for one network. [file] belongs to that network alone. */
+class Settings(context: Context, file: String, private val vault: Vault) {
+    private val prefs = context.getSharedPreferences(file, Context.MODE_PRIVATE)
     private val _state = MutableStateFlow(read())
     val state: StateFlow<Prefs> = _state
     val now: Prefs get() = _state.value
@@ -43,7 +43,6 @@ class Settings(context: Context, private val vault: Vault) {
         remoteUrl = prefs.getString("remoteUrl", "")!!,
         proxy = prefs.getString("proxy", DEFAULT_PROXY)!!,
         keepRunning = prefs.getBoolean("keepRunning", true),
-        appLock = prefs.getBoolean("appLock", false),
         currency = prefs.getString("currency", "")!!,
         seedSaved = prefs.getBoolean("seedSaved", false),
         sizeAccepted = prefs.getBoolean("sizeAccepted", false),
@@ -61,7 +60,7 @@ class Settings(context: Context, private val vault: Vault) {
         prefs.edit(commit = true) {
             putString("mode", new.mode.name); putString("plan", new.plan.name)
             putString("remoteUrl", new.remoteUrl); putString("proxy", new.proxy)
-            putBoolean("keepRunning", new.keepRunning); putBoolean("appLock", new.appLock)
+            putBoolean("keepRunning", new.keepRunning)
             putString("currency", new.currency); putBoolean("seedSaved", new.seedSaved)
             putBoolean("sizeAccepted", new.sizeAccepted)
             putBoolean("moneroOverTor", new.moneroOverTor); putString("messageRead", new.messageRead)

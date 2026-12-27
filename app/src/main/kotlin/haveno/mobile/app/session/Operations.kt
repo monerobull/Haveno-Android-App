@@ -47,7 +47,7 @@ class Operations(private val scope: CoroutineScope, private val onError: (Daemon
     fun clear(key: String) = _all.update { if (it[key] is Op.Running) it else it - key }
 }
 
-const val HALTED = "The Haveno network has stopped trading for this version. Look for an update of the app. Until then nobody can take or publish offers, " +
+const val HALTED = "The Haveno network has stopped trading for this version. Look for an update under More, Haveno version. Until then nobody can take or publish offers, " +
     "and steps in running trades may be refused; what is locked in a trade stays locked until then. The rest of your Monero is not affected."
 
 fun DaemonError.friendly(changing: Boolean = false): String = if (tradingHalted) HALTED else when (kind) {

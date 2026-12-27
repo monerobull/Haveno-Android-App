@@ -20,8 +20,8 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) route.value = intent.getStringExtra(ROUTE)
-        val graph = (application as HavenoApplication).graph
-        setContent { HavenoTheme { App(graph, route) } }
+        val hub = (application as HavenoApplication).hub
+        setContent { HavenoTheme { App(hub, route) } }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -8,25 +8,24 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import haveno.mobile.app.Graph
@@ -37,7 +36,13 @@ import haveno.mobile.app.data.Settings
 import haveno.mobile.app.runtime.Artifact
 import haveno.mobile.app.session.Session
 import haveno.mobile.core.client.Endpoint
+import haveno.mobile.core.network.HavenoVersion
+import haveno.mobile.core.network.Network
+import haveno.mobile.core.network.Update
+import java.io.File
+import java.io.IOException
 import java.time.LocalDate
+import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,9 +52,9 @@ private enum class SetupStep { Welcome, Remote, Wallet, Seed, Backup, Ready }
 @Composable
 fun Setup() {
     val graph = LocalGraph.current
-    var step by rememberSaveable { mutableStateOf(SetupStep.Welcome) }
+    var step by rememberSaveable { mutableStateOf(if (KeptBackup.isFor(graph)) SetupStep.Backup else SetupStep.Welcome) }
     var remote by rememberSaveable { mutableStateOf(false) }
-    var plan by rememberSaveable { mutableStateOf(Plan.Create) }
+    var plan by rememberSaveable { mutableStateOf(if (KeptBackup.isFor(graph)) Plan.Backup else Plan.Create) }
     fun back() {
         step = when (step) {
             SetupStep.Remote, SetupStep.Wallet, SetupStep.Welcome -> SetupStep.Welcome
@@ -57,11 +62,11 @@ fun Setup() {
             SetupStep.Ready -> if (remote) SetupStep.Remote else SetupStep.Wallet
         }
     }
-    BackHandler(step != SetupStep.Welcome) { back() }
+    BackHandler { if (step == SetupStep.Welcome) graph.hub.choose(null) else back() }
     when (step) {
-        SetupStep.Welcome -> Welcome({ remote = false; step = SetupStep.Wallet }, { remote = true; step = SetupStep.Remote })
+        SetupStep.Welcome -> Welcome({ graph.hub.choose(null) }, { remote = false; step = SetupStep.Wallet }, { remote = true; step = SetupStep.Remote })
         SetupStep.Remote -> RemoteForm(graph, "Connect to your node", "Continue", ::back) { step = SetupStep.Ready }
-        SetupStep.Wallet -> WalletChoice(::back) { plan = it; step = when (it) { Plan.Seed -> SetupStep.Seed; Plan.Backup -> SetupStep.Backup; else -> SetupStep.Ready } }
+        SetupStep.Wallet -> WalletChoice(::back) { plan = it; BackupPassword.value = null; step = when (it) { Plan.Seed -> SetupStep.Seed; Plan.Backup -> SetupStep.Backup; else -> SetupStep.Ready } }
         SetupStep.Seed -> SeedForm(graph, "Restore from seed", ::back) { step = SetupStep.Ready }
         SetupStep.Backup -> BackupChoice(graph, ::back) { step = SetupStep.Ready }
         SetupStep.Ready -> ReadyStep(remote, ::back) {
@@ -76,15 +81,16 @@ fun Setup() {
 }
 
 @Composable
-private fun Welcome(onLocal: () -> Unit, onRemote: () -> Unit) = ScrollPage("") {
-    // the launcher icon has a wide margin; let it hang out to the left
-    Image(painterResource(R.drawable.launcher_foreground), null, Modifier.size(112.dp).offset(x = (-26).dp))
+private fun Welcome(onBack: () -> Unit, onLocal: () -> Unit, onRemote: () -> Unit) = ScrollPage(LocalGraph.current.network.title, onBack) {
+    val installer = LocalGraph.current.backend.installer
+    val (megabytes, first) = remember { installer.downloadBytes / 1_000_000 to installer.first }
+    Logo(LocalGraph.current.network, 72.dp)
     Text("Trade Monero directly with other people", style = MaterialTheme.typography.headlineMedium)
     Body("Haveno has no company in the middle. Your app talks to other traders over Tor, and both sides lock a deposit until the trade is done.", color = palette.soft)
     Spacer(Modifier.size(4.dp))
     Panel(onClick = onLocal) {
         Text("Run on this phone", style = MaterialTheme.typography.titleMedium)
-        Body("Everything stays on your phone. Downloads ${Artifact.downloadBytes / 1_000_000} MB once and needs 1.6 GB of storage. Works best if the phone may keep it running.", color = palette.soft)
+        Body("Everything stays on your phone. Downloads $megabytes MB once and needs ${Artifact.spaceText(first)} of storage. Works best if the phone may keep it running.", color = palette.soft)
         if (!Artifact.supported) Tag("Needs a 64-bit phone", Mood.Warn)
     }
     Panel(onClick = onRemote) {
@@ -128,13 +134,18 @@ fun SeedForm(graph: Graph, title: String, onBack: () -> Unit, onDone: () -> Unit
 private fun BackupChoice(graph: Graph, onBack: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var name by rememberSaveable { mutableStateOf<String?>(null) }
+    fun ready() = "Backup file ready (${graph.session.backupToRestore.length() / 1_000_000} MB)"
+    var name by rememberSaveable { mutableStateOf(if (KeptBackup.isFor(graph)) ready() else null) }
+    LaunchedEffect(Unit) { KeptBackup.network = null }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
+    var newer by rememberSaveable { mutableStateOf<String?>(null) }
+    var looking by remember { mutableStateOf(false) }
     var password by rememberSaveable { mutableStateOf("") }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) scope.launch {
-            problem = copyBackup(context, uri, graph.session)
-            name = if (problem == null) "Backup file ready (${graph.session.backupToRestore.length() / 1_000_000} MB)" else null
+            problem = copyBackup(context, uri, graph.session, graph.network)
+            newer = if (problem == null) withContext(Dispatchers.IO) { newerVersion(graph.session.backupToRestore, graph.network) } else null
+            name = if (problem == null && newer == null) ready() else null
         }
     }
     Secret()
@@ -145,10 +156,20 @@ private fun BackupChoice(graph: Graph, onBack: () -> Unit, onDone: () -> Unit) {
             onDone()
         }
     }) {
-        Body("Choose the backup file you saved from Haveno.", color = palette.soft)
+        Body("Choose the backup file you saved from ${graph.network.title}. Backups of other networks do not work here.", color = palette.soft)
         SideButton(if (name == null) "Choose file" else "Choose another file") { pick.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
         name?.let { Notice(it, Mood.Good) }
         problem?.let { Notice(it, Mood.Bad) }
+        newer?.let { version ->
+            Notice("It was made with Haveno $version, but the app would set up ${graph.network.version}, which cannot use newer data. Get the newer version first.", Mood.Warn, "This backup is newer")
+            SideButton(if (looking) "Looking for it" else "Get the newer version", enabled = !looking) {
+                looking = true
+                scope.launch {
+                    problem = getNewer(graph, version)
+                    looking = false
+                }
+            }
+        }
         Entry(password, { password = it }, "Account password", hint = "Leave empty for backups from the older Haveno app.", keyboard = KeyboardType.Password)
         Notice("Do not keep using the same account in another app or on another device. Two copies running at once can break open trades.", Mood.Warn)
     }
@@ -157,15 +178,47 @@ private fun BackupChoice(graph: Graph, onBack: () -> Unit, onDone: () -> Unit) {
 /** Handed over to the settings once the mode is known, because passwords are kept per mode. */
 object BackupPassword { @Volatile var value: String? = null }
 
-private suspend fun copyBackup(context: Context, uri: Uri, session: Session): String? = withContext(Dispatchers.IO) {
+/** The setup starts over with the newer daemon. This tells it to go on with the backup that was chosen before. */
+private object KeptBackup {
+    @Volatile var network: Network? = null
+    fun isFor(graph: Graph) = network?.id == graph.network.id && network?.version == graph.network.version && graph.session.backupToRestore.exists()
+}
+
+private suspend fun copyBackup(context: Context, uri: Uri, session: Session, network: Network): String? = withContext(Dispatchers.IO) {
     try {
         val target = session.backupToRestore
         context.contentResolver.openInputStream(uri)!!.use { input -> target.outputStream().use { input.copyTo(it) } }
         val magic = target.inputStream().use { input -> ByteArray(2).also { input.read(it) } }
-        if (magic.decodeToString() == "PK") null else { target.delete(); "That is not a Haveno backup. It should be a .zip file." }
+        val problem = if (magic.decodeToString() != "PK") "That is not a Haveno backup. It should be a .zip file." else wrongNetwork(target, network)
+        if (problem != null) target.delete()
+        problem
     } catch (e: Exception) {
         "The file could not be read: ${e.message}"
     }
+}
+
+/** The version the backup was made with, if it is newer than the daemon. An older daemon would open the data, but no longer save any changes to it. */
+private fun newerVersion(backup: File, network: Network): String? = try {
+    val made = ZipFile(backup).use { zip -> zip.getEntry("version")?.let { entry -> zip.getInputStream(entry).use { it.readBytes() } } }?.decodeToString()?.trim()?.let(HavenoVersion::parse)
+    made?.takeIf { it > HavenoVersion.parse(network.version)!! }?.toString()
+} catch (_: IOException) { null }
+
+/** Turns to the newer daemon, which is then loaded instead of the older one. Returns what went wrong. */
+private suspend fun getNewer(graph: Graph, version: String): String? = try {
+    when (val found = graph.hub.releases.update(graph.network)) {
+        is Update.Ready -> if (HavenoVersion.parse(found.network.version)!! < HavenoVersion.parse(version)!!) "The newest version that works with this app is ${found.version}. Try again when $version was checked."
+            else { KeptBackup.network = found.network; graph.hub.change(found.network); null }
+        is Update.NeedsApp -> "Version ${found.version} needs a newer version of this app."
+        is Update.Unchecked -> "Version ${found.version} was not yet checked with this app. Try again later."
+        Update.None -> "There is no newer version that works with this app."
+    }
+} catch (e: IOException) { "The newer version could not be found: ${e.message}" }
+
+/** The daemon would take a backup of the test network for real Monero and the other way round, and then not find the wallet in it. */
+private fun wrongNetwork(backup: File, network: Network): String? {
+    val folders = ZipFile(backup).use { zip -> zip.entries().asSequence().map { it.name.substringBefore('/').lowercase() }.filter { it.startsWith("xmr_") }.toSet() }
+    return if (folders.isEmpty() || network.currencyNetwork.lowercase() in folders) null
+    else "This backup is not from a ${network.kind.lowercase()}, so it does not fit ${network.title}. Go back and pick the network it was made on."
 }
 
 @Composable
@@ -224,7 +277,7 @@ private fun ReadyStep(remote: Boolean, onBack: () -> Unit, onStart: () -> Unit) 
         if (!remote) {
             Panel {
                 Text("Download", style = MaterialTheme.typography.titleMedium)
-                Body("${Artifact.downloadBytes / 1_000_000} MB, checked before use. You can leave the app meanwhile; it continues where it stopped if the connection breaks.", color = palette.soft)
+                Body("${remember { graph.backend.installer.downloadBytes } / 1_000_000} MB, checked before use. You can leave the app meanwhile; it continues where it stopped if the connection breaks.", color = palette.soft)
                 if (metered) Tag("You are on mobile data", Mood.Warn)
             }
             BatteryPanel()

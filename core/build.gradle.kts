@@ -14,6 +14,11 @@ dependencies {
     api(project(":proto"))
     api(libs.okhttp)
     implementation(libs.grpc.okhttp)
+    implementation(libs.commons.compress)
+    implementation(libs.bouncycastle.pgp)
+    // Android brings it along
+    compileOnly(libs.json)
+    testImplementation(libs.json)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.grpc.inprocess)

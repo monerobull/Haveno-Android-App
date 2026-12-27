@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -30,6 +31,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +55,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import haveno.mobile.app.Graph
+import haveno.mobile.app.Hub
 import haveno.mobile.app.MainActivity
+import haveno.mobile.app.Place
 import haveno.mobile.app.R
 import haveno.mobile.app.data.Mode
 import haveno.mobile.app.session.Link
@@ -82,13 +86,29 @@ fun LedgerState.needsMe(id: String): Boolean {
 }
 
 @Composable
-fun App(graph: Graph, requested: MutableState<String?>) {
-    val prefs by graph.settings.state.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalGraph provides graph) {
-        Box(Modifier.fillMaxSize().background(palette.ground)) {
-            Gate(prefs.appLock) { if (prefs.mode == Mode.None) Setup() else Main(requested) }
+fun App(hub: Hub, requested: MutableState<String?>) {
+    val settings by hub.settings.state.collectAsStateWithLifecycle()
+    val place by hub.place.collectAsStateWithLifecycle()
+    // pages without a Scaffold would write in black, also on a dark background
+    CompositionLocalProvider(LocalContentColor provides palette.ink) { Box(Modifier.fillMaxSize().background(palette.ground)) {
+        Gate(settings.appLock) {
+            when (val now = place) {
+                Place.Nowhere -> PickNetwork(hub)
+                is Place.Leaving -> LeavingNetwork(now.graph.network)
+                // nothing on screen, like an address or a half-written offer, may survive into another network
+                // also after an update of the daemon, nothing of the old one may stay on the pages
+                is Place.At -> key(now.graph.network) { CompositionLocalProvider(LocalGraph provides now.graph) { AtNetwork(now.graph, requested) } }
+            }
+            // a notification of the old network leads nowhere in the new one
+            if (place !is Place.At) LaunchedEffect(requested.value) { requested.value = null }
         }
-    }
+    } }
+}
+
+@Composable
+private fun AtNetwork(graph: Graph, requested: MutableState<String?>) {
+    val prefs by graph.settings.state.collectAsStateWithLifecycle()
+    if (prefs.mode == Mode.None) Setup() else Main(requested)
 }
 
 /** Hides everything behind the phone's own lock, again after a minute in the background. */
@@ -186,6 +206,8 @@ private fun NavGraphBuilder.destinations(nav: NavController) {
     composable("connection") { ConnectionScreen() }
     composable("logs") { LogsScreen() }
     composable("about") { AboutScreen() }
+    composable("network") { NetworkScreen() }
+    composable("update") { UpdateScreen() }
 }
 
 @Composable

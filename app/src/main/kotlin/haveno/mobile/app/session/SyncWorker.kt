@@ -16,7 +16,7 @@ import kotlin.time.Duration.Companion.minutes
 /** With a remote node nothing of ours runs in the background, so look for news every quarter of an hour. */
 class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        val graph = (applicationContext as HavenoApplication).graph
+        val graph = (applicationContext as HavenoApplication).hub.graph ?: return Result.success()
         if (graph.settings.now.mode == Mode.Remote) graph.session.checkOnce(8.minutes)
         return Result.success() // the next round comes by itself
     }

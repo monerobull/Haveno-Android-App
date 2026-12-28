@@ -11,11 +11,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,14 +19,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -86,6 +86,7 @@ import haveno.mobile.app.R
 import haveno.mobile.app.session.Loaded
 import haveno.mobile.app.session.Op
 import haveno.mobile.app.session.friendly
+import haveno.mobile.core.text.tr
 
 @Composable
 fun Glyph(@DrawableRes id: Int, label: String?, modifier: Modifier = Modifier, tint: Color = palette.ink, size: Dp = 22.dp) =
@@ -111,7 +112,7 @@ fun Page(
         topBar = {
             TopAppBar(
                 title = { Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { if (onBack != null) IconAction(R.drawable.ic_arrow_back, "Back", onClick = onBack) },
+                navigationIcon = { if (onBack != null) IconAction(R.drawable.ic_arrow_back, tr("Back"), onClick = onBack) },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.ground, scrolledContainerColor = palette.ground),
             )
@@ -211,7 +212,7 @@ fun SideButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
 fun Fact(label: String, value: String, copy: Boolean = false, strong: Boolean = false, mono: Boolean = false, valueColor: Color = palette.ink) {
     val context = LocalContext.current
     Row(
-        Modifier.fillMaxWidth().then(if (copy) Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "Copy $label") { copyText(context, label, value) } else Modifier)
+        Modifier.fillMaxWidth().then(if (copy) Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = tr("Copy {0}", label)) { copyText(context, label, value) } else Modifier)
             .heightIn(min = if (copy) 40.dp else 24.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -228,7 +229,7 @@ fun copyText(context: Context, label: String, value: String, secret: Boolean = f
         putBoolean(if (Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE", true)
     }
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
-    if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, "$label copied", Toast.LENGTH_SHORT).show()
+    if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, tr("{0} copied", label), Toast.LENGTH_SHORT).show()
 }
 
 /** Empties the clipboard unless something else was copied since. */
@@ -269,16 +270,16 @@ fun Empty(title: String, text: String, action: String? = null, onAction: () -> U
 @Composable
 fun <T> Freshness(loaded: Loaded<T>, connected: Boolean, what: String) {
     when {
-        loaded.value == null && !connected -> Empty("$what will appear here", "Haveno is still connecting.")
-        loaded.value == null && loaded.error != null -> Empty("Could not load ${what.replaceFirstChar { it.lowercase() }}", loaded.error.friendly())
-        loaded.value == null -> Box(Modifier.fillMaxWidth().padding(48.dp), Alignment.Center) { CircularProgressIndicator(Modifier.semantics { contentDescription = "Loading" }) }
-        loaded.error != null -> Notice("Could not update: ${loaded.error.friendly()}", Mood.Warn)
+        loaded.value == null && !connected -> Empty(tr("{0} will appear here", what), tr("Haveno is still connecting."))
+        loaded.value == null && loaded.error != null -> Empty(tr("Could not load {0}", what.replaceFirstChar { it.lowercase() }), loaded.error.friendly())
+        loaded.value == null -> Box(Modifier.fillMaxWidth().padding(48.dp), Alignment.Center) { CircularProgressIndicator(Modifier.semantics { contentDescription = tr("Loading") }) }
+        loaded.error != null -> Notice(tr("Could not update: {0}", loaded.error.friendly()), Mood.Warn)
     }
 }
 
 @Composable
 fun OpNotice(op: Op?, onDismiss: () -> Unit) {
-    if (op is Op.Failed) Notice(op.message, if (op.unknown) Mood.Warn else Mood.Bad, if (op.unknown) "Result unknown" else "That did not work", "Dismiss", onDismiss)
+    if (op is Op.Failed) Notice(op.message, if (op.unknown) Mood.Warn else Mood.Bad, if (op.unknown) tr("Result unknown") else tr("That did not work"), tr("Dismiss"), onDismiss)
 }
 
 @Composable
@@ -327,7 +328,7 @@ fun <T> Picker(title: String, options: List<Option<T>>, selected: T?, onDismiss:
         var query by rememberSaveable { mutableStateOf("") }
         Column(Modifier.padding(horizontal = 20.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge)
-            if (options.size > 8) Entry(query, { query = it }, "Search", Modifier.padding(top = 8.dp))
+            if (options.size > 8) Entry(query, { query = it }, tr("Search"), Modifier.padding(top = 8.dp))
         }
         val shown = options.filter { query.isBlank() || it.title.contains(query.trim(), true) || it.detail.orEmpty().contains(query.trim(), true) }
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp, top = 8.dp)) {
@@ -337,10 +338,10 @@ fun <T> Picker(title: String, options: List<Option<T>>, selected: T?, onDismiss:
                         Text(option.title, style = MaterialTheme.typography.bodyLarge)
                         if (option.detail != null) Small(option.detail)
                     }
-                    if (option.value == selected) Glyph(R.drawable.ic_checkmark, "Selected", tint = palette.accent)
+                    if (option.value == selected) Glyph(R.drawable.ic_checkmark, tr("Selected"), tint = palette.accent)
                 }
             }
-            if (shown.isEmpty()) item { Body("Nothing matches.", Modifier.padding(20.dp), palette.soft) }
+            if (shown.isEmpty()) item { Body(tr("Nothing matches."), Modifier.padding(20.dp), palette.soft) }
         }
     }
 }
@@ -358,7 +359,7 @@ fun Confirm(title: String, text: String, action: String, onDismiss: () -> Unit, 
             }
         },
         confirmButton = { TextButton({ onDismiss(); onConfirm() }, enabled = checked) { Text(action, color = if (!checked) palette.soft else if (danger) palette.bad else palette.accent) } },
-        dismissButton = { TextButton(onDismiss) { Text("Not now", color = palette.soft) } },
+        dismissButton = { TextButton(onDismiss) { Text(tr("Not now"), color = palette.soft) } },
     )
 }
 

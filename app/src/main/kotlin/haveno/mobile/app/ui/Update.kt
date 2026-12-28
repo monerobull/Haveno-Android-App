@@ -12,8 +12,9 @@ import haveno.mobile.app.R
 import haveno.mobile.app.session.Op
 import haveno.mobile.core.network.Fees
 import haveno.mobile.core.network.Update
+import haveno.mobile.core.text.tr
 
-fun fees(fees: Fees) = "${percent(fees.maker)} maker, ${percent(fees.taker)} taker"
+fun fees(fees: Fees) = tr("{0} maker, {1} taker", percent(fees.maker), percent(fees.taker))
 
 @Composable
 fun UpdateScreen() {
@@ -27,51 +28,51 @@ fun UpdateScreen() {
     var asking by remember { mutableStateOf(false) }
     val now = graph.network
     val ready = state.found as? Update.Ready
-    ScrollPage("Haveno version", { nav.popBackStack() }, bottom = {
-        if (ready != null) MainButton((op as? Op.Running)?.label ?: "Update to ${ready.version}", enabled = busy == null, busy = op is Op.Running) { asking = true }
-        else MainButton(if (state.checking) "Checking" else "Check now", busy = state.checking) { graph.updates.check() }
+    ScrollPage(tr("Haveno version"), { nav.popBackStack() }, bottom = {
+        if (ready != null) MainButton((op as? Op.Running)?.label ?: tr("Update to {0}", ready.version), enabled = busy == null, busy = op is Op.Running) { asking = true }
+        else MainButton(if (state.checking) tr("Checking") else tr("Check now"), busy = state.checking) { graph.updates.check() }
     }) {
         OpNotice(op) { graph.session.operations.clear(UPDATE) }
-        if (op !is Op.Running) busy?.let { Notice("$it. You can update when this is done.", Mood.Accent) }
+        if (op !is Op.Running) busy?.let { Notice(tr("{0}. You can update when this is done.", it), Mood.Accent) }
         Panel {
-            Fact("Installed", now.release)
-            Fact("Network", now.title)
-            state.checkedAt?.let { Fact("Last checked", dateTime(it)) }
+            Fact(tr("Installed"), now.release)
+            Fact(tr("Network"), now.title)
+            state.checkedAt?.let { Fact(tr("Last checked"), dateTime(it)) }
         }
-        state.problem?.let { Notice(it, Mood.Warn, "Could not check for updates") }
+        state.problem?.let { Notice(it, Mood.Warn, tr("Could not check for updates")) }
         when (val found = state.found) {
-            Update.None -> Notice("You have the newest version that works with this app.", Mood.Good)
-            is Update.Unchecked -> Notice("${now.name} has released version ${found.version}. It was not yet checked with this app, so the app does not offer it. Your version keeps working until then, unless ${now.name} stops trading for it.", Mood.Accent, "Version ${found.version} is out")
-            is Update.NeedsApp -> Notice("${now.name} has released version ${found.version}, but it needs a newer version of this app. You find it on the project page under About.", Mood.Warn, "Update the app first")
+            Update.None -> Notice(tr("You have the newest version that works with this app."), Mood.Good)
+            is Update.Unchecked -> Notice(tr("{0} has released version {1}. It was not yet checked with this app, so the app does not offer it. Your version keeps working until then, unless {0} stops trading for it.", now.name, found.version), Mood.Accent, tr("Version {0} is out", found.version))
+            is Update.NeedsApp -> Notice(tr("{0} has released version {1}, but it needs a newer version of this app. You find it on the project page under About.", now.name, found.version), Mood.Warn, tr("Update the app first"))
             is Update.Ready -> {
                 Panel {
-                    Text("Version ${found.version}", style = MaterialTheme.typography.titleMedium)
-                    Fact("Download", "${found.network.daemon.values.first().bytes / 1_000_000} MB")
-                    Fact("Signature", if (found.network.signed != null) "Signed by ${now.name}" else "None")
-                    if (found.network.traditional != now.traditional) Fact("New fees", fees(found.network.traditional), valueColor = palette.warn)
-                    if (found.network.crypto != now.crypto) Fact("New fees for crypto", fees(found.network.crypto), valueColor = palette.warn)
+                    Text(tr("Version {0}", found.version), style = MaterialTheme.typography.titleMedium)
+                    Fact(tr("Download"), "${found.network.daemon.values.first().bytes / 1_000_000} MB")
+                    Fact(tr("Signature"), if (found.network.signed != null) tr("Signed by {0}", now.name) else tr("None"))
+                    if (found.network.traditional != now.traditional) Fact(tr("New fees"), fees(found.network.traditional), valueColor = palette.warn)
+                    if (found.network.crypto != now.crypto) Fact(tr("New fees for crypto"), fees(found.network.crypto), valueColor = palette.warn)
                 }
                 if (found.network.signed == null) Notice(unsigned(now.custom), if (now.test) Mood.Plain else Mood.Warn)
                 Panel {
-                    Text("Make a backup first", style = MaterialTheme.typography.titleMedium)
-                    Body("A new version may change your data so that the old one cannot read it any more. There is no way back.", color = palette.soft)
-                    SideButton("Make a backup") { nav.navigate("backup") }
+                    Text(tr("Make a backup first"), style = MaterialTheme.typography.titleMedium)
+                    Body(tr("A new version may change your data so that the old one cannot read it any more. There is no way back."), color = palette.soft)
+                    SideButton(tr("Make a backup")) { nav.navigate("backup") }
                 }
-                Small("Haveno keeps running during the download. Then it restarts with the new version, which can take a few minutes.")
+                Small(tr("Haveno keeps running during the download. Then it restarts with the new version, which can take a few minutes."))
             }
             null -> {}
         }
-        Panel { Toggle("Check once a day", "Asks GitHub for new releases. It sees your internet address, like when Haveno was first loaded.", app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
+        Panel { Toggle(tr("Check once a day"), tr("Asks GitHub for new releases. It sees your internet address, like when Haveno was first loaded."), app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
     }
     if (asking && ready != null) {
         val open = ledger.openTrades()
-        Confirm("Update to ${ready.version}?", openTradesText(open) + "Haveno restarts and is offline for a few minutes. You cannot go back to ${now.release} afterwards.", "Update", { asking = false },
-            check = if (ready.network.signed == null && now.custom) "I trust this network and the place it is loaded from" else null, danger = open > 0) { graph.install(ready.network) }
+        Confirm(tr("Update to {0}?", ready.version), openTradesText(open) + tr("Haveno restarts and is offline for a few minutes. You cannot go back to {0} afterwards.", now.release), tr("Update"), { asking = false },
+            check = if (ready.network.signed == null && now.custom) tr("I trust this network and the place it is loaded from") else null, danger = open > 0) { graph.install(ready.network) }
     }
 }
 
-private fun unsigned(custom: Boolean) = if (custom) "This daemon is not signed, so the app cannot tell whether it really comes from the network. It comes with Monero wallet code, which could be manipulated."
-    else "This network does not sign its releases. The download is compared with the checksum GitHub gives."
+private fun unsigned(custom: Boolean) = if (custom) tr("This daemon is not signed, so the app cannot tell whether it really comes from the network. It comes with Monero wallet code, which could be manipulated.")
+    else tr("This network does not sign its releases. The download is compared with the checksum GitHub gives.")
 
 /** Key of the operation that loads and installs an update. */
 const val UPDATE = "update"

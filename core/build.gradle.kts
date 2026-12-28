@@ -25,4 +25,9 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
 }
 
-tasks.test { testLogging { events("failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } }
+tasks.test {
+    // WordsTest looks through the texts of the app, WebsiteTest compares the pages of the website
+    inputs.dir("../app/src/main/kotlin")
+    inputs.dir("../website")
+    testLogging { events("failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+}

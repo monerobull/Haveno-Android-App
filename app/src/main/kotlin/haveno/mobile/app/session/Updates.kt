@@ -10,6 +10,7 @@ import haveno.mobile.core.network.Approvals
 import haveno.mobile.core.network.DaemonRelease
 import haveno.mobile.core.network.Network
 import haveno.mobile.core.network.Update
+import haveno.mobile.core.text.tr
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.hours
@@ -34,9 +35,9 @@ class Releases(private val settings: AppSettings) {
 
     private suspend fun load(): Approvals = runInterruptible(Dispatchers.IO) {
         http.newCall(Request.Builder().url(BuildConfig.APPROVALS).build()).execute().use { answer ->
-            if (!answer.isSuccessful) throw IOException("The list of versions that work with this app could not be loaded (${answer.code}).")
+            if (!answer.isSuccessful) throw IOException(tr("The list of versions that work with this app could not be loaded ({0}).", answer.code))
             val text = answer.body.string()
-            parse(text)?.also { settings.setApprovals(text) } ?: throw IOException("The list of versions that work with this app could not be read.")
+            parse(text)?.also { settings.setApprovals(text) } ?: throw IOException(tr("The list of versions that work with this app could not be read."))
         }
     }
 
@@ -44,7 +45,7 @@ class Releases(private val settings: AppSettings) {
     private suspend fun loadOrLast(): Approvals = try { load() } catch (_: IOException) { parse(settings.approvals) ?: parse("")!! }
 
     private fun parse(text: String) = Approvals.parse(text, BuildConfig.DAEMON_SUPPORTED, BuildConfig.INTERFACE)
-    private fun reader(approvals: Approvals) = DaemonRelease(http, Artifact.abi ?: throw IOException("Haveno needs a 64-bit phone."), approvals)
+    private fun reader(approvals: Approvals) = DaemonRelease(http, Artifact.abi ?: throw IOException(tr("Haveno needs a 64-bit phone.")), approvals)
 
     suspend fun look(link: String, id: String, key: String?): Network = reader(loadOrLast()).look(link, id, key)
     suspend fun update(network: Network): Update = reader(load()).update(network)
@@ -89,7 +90,7 @@ class Updates(
         } catch (e: Exception) {
             log.add("app", "Looking for an update: $e")
             // what was found before may no longer be right, for example if a version was withdrawn
-            _state.value = State(problem = if (e is java.net.UnknownHostException) "No internet connection." else e.message ?: "No answer")
+            _state.value = State(problem = if (e is java.net.UnknownHostException) tr("No internet connection.") else e.message ?: tr("No answer"))
         } finally { checking.unlock() }
     }
 }

@@ -39,6 +39,7 @@ import haveno.mobile.core.client.Endpoint
 import haveno.mobile.core.network.HavenoVersion
 import haveno.mobile.core.network.Network
 import haveno.mobile.core.network.Update
+import haveno.mobile.core.text.tr
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
@@ -65,9 +66,9 @@ fun Setup() {
     BackHandler { if (step == SetupStep.Welcome) graph.hub.choose(null) else back() }
     when (step) {
         SetupStep.Welcome -> Welcome({ graph.hub.choose(null) }, { remote = false; step = SetupStep.Wallet }, { remote = true; step = SetupStep.Remote })
-        SetupStep.Remote -> RemoteForm(graph, "Connect to your node", "Continue", ::back) { step = SetupStep.Ready }
+        SetupStep.Remote -> RemoteForm(graph, tr("Connect to your node"), tr("Continue"), ::back) { step = SetupStep.Ready }
         SetupStep.Wallet -> WalletChoice(::back) { plan = it; BackupPassword.value = null; step = when (it) { Plan.Seed -> SetupStep.Seed; Plan.Backup -> SetupStep.Backup; else -> SetupStep.Ready } }
-        SetupStep.Seed -> SeedForm(graph, "Restore from seed", ::back) { step = SetupStep.Ready }
+        SetupStep.Seed -> SeedForm(graph, tr("Restore from seed"), ::back) { step = SetupStep.Ready }
         SetupStep.Backup -> BackupChoice(graph, ::back) { step = SetupStep.Ready }
         SetupStep.Ready -> ReadyStep(remote, ::back) {
             if (remote) graph.settings.update { copy(mode = Mode.Remote, plan = Plan.None, sizeAccepted = true) }
@@ -85,27 +86,27 @@ private fun Welcome(onBack: () -> Unit, onLocal: () -> Unit, onRemote: () -> Uni
     val installer = LocalGraph.current.backend.installer
     val (megabytes, first) = remember { installer.downloadBytes / 1_000_000 to installer.first }
     Logo(LocalGraph.current.network, 72.dp)
-    Text("Trade Monero directly with other people", style = MaterialTheme.typography.headlineMedium)
-    Body("Haveno has no company in the middle. Your app talks to other traders over Tor, and both sides lock a deposit until the trade is done.", color = palette.soft)
+    Text(tr("Trade Monero directly with other people"), style = MaterialTheme.typography.headlineMedium)
+    Body(tr("Haveno has no company in the middle. Your app talks to other traders over Tor, and both sides lock a deposit until the trade is done."), color = palette.soft)
     Spacer(Modifier.size(4.dp))
     Panel(onClick = onLocal) {
-        Text("Run on this phone", style = MaterialTheme.typography.titleMedium)
-        Body("Everything stays on your phone. Downloads $megabytes MB once and needs ${Artifact.spaceText(first)} of storage. Works best if the phone may keep it running.", color = palette.soft)
-        if (!Artifact.supported) Tag("Needs a 64-bit phone", Mood.Warn)
+        Text(tr("Run on this phone"), style = MaterialTheme.typography.titleMedium)
+        Body(tr("Everything stays on your phone. Downloads {0} MB once and needs {1} of storage. Works best if the phone may keep it running.", megabytes, Artifact.spaceText(first)), color = palette.soft)
+        if (!Artifact.supported) Tag(tr("Needs a 64-bit phone"), Mood.Warn)
     }
     Panel(onClick = onRemote) {
-        Text("Connect to my own node", style = MaterialTheme.typography.titleMedium)
-        Body("For people who already run a Haveno node at home or on a server. Light on battery and storage.", color = palette.soft)
+        Text(tr("Connect to my own node"), style = MaterialTheme.typography.titleMedium)
+        Body(tr("For people who already run a Haveno node at home or on a server. Light on battery and storage."), color = palette.soft)
     }
 }
 
 @Composable
-private fun WalletChoice(onBack: () -> Unit, onPick: (Plan) -> Unit) = ScrollPage("Your wallet", onBack) {
-    Body("Haveno uses its own Monero wallet to lock deposits and pay out trades.", color = palette.soft)
+private fun WalletChoice(onBack: () -> Unit, onPick: (Plan) -> Unit) = ScrollPage(tr("Your wallet"), onBack) {
+    Body(tr("Haveno uses its own Monero wallet to lock deposits and pay out trades."), color = palette.soft)
     Group {
-        LinkRow(R.drawable.ic_add, "Create a new wallet", "If you are new to Haveno") { onPick(Plan.Create) }; Line()
-        LinkRow(R.drawable.ic_cloud_download_outline, "Restore a backup file", "Brings back trades, payment accounts and the wallet. Also works with backups from the older Haveno app") { onPick(Plan.Backup) }; Line()
-        LinkRow(R.drawable.ic_key_outline, "Restore from seed words", "Brings back the money only, not trades or accounts") { onPick(Plan.Seed) }
+        LinkRow(R.drawable.ic_add, tr("Create a new wallet"), tr("If you are new to Haveno")) { onPick(Plan.Create) }; Line()
+        LinkRow(R.drawable.ic_cloud_download_outline, tr("Restore a backup file"), tr("Brings back trades, payment accounts and the wallet. Also works with backups from the older Haveno app")) { onPick(Plan.Backup) }; Line()
+        LinkRow(R.drawable.ic_key_outline, tr("Restore from seed words"), tr("Brings back the money only, not trades or accounts")) { onPick(Plan.Seed) }
     }
 }
 
@@ -116,17 +117,17 @@ fun SeedForm(graph: Graph, title: String, onBack: () -> Unit, onDone: () -> Unit
     var date by rememberSaveable { mutableStateOf("") }
     val list = words.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
     val parsed = runCatching { LocalDate.parse(date.trim()) }.getOrNull()
-    val dateError = if (date.isBlank() || parsed != null && parsed <= LocalDate.now()) null else "Write it as 2025-03-31"
+    val dateError = if (date.isBlank() || parsed != null && parsed <= LocalDate.now()) null else tr("Write it as 2025-03-31")
     ScrollPage(title, onBack, bottom = {
-        MainButton("Continue", enabled = list.size == 25 && dateError == null) {
+        MainButton(tr("Continue"), enabled = list.size == 25 && dateError == null) {
             graph.settings.pendingSeed = list.joinToString(" ") + "|" + (parsed?.toString() ?: "")
             onDone()
         }
     }) {
-        Body("Enter the 25 words of a Haveno or Monero wallet, in order.", color = palette.soft)
-        Entry(words, { words = it }, "Seed words", lines = 4, hint = "${list.size} of 25 words", keyboard = KeyboardType.Password)
-        Entry(date, { date = it }, "Wallet created on (optional)", hint = "Year-month-day. Without it the whole blockchain is searched, which takes hours.", error = dateError)
-        Notice("Funds locked in open trades cannot be brought back with the seed. If you have a backup file, use that instead.", Mood.Warn)
+        Body(tr("Enter the 25 words of a Haveno or Monero wallet, in order."), color = palette.soft)
+        Entry(words, { words = it }, tr("Seed words"), lines = 4, hint = tr("{0} of 25 words", list.size), keyboard = KeyboardType.Password)
+        Entry(date, { date = it }, tr("Wallet created on (optional)"), hint = tr("Year-month-day. Without it the whole blockchain is searched, which takes hours."), error = dateError)
+        Notice(tr("Funds locked in open trades cannot be brought back with the seed. If you have a backup file, use that instead."), Mood.Warn)
     }
 }
 
@@ -134,7 +135,7 @@ fun SeedForm(graph: Graph, title: String, onBack: () -> Unit, onDone: () -> Unit
 private fun BackupChoice(graph: Graph, onBack: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    fun ready() = "Backup file ready (${graph.session.backupToRestore.length() / 1_000_000} MB)"
+    fun ready() = tr("Backup file ready ({0} MB)", graph.session.backupToRestore.length() / 1_000_000)
     var name by rememberSaveable { mutableStateOf(if (KeptBackup.isFor(graph)) ready() else null) }
     LaunchedEffect(Unit) { KeptBackup.network = null }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
@@ -149,20 +150,20 @@ private fun BackupChoice(graph: Graph, onBack: () -> Unit, onDone: () -> Unit) {
         }
     }
     Secret()
-    ScrollPage("Restore a backup", onBack, bottom = {
-        MainButton("Continue", enabled = name != null) {
+    ScrollPage(tr("Restore a backup"), onBack, bottom = {
+        MainButton(tr("Continue"), enabled = name != null) {
             // stored for the local account; the mode is set in the last step
             BackupPassword.value = password.ifEmpty { Session.LEGACY_PASSWORD }
             onDone()
         }
     }) {
-        Body("Choose the backup file you saved from ${graph.network.title}. Backups of other networks do not work here.", color = palette.soft)
-        SideButton(if (name == null) "Choose file" else "Choose another file") { pick.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
+        Body(tr("Choose the backup file you saved from {0}. Backups of other networks do not work here.", graph.network.title), color = palette.soft)
+        SideButton(if (name == null) tr("Choose file") else tr("Choose another file")) { pick.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
         name?.let { Notice(it, Mood.Good) }
         problem?.let { Notice(it, Mood.Bad) }
         newer?.let { version ->
-            Notice("It was made with Haveno $version, but the app would set up ${graph.network.version}, which cannot use newer data. Get the newer version first.", Mood.Warn, "This backup is newer")
-            SideButton(if (looking) "Looking for it" else "Get the newer version", enabled = !looking) {
+            Notice(tr("It was made with Haveno {0}, but the app would set up {1}, which cannot use newer data. Get the newer version first.", version, graph.network.version), Mood.Warn, tr("This backup is newer"))
+            SideButton(if (looking) tr("Looking for it") else tr("Get the newer version"), enabled = !looking) {
                 looking = true
                 scope.launch {
                     problem = getNewer(graph, version)
@@ -170,8 +171,8 @@ private fun BackupChoice(graph: Graph, onBack: () -> Unit, onDone: () -> Unit) {
                 }
             }
         }
-        Entry(password, { password = it }, "Account password", hint = "Leave empty for backups from the older Haveno app.", keyboard = KeyboardType.Password)
-        Notice("Do not keep using the same account in another app or on another device. Two copies running at once can break open trades.", Mood.Warn)
+        Entry(password, { password = it }, tr("Account password"), hint = tr("Leave empty for backups from the older Haveno app."), keyboard = KeyboardType.Password)
+        Notice(tr("Do not keep using the same account in another app or on another device. Two copies running at once can break open trades."), Mood.Warn)
     }
 }
 
@@ -189,11 +190,11 @@ private suspend fun copyBackup(context: Context, uri: Uri, session: Session, net
         val target = session.backupToRestore
         context.contentResolver.openInputStream(uri)!!.use { input -> target.outputStream().use { input.copyTo(it) } }
         val magic = target.inputStream().use { input -> ByteArray(2).also { input.read(it) } }
-        val problem = if (magic.decodeToString() != "PK") "That is not a Haveno backup. It should be a .zip file." else wrongNetwork(target, network)
+        val problem = if (magic.decodeToString() != "PK") tr("That is not a Haveno backup. It should be a .zip file.") else wrongNetwork(target, network)
         if (problem != null) target.delete()
         problem
     } catch (e: Exception) {
-        "The file could not be read: ${e.message}"
+        tr("The file could not be read: {0}", e.message)
     }
 }
 
@@ -206,19 +207,20 @@ private fun newerVersion(backup: File, network: Network): String? = try {
 /** Turns to the newer daemon, which is then loaded instead of the older one. Returns what went wrong. */
 private suspend fun getNewer(graph: Graph, version: String): String? = try {
     when (val found = graph.hub.releases.update(graph.network)) {
-        is Update.Ready -> if (HavenoVersion.parse(found.network.version)!! < HavenoVersion.parse(version)!!) "The newest version that works with this app is ${found.version}. Try again when $version was checked."
+        is Update.Ready -> if (HavenoVersion.parse(found.network.version)!! < HavenoVersion.parse(version)!!) tr("The newest version that works with this app is {0}. Try again when {1} was checked.", found.version, version)
             else { KeptBackup.network = found.network; graph.hub.change(found.network); null }
-        is Update.NeedsApp -> "Version ${found.version} needs a newer version of this app."
-        is Update.Unchecked -> "Version ${found.version} was not yet checked with this app. Try again later."
-        Update.None -> "There is no newer version that works with this app."
+        is Update.NeedsApp -> tr("Version {0} needs a newer version of this app.", found.version)
+        is Update.Unchecked -> tr("Version {0} was not yet checked with this app. Try again later.", found.version)
+        Update.None -> tr("There is no newer version that works with this app.")
     }
-} catch (e: IOException) { "The newer version could not be found: ${e.message}" }
+} catch (e: IOException) { tr("The newer version could not be found: {0}", e.message) }
 
 /** The daemon would take a backup of the test network for real Monero and the other way round, and then not find the wallet in it. */
 private fun wrongNetwork(backup: File, network: Network): String? {
     val folders = ZipFile(backup).use { zip -> zip.entries().asSequence().map { it.name.substringBefore('/').lowercase() }.filter { it.startsWith("xmr_") }.toSet() }
     return if (folders.isEmpty() || network.currencyNetwork.lowercase() in folders) null
-    else "This backup is not from a ${network.kind.lowercase()}, so it does not fit ${network.title}. Go back and pick the network it was made on."
+    else if (network.test) tr("This backup is not from a testnet, so it does not fit {0}. Go back and pick the network it was made on.", network.title)
+    else tr("This backup is not from a mainnet, so it does not fit {0}. Go back and pick the network it was made on.", network.title)
 }
 
 @Composable
@@ -237,7 +239,7 @@ fun RemoteForm(graph: Graph, title: String, action: String, onBack: () -> Unit, 
         MainButton(action, enabled = address.isNotBlank() && (password.isNotEmpty() || hasPassword)) {
             val url = Endpoint.parseRemoteUrl(address)
             problem = url.exceptionOrNull()?.message
-                ?: "Write the proxy as host:port".takeIf { proxy.isNotBlank() && Session.proxyAddress(proxy) == null }
+                ?: tr("Write the proxy as host:port").takeIf { proxy.isNotBlank() && Session.proxyAddress(proxy) == null }
             if (problem == null) {
                 if (password.isNotEmpty()) graph.settings.remotePassword = password
                 graph.settings.update { copy(remoteUrl = url.getOrThrow().toString(), proxy = proxy.trim()) }
@@ -245,11 +247,11 @@ fun RemoteForm(graph: Graph, title: String, action: String, onBack: () -> Unit, 
             }
         }
     }) {
-        Body("Your node shows its address and password when it starts. You can paste both at once.", color = palette.soft)
-        Entry(address, ::onAddress, "Address", error = problem, keyboard = KeyboardType.Uri, hint = "For example abc…xyz.onion")
-        Entry(password, { password = it }, "Password", keyboard = KeyboardType.Password, hint = if (hasPassword) "Leave empty to keep the saved one" else null)
-        Entry(proxy, { proxy = it }, "Tor proxy", hint = "Orbot listens on ${Settings.DEFAULT_PROXY}. Leave empty only for an https address.")
-        Notice("To reach an .onion address, install Orbot and turn it on first.", Mood.Plain)
+        Body(tr("Your node shows its address and password when it starts. You can paste both at once."), color = palette.soft)
+        Entry(address, ::onAddress, tr("Address"), error = problem, keyboard = KeyboardType.Uri, hint = tr("For example abc…xyz.onion"))
+        Entry(password, { password = it }, tr("Password"), keyboard = KeyboardType.Password, hint = if (hasPassword) tr("Leave empty to keep the saved one") else null)
+        Entry(proxy, { proxy = it }, tr("Tor proxy"), hint = tr("Orbot listens on {0}. Leave empty only for an https address.", Settings.DEFAULT_PROXY))
+        Notice(tr("To reach an .onion address, install Orbot and turn it on first."), Mood.Plain)
     }
 }
 
@@ -260,28 +262,28 @@ private fun ReadyStep(remote: Boolean, onBack: () -> Unit, onStart: () -> Unit) 
     var allowed by rememberSaveable { mutableStateOf(graph.notifier.allowed) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = graph.notifier.allowed }
     val metered = context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
-    ScrollPage(if (remote) "Almost done" else "Ready to start", onBack, bottom = {
-        MainButton(if (remote) "Connect" else "Download and start") { onStart() }
+    ScrollPage(if (remote) tr("Almost done") else tr("Ready to start"), onBack, bottom = {
+        MainButton(if (remote) tr("Connect") else tr("Download and start")) { onStart() }
     }) {
         Panel {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Glyph(R.drawable.ic_notifications_outline, null, tint = palette.accent)
                 Column(Modifier.weight(1f)) {
-                    Text("Notifications", style = MaterialTheme.typography.titleMedium)
-                    Body("Trades have deadlines. Missing one can cost you your deposit.", color = palette.soft)
+                    Text(tr("Notifications"), style = MaterialTheme.typography.titleMedium)
+                    Body(tr("Trades have deadlines. Missing one can cost you your deposit."), color = palette.soft)
                 }
             }
-            if (allowed) Tag("Allowed", Mood.Good)
-            else if (Build.VERSION.SDK_INT >= 33) SideButton("Allow notifications") { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
+            if (allowed) Tag(tr("Allowed"), Mood.Good)
+            else if (Build.VERSION.SDK_INT >= 33) SideButton(tr("Allow notifications")) { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
         }
         if (!remote) {
             Panel {
-                Text("Download", style = MaterialTheme.typography.titleMedium)
-                Body("${remember { graph.backend.installer.downloadBytes } / 1_000_000} MB, checked before use. You can leave the app meanwhile; it continues where it stopped if the connection breaks.", color = palette.soft)
-                if (metered) Tag("You are on mobile data", Mood.Warn)
+                Text(tr("Download"), style = MaterialTheme.typography.titleMedium)
+                Body(tr("{0} MB, checked before use. You can leave the app meanwhile; it continues where it stopped if the connection breaks.", remember { graph.backend.installer.downloadBytes } / 1_000_000), color = palette.soft)
+                if (metered) Tag(tr("You are on mobile data"), Mood.Warn)
             }
             BatteryPanel()
-        } else Notice("While the app is closed it looks for news every 15 minutes or so. Android may delay that.")
+        } else Notice(tr("While the app is closed it looks for news every 15 minutes or so. Android may delay that."))
     }
 }
 
@@ -292,10 +294,10 @@ fun BatteryPanel() {
     var exempt by rememberSaveable { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { exempt = power.isIgnoringBatteryOptimizations(context.packageName) }
     Panel {
-        Text("Stay online", style = MaterialTheme.typography.titleMedium)
-        Body("Other traders can only reach you while Haveno runs. Android stops it after a while unless you allow it to run in the background.", color = palette.soft)
-        if (exempt) Tag("Allowed", Mood.Good)
-        else SideButton("Allow in background") {
+        Text(tr("Stay online"), style = MaterialTheme.typography.titleMedium)
+        Body(tr("Other traders can only reach you while Haveno runs. Android stops it after a while unless you allow it to run in the background."), color = palette.soft)
+        if (exempt) Tag(tr("Allowed"), Mood.Good)
+        else SideButton(tr("Allow in background")) {
             @android.annotation.SuppressLint("BatteryLife")
             val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
             open.launch(intent)

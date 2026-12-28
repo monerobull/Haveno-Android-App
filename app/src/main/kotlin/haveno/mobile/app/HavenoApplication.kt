@@ -1,6 +1,7 @@
 package haveno.mobile.app
 
 import android.app.Application
+import android.content.res.Configuration
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -23,6 +24,7 @@ import haveno.mobile.app.session.Updates
 import haveno.mobile.app.ui.UPDATE
 import haveno.mobile.core.client.DaemonError
 import haveno.mobile.core.network.Network
+import haveno.mobile.core.text.tr
 import java.io.File
 import java.io.IOException
 import java.net.SocketException
@@ -56,6 +58,11 @@ class HavenoApplication : Application() {
         super.onCreate()
         hub = Hub(this)
         hub.start()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        hub.settings.phoneLanguageChanged()
     }
 }
 
@@ -91,6 +98,7 @@ class Hub(val app: Application) {
     })
 
     fun start() {
+        scope.launch { settings.state.map { it.language }.distinctUntilChanged().collect { notifier.nameChannels() } }
         open(settings.now.selected)
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
@@ -175,7 +183,7 @@ class Graph(val hub: Hub, val network: Network) {
     /** What must be finished before the app may leave this network. Null if nothing. */
     val busy: Flow<String?> = combine(session.operations.all, settings.state, backend.state) { operations, prefs, node ->
         operations.values.firstNotNullOfOrNull { (it as? Op.Running)?.label }
-            ?: "Restoring your backup".takeIf { prefs.plan == Plan.Backup && node == LocalBackend.State.Daemon }
+            ?: tr("Restoring your backup").takeIf { prefs.plan == Plan.Backup && node == LocalBackend.State.Daemon }
     }.distinctUntilChanged()
 
     fun start() {
@@ -185,15 +193,15 @@ class Graph(val hub: Hub, val network: Network) {
     }
 
     /** Loads the daemon of [new] while the old one keeps running, and then turns to it. */
-    fun install(new: Network) = session.operations.start(UPDATE, "Downloading") {
+    fun install(new: Network) = session.operations.start(UPDATE, tr("Downloading")) {
         val loaded = try {
-            Installer(app.filesDir, folder, new).prepare { done, total -> session.operations.relabel(UPDATE, "Downloading, ${done / 1_000_000} of ${total / 1_000_000} MB") }
+            Installer(app.filesDir, folder, new).prepare { done, total -> session.operations.relabel(UPDATE, tr("Downloading, {0} of {1} MB", done / 1_000_000, total / 1_000_000)) }
         } catch (e: IOException) {
             // nothing was changed yet, so it is never unknown how it ended
-            throw DaemonError(DaemonError.Kind.Rejected, if (e is UnknownHostException || e is SocketException || e is SocketTimeoutException) "The download broke off. Try again; it goes on where it stopped." else e.message ?: "The download failed.")
+            throw DaemonError(DaemonError.Kind.Rejected, if (e is UnknownHostException || e is SocketException || e is SocketTimeoutException) tr("The download broke off. Try again; it goes on where it stopped.") else e.message ?: tr("The download failed."))
         }
         // whatever began during the download, like a trade step, gets to its end before the node stops
-        session.operations.relabel(UPDATE, "Waiting for Haveno to finish")
+        session.operations.relabel(UPDATE, tr("Waiting for Haveno to finish"))
         session.operations.all.first { all -> all.none { it.key != UPDATE && it.value is Op.Running } }
         hub.change(loaded)
     }

@@ -1,5 +1,6 @@
 package haveno.mobile.core.network
 
+import haveno.mobile.core.text.tr
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
 import java.io.IOException
@@ -9,7 +10,7 @@ data class DaemonJar(val version: String, val dataName: String, val test: Boolea
     companion object {
         /** Reads it out of the program without running it. [file] gives a file inside the jar, or null if there is none. */
         fun read(file: (String) -> ByteArray?): DaemonJar {
-            fun constants(name: String) = classConstants(file("$name.class") ?: throw BadLink("This file is not a Haveno daemon."))
+            fun constants(name: String) = classConstants(file("$name.class") ?: throw BadLink(tr("This file is not a Haveno daemon.")))
             val utils = constants("haveno/core/trade/HavenoUtils")
             // the last one is a sum in there, and 0.001 + 0.008 is 0.009000000000000001 for a computer
             fun share(name: String) = Math.round(utils[name] as Double * 1_000_000) / 1_000_000.0
@@ -19,7 +20,7 @@ data class DaemonJar(val version: String, val dataName: String, val test: Boolea
                 require(Network.DATA_NAME.matches(name))
                 return DaemonJar(constants("haveno/common/app/Version")["VERSION"] as String, name, !hasSeedNodes(file("xmr_mainnet.seednodes")), fees("TRADITIONAL"), fees("CRYPTO"))
             } catch (_: RuntimeException) {
-                throw BadLink("This Haveno daemon is built differently, so the app cannot read its settings.")
+                throw BadLink(tr("This Haveno daemon is built differently, so the app cannot read its settings."))
             }
         }
 

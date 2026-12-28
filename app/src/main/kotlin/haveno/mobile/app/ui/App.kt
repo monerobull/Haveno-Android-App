@@ -62,6 +62,8 @@ import haveno.mobile.app.R
 import haveno.mobile.app.data.Mode
 import haveno.mobile.app.session.Link
 import haveno.mobile.app.session.Op
+import haveno.mobile.core.text.mark
+import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.Bucket
 import haveno.mobile.core.trade.ChatKind
 import haveno.mobile.core.trade.LedgerState
@@ -71,10 +73,10 @@ val LocalGraph = staticCompositionLocalOf<Graph> { error("no graph") }
 val LocalNav = staticCompositionLocalOf<NavHostController> { error("no navigation") }
 
 private enum class Tab(val route: String, val label: String, val icon: Int) {
-    Offers("offers", "Offers", R.drawable.ic_storefront_outline),
-    Trades("trades", "Trades", R.drawable.ic_swap_horizontal),
-    Wallet("wallet", "Wallet", R.drawable.ic_wallet_outline),
-    More("more", "More", R.drawable.ic_menu_outline),
+    Offers("offers", mark("Offers"), R.drawable.ic_storefront_outline),
+    Trades("trades", mark("Trades"), R.drawable.ic_swap_horizontal),
+    Wallet("wallet", mark("Wallet"), R.drawable.ic_wallet_outline),
+    More("more", mark("More"), R.drawable.ic_menu_outline),
 }
 
 /** Trades that wait for the user, including unread messages. This is the number on the Trades tab. */
@@ -121,13 +123,13 @@ private fun Gate(on: Boolean, content: @Composable () -> Unit) {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { leftAt = android.os.SystemClock.elapsedRealtime() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { if (leftAt > 0 && android.os.SystemClock.elapsedRealtime() - leftAt > 60_000) open = false }
     if (!on || open) { content(); return }
-    fun ask() = activity.authenticate("Unlock to see your trades and wallet", { problem = it }) { open = true }
+    fun ask() = activity.authenticate(tr("Unlock to see your trades and wallet"), { problem = it }) { open = true }
     LaunchedEffect(Unit) { ask() }
     Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         Glyph(R.drawable.ic_lock_closed_outline, null, size = 40.dp, tint = palette.accent)
-        Text("Locked", style = MaterialTheme.typography.titleLarge)
+        Text(tr("Locked"), style = MaterialTheme.typography.titleLarge)
         problem?.let { Body(it, color = palette.soft) }
-        SideButton("Unlock") { ask() }
+        SideButton(tr("Unlock")) { ask() }
     }
 }
 
@@ -229,7 +231,7 @@ private fun Tabs(current: Tab, nav: NavController) {
                         Glyph(tab.icon, null, tint = if (tab == current) palette.accent else palette.soft)
                     }
                 },
-                label = { Text(tab.label) },
+                label = { Text(tr(tab.label)) },
                 colors = NavigationBarItemDefaults.colors(selectedTextColor = palette.accent, unselectedTextColor = palette.soft, indicatorColor = palette.accentWash),
             )
         }
@@ -243,7 +245,7 @@ private fun LinkBar(onClick: () -> Unit) {
     val now = link
     if (now is Link.Ready) return
     val mood = if (now is Link.Working) Mood.Accent else Mood.Warn
-    Column(Modifier.fillMaxWidth().background(mood.wash).clickable(onClickLabel = "Show details", onClick = onClick)) {
+    Column(Modifier.fillMaxWidth().background(mood.wash).clickable(onClickLabel = tr("Show details"), onClick = onClick)) {
         if (now is Link.Working) Progress(now.progress)
         Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

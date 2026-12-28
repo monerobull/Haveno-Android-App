@@ -1,0 +1,4388 @@
+# Simplified Chinese texts of the app.
+# msgid is the English text as it stands in the code, msgstr the Chinese one. {0}, {1} and so on stand for values and must stay.
+msgid ""
+msgstr ""
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: HavenoApplication.kt
+msgid "Restoring your backup"
+msgstr "正在恢复备份"
+
+#: HavenoApplication.kt
+msgid "Downloading"
+msgstr "正在下载"
+
+#: HavenoApplication.kt
+msgid "Downloading, {0} of {1} MB"
+msgstr "正在下载，{0} / {1} MB"
+
+#: HavenoApplication.kt
+msgid "The download broke off. Try again; it goes on where it stopped."
+msgstr "下载中断了。请重试，会从中断处继续。"
+
+#: HavenoApplication.kt
+msgid "The download failed."
+msgstr "下载失败。"
+
+#: HavenoApplication.kt
+msgid "Waiting for Haveno to finish"
+msgstr "正在等待 Haveno 完成当前操作"
+
+#: BackendService.kt
+msgid "Starting"
+msgstr "正在启动"
+
+#: BackendService.kt
+msgid "1 open trade"
+msgstr "1 笔进行中的交易"
+
+#: BackendService.kt
+msgid "{0} open trades"
+msgstr "{0} 笔进行中的交易"
+
+#: BackendService.kt
+msgid "1 active offer"
+msgstr "1 个有效报价"
+
+#: BackendService.kt
+msgid "{0} active offers"
+msgstr "{0} 个有效报价"
+
+#: BackendService.kt
+msgid "Running"
+msgstr "运行中"
+
+#: Installer.kt
+msgid "Linux environment"
+msgstr "Linux 环境"
+
+#: Installer.kt
+msgid "Not enough free storage. Haveno needs about {0}."
+msgstr "存储空间不足。Haveno 大约需要 {0}。"
+
+#: Installer.kt
+msgid "This phone's processor is not supported. Haveno needs a 64-bit phone."
+msgstr "不支持此手机的处理器。Haveno 需要 64 位手机。"
+
+#: Installer.kt
+msgid "Could not move the unpacked files into place"
+msgstr "无法将解压后的文件移动到位"
+
+#: Installer.kt
+msgid "This phone's processor is not supported."
+msgstr "不支持此手机的处理器。"
+
+#: Installer.kt
+msgid "Not enough free storage for the download."
+msgstr "存储空间不足，无法下载。"
+
+#: Installer.kt
+msgid "The download is not the version that was offered, and was discarded."
+msgstr "下载的文件不是所提供的版本，已丢弃。"
+
+#: Installer.kt
+msgid "The download of {0} is not the expected file and was discarded"
+msgstr "下载的 {0} 与预期文件不符，已丢弃"
+
+#: Installer.kt
+msgid "The daemon behind the link of {0} has changed since you added it. Enter the link again under More, Network."
+msgstr "自您添加 {0} 以来，其链接指向的守护进程已改变。请在“更多 → 网络”中重新输入链接。"
+
+#: Installer.kt
+msgid "Download server answered {0}"
+msgstr "下载服务器返回 {0}"
+
+#: Installer.kt
+msgid "The download is larger than expected"
+msgstr "下载的文件比预期的大"
+
+#: Installer.kt
+msgid "The download stopped early"
+msgstr "下载提前中止"
+
+#: LocalBackend.kt
+msgid "No internet connection. The app keeps trying."
+msgstr "没有网络连接。应用会继续尝试。"
+
+#: LocalBackend.kt
+msgid "Tor has trouble connecting. Some networks block it."
+msgstr "Tor 连接遇到困难。有些网络会屏蔽它。"
+
+#: LocalBackend.kt
+msgid "Tor stopped: "
+msgstr "Tor 已停止："
+
+#: LocalBackend.kt
+msgid "no output"
+msgstr "没有输出"
+
+#: LocalBackend.kt
+msgid "Haveno could not start: "
+msgstr "Haveno 无法启动："
+
+#: Notifier.kt
+msgid "Trades"
+msgstr "交易"
+
+#: Notifier.kt
+msgid "When a trade needs you or makes progress"
+msgstr "交易需要您操作或有进展时"
+
+#: Notifier.kt
+msgid "Messages"
+msgstr "消息"
+
+#: Notifier.kt
+msgid "From traders and arbitrators"
+msgstr "来自交易者和仲裁员"
+
+#: Notifier.kt
+msgid "Node running"
+msgstr "节点运行中"
+
+#: Notifier.kt
+msgid "Shown while your Haveno node runs on this phone"
+msgstr "您的 Haveno 节点在此手机上运行时显示"
+
+#: Notifier.kt
+msgid "Sent a file"
+msgstr "发送了一个文件"
+
+#: Notifier.kt
+msgid "New message"
+msgstr "新消息"
+
+#: Notifier.kt
+msgid "Message from the arbitrator"
+msgstr "仲裁员发来消息"
+
+#: Notifier.kt
+msgid "Message from your trading peer"
+msgstr "交易对方发来消息"
+
+#: Notifier.kt
+msgid "{0} new messages. Latest: {1}"
+msgstr "{0} 条新消息。最新：{1}"
+
+#: Notifier.kt
+msgid "New message in a trade"
+msgstr "交易中有新消息"
+
+#: Notifier.kt
+msgid "Your offers have news"
+msgstr "您的报价有新动态"
+
+#: Notifier.kt
+msgid "Your offer was taken"
+msgstr "您的报价已被接受"
+
+#: Notifier.kt
+msgid "A trade has started."
+msgstr "一笔交易已开始。"
+
+#: Notifier.kt
+msgid "Half of the trade time is over"
+msgstr "交易时间已过半"
+
+#: Notifier.kt
+msgid "A trade is no longer listed"
+msgstr "有一笔交易不再列出"
+
+#: Notifier.kt
+msgid "Your node stopped reporting trade {0}. The app kept its details."
+msgstr "您的节点不再报告交易 {0}。应用保留了它的详细信息。"
+
+#: Notifier.kt
+msgid "A trade has news"
+msgstr "交易有新动态"
+
+#: Notifier.kt
+msgid "Message from the Haveno network"
+msgstr "来自 Haveno 网络的消息"
+
+#: Notifier.kt
+msgid "Haveno {0} is available"
+msgstr "Haveno {0} 可用"
+
+#: Notifier.kt
+msgid "{0} has a new version. Your node runs {1}."
+msgstr "{0} 有新版本。您的节点运行的是 {1}。"
+
+#: Notifier.kt
+msgid "A new Haveno version is available"
+msgstr "有新的 Haveno 版本可用"
+
+#: Notifier.kt
+msgid "News in your trades"
+msgstr "您的交易有新动态"
+
+#: Operations.kt
+msgid "The Haveno network has stopped trading for this version. Look for an update under More, Haveno version. Until then nobody can take or publish offers, and steps in running trades may be refused; what is locked in a trade stays locked until then. The rest of your Monero is not affected."
+msgstr "Haveno 网络已停止此版本的交易。请在“更多 → Haveno 版本”中查看是否有更新。在此之前，任何人都无法接受或发布报价，进行中交易的步骤也可能被拒绝；锁定在交易中的资金在此之前会一直锁定。您其余的 Monero 不受影响。"
+
+#: Operations.kt
+msgid "The connection broke before an answer came. It may still have worked, so check before trying again."
+msgstr "在收到回复之前连接中断了。操作可能已经成功，重试前请先检查。"
+
+#: Operations.kt
+msgid "No connection to Haveno."
+msgstr "未连接到 Haveno。"
+
+#: Operations.kt
+msgid "No answer yet. It may still be going on, so check before trying again."
+msgstr "尚未收到回复。操作可能仍在进行，重试前请先检查。"
+
+#: Operations.kt
+msgid "Haveno did not answer in time."
+msgstr "Haveno 没有及时回复。"
+
+#: Operations.kt
+msgid "The node refused the password."
+msgstr "节点拒绝了该密码。"
+
+#: Operations.kt
+msgid "Haveno is still starting. Try again in a moment."
+msgstr "Haveno 仍在启动。请稍后再试。"
+
+#: Operations.kt
+msgid "Too many requests. Try again in a moment."
+msgstr "请求过多。请稍后再试。"
+
+#: Operations.kt
+msgid "This node runs a different Haveno version that cannot do this."
+msgstr "此节点运行的是另一个 Haveno 版本，无法执行此操作。"
+
+#: Operations.kt
+msgid "Haveno refused this."
+msgstr "Haveno 拒绝了此操作。"
+
+#: Session.kt
+msgid "Haveno is stopped"
+msgstr "Haveno 已停止"
+
+#: Session.kt
+msgid "Your offers are offline and trades do not move on."
+msgstr "您的报价已离线，交易不会继续推进。"
+
+#: Session.kt
+msgid "Connected"
+msgstr "已连接"
+
+#: Session.kt
+msgid "Password needed"
+msgstr "需要密码"
+
+#: Session.kt
+msgid "Your Haveno account is locked."
+msgstr "您的 Haveno 账户已锁定。"
+
+#: Session.kt
+msgid "No account yet"
+msgstr "还没有账户"
+
+#: Session.kt
+msgid "This node has no Haveno account."
+msgstr "此节点没有 Haveno 账户。"
+
+#: Session.kt
+msgid "Downloading Haveno"
+msgstr "正在下载 Haveno"
+
+#: Session.kt
+msgid "{0} of {1} MB. This happens once."
+msgstr "{0} / {1} MB。只需下载一次。"
+
+#: Session.kt
+msgid "Unpacking"
+msgstr "正在解压"
+
+#: Session.kt
+msgid "This takes a minute or two."
+msgstr "这需要一两分钟。"
+
+#: Session.kt
+msgid "Connecting to Tor: {0}%"
+msgstr "正在连接 Tor：{0}%"
+
+#: Session.kt
+msgid "Connecting to Tor"
+msgstr "正在连接 Tor"
+
+#: Session.kt
+msgid "Tor hides your location from other traders."
+msgstr "Tor 会向其他交易者隐藏您的位置。"
+
+#: Session.kt
+msgid "Stopping Haveno"
+msgstr "正在停止 Haveno"
+
+#: Session.kt
+msgid "Saving your data. Please wait."
+msgstr "正在保存您的数据，请稍候。"
+
+#: Session.kt
+msgid "Haveno could not start"
+msgstr "Haveno 无法启动"
+
+#: Session.kt
+msgid "Check the node address"
+msgstr "请检查节点地址"
+
+#: Session.kt
+msgid "Connecting to your node"
+msgstr "正在连接您的节点"
+
+#: Session.kt
+msgid "Over Tor this can take a minute."
+msgstr "通过 Tor 可能需要一分钟。"
+
+#: Session.kt
+msgid "Starting Haveno"
+msgstr "正在启动 Haveno"
+
+#: Session.kt
+msgid "This takes a minute."
+msgstr "这需要一分钟。"
+
+#: Session.kt
+msgid "Cannot reach your node"
+msgstr "无法连接到您的节点"
+
+#: Session.kt
+msgid "Haveno does not answer"
+msgstr "Haveno 没有响应"
+
+#: Session.kt
+msgid "The node refused the password. Check it under More, Connection."
+msgstr "节点拒绝了该密码。请在“更多 → 连接”中检查。"
+
+#: Session.kt
+msgid "Is the node running, and Orbot connected? The app keeps trying."
+msgstr "节点在运行吗？Orbot 已连接吗？应用会继续尝试。"
+
+#: Session.kt
+msgid "Creating your wallet"
+msgstr "正在创建钱包"
+
+#: Session.kt
+msgid "This takes a moment."
+msgstr "请稍等片刻。"
+
+#: Session.kt
+msgid "Restoring your wallet"
+msgstr "正在恢复钱包"
+
+#: Session.kt
+msgid "Do not close the app."
+msgstr "请不要关闭应用。"
+
+#: Session.kt
+msgid "Opening your account"
+msgstr "正在打开您的账户"
+
+#: Session.kt
+msgid "Loading from a Monero node"
+msgstr "正在从 Monero 节点加载"
+
+#: Session.kt
+msgid "{0} MB so far. This usually takes about 75 MB, more if the node is slow and Haveno has to start over with another one."
+msgstr "目前已加载 {0} MB。通常约需 75 MB；如果节点较慢，Haveno 需要换一个节点重新开始，则会更多。"
+
+#: Session.kt
+msgid "Waiting for a Monero node"
+msgstr "正在等待 Monero 节点"
+
+#: Session.kt
+msgid "Over Tor this is slow. If it does not end, turn off \"Always use Tor\" under Monero nodes and restart Haveno."
+msgstr "通过 Tor 会很慢。如果一直没有结束，请在“Monero 节点”中关闭“始终使用 Tor”，然后重启 Haveno。"
+
+#: Session.kt
+msgid "The current one does not answer. Haveno tries others by itself, or choose one under Monero nodes."
+msgstr "当前节点没有响应。Haveno 会自动尝试其他节点，您也可以在“Monero 节点”中自行选择。"
+
+#: Session.kt
+msgid "Connecting to the network"
+msgstr "正在连接网络"
+
+#: Session.kt
+msgid "Finding other Haveno nodes and a Monero node."
+msgstr "正在寻找其他 Haveno 节点和一个 Monero 节点。"
+
+#: Session.kt
+msgid "Updating your wallet"
+msgstr "正在更新钱包"
+
+#: Session.kt
+msgid "{0} blocks to go"
+msgstr "还剩 {0} 个区块"
+
+#: Session.kt
+msgid "Almost ready"
+msgstr "即将就绪"
+
+#: Session.kt
+msgid "Getting offers and checking your trades. This can take a few minutes."
+msgstr "正在获取报价并检查您的交易。这可能需要几分钟。"
+
+#: Updates.kt
+msgid "The list of versions that work with this app could not be loaded ({0})."
+msgstr "无法加载与此应用兼容的版本列表（{0}）。"
+
+#: Updates.kt
+msgid "The list of versions that work with this app could not be read."
+msgstr "无法读取与此应用兼容的版本列表。"
+
+#: Updates.kt
+msgid "Haveno needs a 64-bit phone."
+msgstr "Haveno 需要 64 位手机。"
+
+#: Updates.kt
+msgid "No internet connection."
+msgstr "没有网络连接。"
+
+#: Updates.kt
+msgid "No answer"
+msgstr "没有回复"
+
+#: Accounts.kt
+msgid "Payment accounts"
+msgstr "支付账户"
+
+#: Accounts.kt
+msgid "Add account"
+msgstr "添加账户"
+
+#: Accounts.kt
+msgid "Your accounts"
+msgstr "您的账户"
+
+#: Accounts.kt
+msgid "Where you pay from and get paid to. Kept on your node and shown to the other trader only once a trade starts."
+msgstr "您用来付款和收款的账户。保存在您的节点上，只有交易开始后才会显示给对方。"
+
+#: Accounts.kt
+msgid "No accounts yet"
+msgstr "还没有账户"
+
+#: Accounts.kt
+msgid "Add a bank account, payment app or crypto address to start trading."
+msgstr "添加银行账户、支付应用或加密货币地址，即可开始交易。"
+
+#: Accounts.kt
+msgid "Account"
+msgstr "账户"
+
+#: Accounts.kt
+msgid "Method"
+msgstr "付款方式"
+
+#: Accounts.kt
+msgid "Currencies"
+msgstr "货币"
+
+#: Accounts.kt
+msgid "Most per trade"
+msgstr "每笔交易上限"
+
+#: Accounts.kt
+msgid "Time to finish a trade"
+msgstr "完成交易的期限"
+
+#: Accounts.kt
+msgid "{0} days"
+msgstr "{0} 天"
+
+#: Accounts.kt
+msgid "{0} hours"
+msgstr "{0} 小时"
+
+#: Accounts.kt
+msgid "Added"
+msgstr "添加时间"
+
+#: Accounts.kt
+msgid "What the other trader sees"
+msgstr "对方会看到的内容"
+
+#: Accounts.kt
+msgid "Delete account"
+msgstr "删除账户"
+
+#: Accounts.kt
+msgid "An account's age builds trust, and deleting it loses that"
+msgstr "账户使用越久越受信任，删除后将失去这份信任"
+
+#: Accounts.kt
+msgid "Delete {0}?"
+msgstr "删除 {0}？"
+
+#: Accounts.kt
+msgid "Its age and any verification are lost, even if you add the same details again later. Accounts used in open offers or trades cannot be deleted."
+msgstr "它的使用时长和验证记录都会丢失，即使以后重新添加相同的信息也无法恢复。用于未结束的报价或交易的账户无法删除。"
+
+#: Accounts.kt
+msgid "Delete"
+msgstr "删除"
+
+#: Accounts.kt
+msgid "Deleting"
+msgstr "正在删除"
+
+#: Accounts.kt
+msgid "Search by name or currency"
+msgstr "按名称或货币搜索"
+
+#: Accounts.kt
+msgid "Loading payment methods"
+msgstr "正在加载付款方式"
+
+#: Accounts.kt
+msgid "Haveno is still connecting."
+msgstr "Haveno 仍在连接。"
+
+#: Accounts.kt
+msgid "One moment."
+msgstr "请稍候。"
+
+#: Accounts.kt
+msgid "Cryptocurrency"
+msgstr "加密货币"
+
+#: Accounts.kt
+msgid "Bitcoin, Ethereum, USDT and others"
+msgstr "比特币、以太坊、USDT 等"
+
+#: Accounts.kt
+msgid "{0} and {1} more"
+msgstr "{0} 等，另有 {1} 种"
+
+#: Accounts.kt
+msgid "Nothing found"
+msgstr "没有找到"
+
+#: Accounts.kt
+msgid "Try the name of the service or a currency such as EUR."
+msgstr "请尝试输入服务名称或货币代码，例如 EUR。"
+
+#: Accounts.kt
+msgid "Still needed: "
+msgstr "还需填写："
+
+#: Accounts.kt
+msgid "more details"
+msgstr "更多信息"
+
+#: Accounts.kt
+msgid "Save account"
+msgstr "保存账户"
+
+#: Accounts.kt
+msgid "Saving"
+msgstr "正在保存"
+
+#: Accounts.kt
+msgid "Loading"
+msgstr "正在加载"
+
+#: Accounts.kt
+msgid "Double-check the address. Trades are paid to exactly this one."
+msgstr "请仔细核对地址。交易款项会原样发送到此地址。"
+
+#: Accounts.kt
+msgid "Use an account in your own name and enter the details exactly as your bank or app shows them."
+msgstr "请使用您本人名下的账户，并严格按照银行或应用中显示的内容填写。"
+
+#: Accounts.kt
+msgid "Name for this account, only for you"
+msgstr "账户名称，仅您可见"
+
+#: Accounts.kt
+msgid " (optional)"
+msgstr "（可选）"
+
+#: Accounts.kt
+msgid "Choose"
+msgstr "选择"
+
+#: Accounts.kt
+msgid "{0} chosen"
+msgstr "已选 {0} 项"
+
+#: Accounts.kt
+msgid "Select none"
+msgstr "全不选"
+
+#: Accounts.kt
+msgid "Select all"
+msgstr "全选"
+
+#: Accounts.kt
+msgid "Done"
+msgstr "完成"
+
+#: App.kt
+msgid "Offers"
+msgstr "报价"
+
+#: App.kt
+msgid "Wallet"
+msgstr "钱包"
+
+#: App.kt
+msgid "More"
+msgstr "更多"
+
+#: App.kt
+msgid "Unlock to see your trades and wallet"
+msgstr "解锁以查看您的交易和钱包"
+
+#: App.kt
+msgid "Locked"
+msgstr "已锁定"
+
+#: App.kt
+msgid "Unlock"
+msgstr "解锁"
+
+#: App.kt
+msgid "Show details"
+msgstr "显示详情"
+
+#: Chat.kt
+msgid "There is no room for the trade chat in this message. Send this one first."
+msgstr "此消息中放不下交易聊天记录。请先发送这一条。"
+
+#: Chat.kt
+msgid "Sending"
+msgstr "正在发送"
+
+#: Chat.kt
+msgid "Trading peer"
+msgstr "交易对方"
+
+#: Chat.kt
+msgid "Arbitrator"
+msgstr "仲裁员"
+
+#: Chat.kt
+msgid "This trade is closed, so you cannot write here anymore."
+msgstr "这笔交易已结束，无法再在此发送消息。"
+
+#: Chat.kt
+msgid "There is no dispute yet."
+msgstr "目前没有纠纷。"
+
+#: Chat.kt
+msgid "Remove {0}"
+msgstr "移除 {0}"
+
+#: Chat.kt
+msgid "Attach"
+msgstr "添加附件"
+
+#: Chat.kt
+msgid "Chat with the other trader"
+msgstr "与交易对方的聊天记录"
+
+#: Chat.kt
+msgid "Picture or file"
+msgstr "图片或文件"
+
+#: Chat.kt
+msgid "Message"
+msgstr "消息"
+
+#: Chat.kt
+msgid "Send"
+msgstr "发送"
+
+#: Chat.kt
+msgid "End-to-end encrypted. If there is a dispute, each of you can show this chat to the arbitrator. Never share your seed words or passwords."
+msgstr "端到端加密。如果发生纠纷，双方都可以向仲裁员出示此聊天记录。切勿透露您的助记词或密码。"
+
+#: Chat.kt
+msgid "The arbitrator cannot see your chat with the other trader. Use the paperclip to attach it."
+msgstr "仲裁员看不到您与交易对方的聊天。请用回形针按钮附上聊天记录。"
+
+#: Chat.kt
+msgid "No messages yet"
+msgstr "还没有消息"
+
+#: Chat.kt
+msgid "Say hello, or ask if something is unclear."
+msgstr "打个招呼，或者询问不清楚的地方。"
+
+#: Chat.kt
+msgid "The arbitrator will write here."
+msgstr "仲裁员会在这里给您留言。"
+
+#: Chat.kt
+msgid " (connect to open)"
+msgstr "（连接后可打开）"
+
+#: Chat.kt
+msgid "not delivered"
+msgstr "未送达"
+
+#: Chat.kt
+msgid "delivered"
+msgstr "已送达"
+
+#: Chat.kt
+msgid "waiting for them to come online"
+msgstr "等待对方上线"
+
+#: Chat.kt
+msgid "sending"
+msgstr "正在发送"
+
+#: Chat.kt
+msgid "There is no room for another file in this message. Send this one first."
+msgstr "此消息中放不下更多文件。请先发送这一条。"
+
+#: Chat.kt
+msgid "This picture cannot be made small enough."
+msgstr "无法将此图片压缩到足够小。"
+
+#: Chat.kt
+msgid "This file is too big. The network allows {0} kB per message. A screenshot of it works."
+msgstr "此文件太大。网络允许每条消息最多 {0} kB。您可以改发截图。"
+
+#: Format.kt
+msgid "just now"
+msgstr "刚刚"
+
+#: Format.kt
+msgid "over"
+msgstr "已超时"
+
+#: Format.kt
+msgid "{0} min left"
+msgstr "剩余 {0} 分钟"
+
+#: Format.kt
+msgid "{0} h {1} min left"
+msgstr "剩余 {0} 小时 {1} 分钟"
+
+#: Format.kt
+msgid "{0} days left"
+msgstr "剩余 {0} 天"
+
+#: Format.kt
+msgid "Crypto"
+msgstr "加密货币"
+
+#: Format.kt
+msgid "Face to face"
+msgstr "面对面"
+
+#: Format.kt
+msgid "SEPA"
+msgstr "SEPA"
+
+#: Format.kt
+msgid "SEPA Instant"
+msgstr "SEPA 即时转账"
+
+#: Format.kt
+msgid "Pay by mail"
+msgstr "邮寄现金"
+
+#: Format.kt
+msgid "PayPal"
+msgstr "PayPal"
+
+#: Format.kt
+msgid "Cash App"
+msgstr "Cash App"
+
+#: Format.kt
+msgid "Cash at ATM"
+msgstr "ATM 无卡取现"
+
+#: Format.kt
+msgid "Cash deposit"
+msgstr "现金存款"
+
+#: Format.kt
+msgid "SWIFT"
+msgstr "SWIFT"
+
+#: Format.kt
+msgid "US postal money order"
+msgstr "美国邮政汇票"
+
+#: Format.kt
+msgid "National bank transfer"
+msgstr "国内银行转账"
+
+#: Format.kt
+msgid "Same bank transfer"
+msgstr "同行转账"
+
+#: Format.kt
+msgid "Specific banks"
+msgstr "指定银行"
+
+#: Format.kt
+msgid "Wise"
+msgstr "Wise"
+
+#: Format.kt
+msgid "Wise USD"
+msgstr "Wise USD"
+
+#: Format.kt
+msgid "ACH transfer"
+msgstr "ACH 转账"
+
+#: Format.kt
+msgid "Crypto (instant)"
+msgstr "加密货币（即时）"
+
+#: Format.kt
+msgid "UPI"
+msgstr "UPI"
+
+#: Format.kt
+msgid "Bizum"
+msgstr "Bizum"
+
+#: Format.kt
+msgid "Pix"
+msgstr "Pix"
+
+#: Format.kt
+msgid "Paysafecard"
+msgstr "Paysafecard"
+
+#: Format.kt
+msgid "Alipay"
+msgstr "支付宝"
+
+#: Format.kt
+msgid "WeChat Pay"
+msgstr "微信支付"
+
+#: Format.kt
+msgid "PayID (Australia)"
+msgstr "PayID（澳大利亚）"
+
+#: Format.kt
+msgid "Interac e-Transfer"
+msgstr "Interac e-Transfer"
+
+#: Format.kt
+msgid "Buying {0}"
+msgstr "买入 {0}"
+
+#: Format.kt
+msgid "Selling {0}"
+msgstr "卖出 {0}"
+
+#: Format.kt
+msgid "Your offer is no longer online"
+msgstr "您的报价已下线"
+
+#: Format.kt
+msgid "{0} of your offers are no longer online"
+msgstr "您有 {0} 个报价已下线"
+
+#: Format.kt
+msgid "Buying {0} by {1}"
+msgstr "买入 {0}，{1}"
+
+#: Format.kt
+msgid "Selling {0} by {1}"
+msgstr "卖出 {0}，{1}"
+
+#: Format.kt
+msgid "{0}. Your node took it down by itself. It does that when the funds set aside for an offer were used, for example by a copy of the offer that was taken. Create a new one if you still want to trade."
+msgstr "{0}。您的节点自动将其下线了。当为报价预留的资金已被使用时就会这样，例如该报价的副本已被接受。如果仍想交易，请创建新的报价。"
+
+#: Format.kt
+msgid "{0}. Your node took them down by itself. It does that when the funds set aside for an offer were used, for example by a copy of the offer that was taken. Create new ones if you still want to trade."
+msgstr "{0}。您的节点自动将它们下线了。当为报价预留的资金已被使用时就会这样，例如某个报价的副本已被接受。如果仍想交易，请创建新的报价。"
+
+#: MakeOffer.kt
+msgid "Not a valid amount"
+msgstr "金额无效"
+
+#: MakeOffer.kt
+msgid "At least {0}"
+msgstr "至少 {0}"
+
+#: MakeOffer.kt
+msgid "At most {0} with this payment method"
+msgstr "使用此付款方式最多 {0}"
+
+#: MakeOffer.kt
+msgid "Not more than the full amount"
+msgstr "不能超过总数量"
+
+#: MakeOffer.kt
+msgid "Change offer"
+msgstr "修改报价"
+
+#: MakeOffer.kt
+msgid "Copy offer"
+msgstr "复制报价"
+
+#: MakeOffer.kt
+msgid "Create offer"
+msgstr "创建报价"
+
+#: MakeOffer.kt
+msgid "You need {0} available, but have {1}."
+msgstr "您需要 {0} 可用余额，但只有 {1}。"
+
+#: MakeOffer.kt
+msgid "There is no market price for {0} right now. Use a fixed price."
+msgstr "目前没有 {0} 的市场价格。请使用固定价格。"
+
+#: MakeOffer.kt
+msgid "Saving…"
+msgstr "正在保存…"
+
+#: MakeOffer.kt
+msgid "Publishing…"
+msgstr "正在发布…"
+
+#: MakeOffer.kt
+msgid "Save changes"
+msgstr "保存更改"
+
+#: MakeOffer.kt
+msgid "Review offer"
+msgstr "核对报价"
+
+#: MakeOffer.kt
+msgid "Buy XMR"
+msgstr "买入 XMR"
+
+#: MakeOffer.kt
+msgid "Sell XMR"
+msgstr "卖出 XMR"
+
+#: MakeOffer.kt
+msgid "Get paid to"
+msgstr "收款账户"
+
+#: MakeOffer.kt
+msgid "Pay from"
+msgstr "付款账户"
+
+#: MakeOffer.kt
+msgid "Add the bank account or app you want to be paid to. Traders only see it once a trade starts."
+msgstr "请添加您想用来收款的银行账户或应用。只有交易开始后，对方才会看到它。"
+
+#: MakeOffer.kt
+msgid "Add the bank account or app you want to pay with. Traders only see it once a trade starts."
+msgstr "请添加您想用来付款的银行账户或应用。只有交易开始后，对方才会看到它。"
+
+#: MakeOffer.kt
+msgid "Add payment account"
+msgstr "添加支付账户"
+
+#: MakeOffer.kt
+msgid "Choose an account"
+msgstr "选择账户"
+
+#: MakeOffer.kt
+msgid "Choose a currency"
+msgstr "选择货币"
+
+#: MakeOffer.kt
+msgid "Currency"
+msgstr "货币"
+
+#: MakeOffer.kt
+msgid "Amount"
+msgstr "数量"
+
+#: MakeOffer.kt
+msgid "about {0} {1}"
+msgstr "约 {0} {1}"
+
+#: MakeOffer.kt
+msgid "Smallest part someone may take (optional)"
+msgstr "对方可接受的最小数量（可选）"
+
+#: MakeOffer.kt
+msgid "Offers with a range are taken more often."
+msgstr "设有数量范围的报价更容易成交。"
+
+#: MakeOffer.kt
+msgid "Price"
+msgstr "价格"
+
+#: MakeOffer.kt
+msgid "Follow market"
+msgstr "跟随市场"
+
+#: MakeOffer.kt
+msgid "Fixed"
+msgstr "固定"
+
+#: MakeOffer.kt
+msgid "Difference from market"
+msgstr "与市场价的差距"
+
+#: MakeOffer.kt
+msgid "Enter a number, for example 2 or -1.5"
+msgstr "请输入数字，例如 2 或 -1.5"
+
+#: MakeOffer.kt
+msgid "Higher means more for you, lower gets it taken faster."
+msgstr "越高对您越有利，越低成交越快。"
+
+#: MakeOffer.kt
+msgid "Lower means cheaper for you, higher gets it taken faster."
+msgstr "越低您买得越便宜，越高成交越快。"
+
+#: MakeOffer.kt
+msgid "More for you"
+msgstr "对您更有利"
+
+#: MakeOffer.kt
+msgid "Taken faster"
+msgstr "成交更快"
+
+#: MakeOffer.kt
+msgid "Price for 1 XMR"
+msgstr "1 XMR 的价格"
+
+#: MakeOffer.kt
+msgid "Your price now"
+msgstr "您当前的价格"
+
+#: MakeOffer.kt
+msgid "Market"
+msgstr "市场价"
+
+#: MakeOffer.kt
+msgid "No market price is known for {0}. Use a fixed price."
+msgstr "没有 {0} 的市场价格。请使用固定价格。"
+
+#: MakeOffer.kt
+msgid "This is {0} worse for you than the market."
+msgstr "对您来说，这比市场价差 {0}。"
+
+#: MakeOffer.kt
+msgid "Your deposit"
+msgstr "您的保证金"
+
+#: MakeOffer.kt
+msgid "Deposit"
+msgstr "保证金"
+
+#: MakeOffer.kt
+msgid "Both sides lock this much. You get it back when the trade is done. More makes it costlier to misbehave, but fewer people can take your offer."
+msgstr "双方各锁定这么多，交易完成后退还。比例越高，违规的代价越大，但能接受您报价的人也越少。"
+
+#: MakeOffer.kt
+msgid "Fewer options"
+msgstr "收起选项"
+
+#: MakeOffer.kt
+msgid "More options"
+msgstr "更多选项"
+
+#: MakeOffer.kt
+msgid "Your terms (optional)"
+msgstr "您的条款（可选）"
+
+#: MakeOffer.kt
+msgid "{0} of {1}. Everyone can read this."
+msgstr "{0} / {1}。所有人都能看到。"
+
+#: MakeOffer.kt
+msgid "Too long"
+msgstr "太长"
+
+#: MakeOffer.kt
+msgid "Pause if the market price goes below (optional)"
+msgstr "市场价低于此值时暂停（可选）"
+
+#: MakeOffer.kt
+msgid "Pause if the market price goes above (optional)"
+msgstr "市场价高于此值时暂停（可选）"
+
+#: MakeOffer.kt
+msgid "Private offer"
+msgstr "私密报价"
+
+#: MakeOffer.kt
+msgid "Only people with a passphrase can take it. You get the passphrase after creating it."
+msgstr "只有持有口令的人才能接受。创建后您会得到口令。"
+
+#: MakeOffer.kt
+msgid "Buyer needs no deposit"
+msgstr "买家无需保证金"
+
+#: MakeOffer.kt
+msgid "For people who have no XMR yet. You pay both fees and carry more risk."
+msgstr "适合还没有 XMR 的人。您需支付双方的手续费，并承担更多风险。"
+
+#: MakeOffer.kt
+msgid "Amount for sale"
+msgstr "出售数量"
+
+#: MakeOffer.kt
+msgid "Deposit, returned after"
+msgstr "保证金，之后退还"
+
+#: MakeOffer.kt
+msgid "Fee, only if taken"
+msgstr "手续费，仅在成交时收取"
+
+#: MakeOffer.kt
+msgid "Needed from your wallet"
+msgstr "需要从您的钱包支出"
+
+#: MakeOffer.kt
+msgid "Shared with the offer you copied. When one is taken, the other is withdrawn."
+msgstr "与您复制的报价共用资金。其中一个被接受后，另一个会撤回。"
+
+#: MakeOffer.kt
+msgid "Your account"
+msgstr "您的账户"
+
+#: MakeOffer.kt
+msgid "Add another account"
+msgstr "添加其他账户"
+
+#: MakeOffer.kt
+msgid "Save changes?"
+msgstr "保存更改？"
+
+#: MakeOffer.kt
+msgid "Sell {0}"
+msgstr "卖出 {0}"
+
+#: MakeOffer.kt
+msgid "Buy {0}"
+msgstr "买入 {0}"
+
+#: MakeOffer.kt
+msgid "?"
+msgstr "？"
+
+#: MakeOffer.kt
+msgid "The price follows the market ({0}), now {1}."
+msgstr "价格跟随市场（{0}），目前为 {1}。"
+
+#: MakeOffer.kt
+msgid "The price is fixed at {0}."
+msgstr "价格固定为 {0}。"
+
+#: MakeOffer.kt
+msgid "Only someone with the passphrase can take this offer. You get the passphrase after publishing."
+msgstr "只有持有口令的人才能接受此报价。发布后您会得到口令。"
+
+#: MakeOffer.kt
+msgid "Anyone can take this offer while your node is online."
+msgstr "您的节点在线时，任何人都可以接受此报价。"
+
+#: MakeOffer.kt
+msgid "\n\nThe buyer pays no deposit and no fee. You pay both fees, and a buyer who never pays loses nothing. Only give the passphrase to someone you trust."
+msgstr "\n\n买家无需支付保证金和手续费。双方的手续费由您支付，买家即使不付款也没有任何损失。请只把口令交给您信任的人。"
+
+#: MakeOffer.kt
+msgid "\n\nWhen it is taken you are bound to the trade, so be ready to check for the payment within the trade period."
+msgstr "\n\n报价被接受后，您必须履行交易，请准备好在交易期限内核对收款。"
+
+#: MakeOffer.kt
+msgid "\n\nWhen it is taken you are bound to the trade, so be ready to pay within the trade period."
+msgstr "\n\n报价被接受后，您必须履行交易，请准备好在交易期限内付款。"
+
+#: MakeOffer.kt
+msgid "\n\nAttention: this price is {0} worse for you than the market."
+msgstr "\n\n注意：对您来说，此价格比市场价差 {0}。"
+
+#: MakeOffer.kt
+msgid "Save"
+msgstr "保存"
+
+#: MakeOffer.kt
+msgid "Publish"
+msgstr "发布"
+
+#: MakeOffer.kt
+msgid "Offer published"
+msgstr "报价已发布"
+
+#: MakeOffer.kt
+msgid "Passphrase"
+msgstr "口令"
+
+#: MakeOffer.kt
+msgid "Copied"
+msgstr "已复制"
+
+#: MakeOffer.kt
+msgid "Copy"
+msgstr "复制"
+
+#: MakeOffer.kt
+msgid "These words are needed to take your offer. Send them privately to the person you want to trade with."
+msgstr "接受您的报价需要这些单词。请私下发送给您想与之交易的人。"
+
+#: MakeOffer.kt
+msgid "You can find them again on the offer's page, under Offers → Mine."
+msgstr "您可以在“报价”→“我的”中，在该报价的页面上再次找到它们。"
+
+#: Market.kt
+msgid "Market prices"
+msgstr "市场价格"
+
+#: Market.kt
+msgid "1 XMR is worth about"
+msgstr "1 XMR 约值"
+
+#: Market.kt
+msgid "Week"
+msgstr "1 周"
+
+#: Market.kt
+msgid "Month"
+msgstr "1 个月"
+
+#: Market.kt
+msgid "3 months"
+msgstr "3 个月"
+
+#: Market.kt
+msgid "Year"
+msgstr "1 年"
+
+#: Market.kt
+msgid "Finished trades"
+msgstr "已完成的交易"
+
+#: Market.kt
+msgid "Median Price"
+msgstr "中位价"
+
+#: Market.kt
+msgid "{0} trades"
+msgstr "{0} 笔交易"
+
+#: Market.kt
+msgid "{0} XMR in total"
+msgstr "共 {0} XMR"
+
+#: Market.kt
+msgid "Too few trades to draw"
+msgstr "交易太少，无法绘图"
+
+#: Market.kt
+msgid "Try a longer time or another currency."
+msgstr "请尝试更长的时间或其他货币。"
+
+#: Market.kt
+msgid "Latest trades"
+msgstr "最近的交易"
+
+#: Market.kt
+msgid "1 trade"
+msgstr "1 笔交易"
+
+#: Market.kt
+msgid "Touch the chart to see a day"
+msgstr "触摸图表可查看某一天"
+
+#: Market.kt
+msgid "Typical price per day from {0} to {1}, between {2} and {3} {4}"
+msgstr "从 {0} 到 {1} 的每日典型价格，介于 {2} 和 {3} {4} 之间"
+
+#: More.kt
+msgid "Where you pay from and get paid to"
+msgstr "您用来付款和收款的账户"
+
+#: More.kt
+msgid "Backup"
+msgstr "备份"
+
+#: More.kt
+msgid "Save trades, accounts and wallet to a file"
+msgstr "将交易、账户和钱包保存到文件"
+
+#: More.kt
+msgid "Seed words"
+msgstr "助记词"
+
+#: More.kt
+msgid "Not written down yet"
+msgstr "尚未抄写"
+
+#: More.kt
+msgid "To do"
+msgstr "待办"
+
+#: More.kt
+msgid "Security"
+msgstr "安全"
+
+#: More.kt
+msgid "App lock and account password"
+msgstr "应用锁和账户密码"
+
+#: More.kt
+msgid "Network"
+msgstr "网络"
+
+#: More.kt
+msgid "Connection"
+msgstr "连接"
+
+#: More.kt
+msgid "Haveno version"
+msgstr "Haveno 版本"
+
+#: More.kt
+msgid "{0} is available"
+msgstr "{0} 可用"
+
+#: More.kt
+msgid "New"
+msgstr "新"
+
+#: More.kt
+msgid "Monero nodes"
+msgstr "Monero 节点"
+
+#: More.kt
+msgid "Where the wallet gets the blockchain from"
+msgstr "钱包从哪里获取区块链"
+
+#: More.kt
+msgid "Language"
+msgstr "语言"
+
+#: More.kt
+msgid "Log"
+msgstr "日志"
+
+#: More.kt
+msgid "For finding problems"
+msgstr "用于排查问题"
+
+#: More.kt
+msgid "About"
+msgstr "关于"
+
+#: More.kt
+msgid "Your node"
+msgstr "您的节点"
+
+#: More.kt
+msgid "Save and connect"
+msgstr "保存并连接"
+
+#: More.kt
+msgid "Restore from seed"
+msgstr "用助记词恢复"
+
+#: More.kt
+msgid "Try now"
+msgstr "立即重试"
+
+#: More.kt
+msgid "Start Haveno"
+msgstr "启动 Haveno"
+
+#: More.kt
+msgid "Account password"
+msgstr "账户密码"
+
+#: More.kt
+msgid "That was not the right password"
+msgstr "密码不正确"
+
+#: More.kt
+msgid "Create a new wallet"
+msgstr "创建新钱包"
+
+#: More.kt
+msgid "Restore from seed words"
+msgstr "用助记词恢复"
+
+#: More.kt
+msgid "Stop Haveno"
+msgstr "停止 Haveno"
+
+#: More.kt
+msgid "Saves everything and goes offline until you start it again"
+msgstr "保存所有数据并离线，直到您再次启动"
+
+#: More.kt
+msgid "Haveno {0} runs on this phone. It starts again after a reboot unless you stop it."
+msgstr "Haveno {0} 正在此手机上运行。除非您将其停止，否则重启手机后会自动启动。"
+
+#: More.kt
+msgid "Change address or password"
+msgstr "更改地址或密码"
+
+#: More.kt
+msgid "Choose another one if the wallet does not catch up"
+msgstr "如果钱包一直无法同步，请选择其他节点"
+
+#: More.kt
+msgid "Show log"
+msgstr "显示日志"
+
+#: More.kt
+msgid "Stop Haveno?"
+msgstr "停止 Haveno？"
+
+#: More.kt
+msgid "They do not move on while Haveno is stopped, and their deadlines keep running. "
+msgstr "Haveno 停止期间，交易不会推进，但期限仍在计时。"
+
+#: More.kt
+msgid "Your offers go offline until you start it again."
+msgstr "您的报价将离线，直到您再次启动。"
+
+#: More.kt
+msgid "Stop"
+msgstr "停止"
+
+#: More.kt
+msgid "Add Monero node"
+msgstr "添加 Monero 节点"
+
+#: More.kt
+msgid "Add"
+msgstr "添加"
+
+#: More.kt
+msgid "Adding"
+msgstr "正在添加"
+
+#: More.kt
+msgid "Address"
+msgstr "地址"
+
+#: More.kt
+msgid "For example 192.168.1.10:18081 or node.example.org:18089"
+msgstr "例如 192.168.1.10:18081 或 node.example.org:18089"
+
+#: More.kt
+msgid "Write it as host:port"
+msgstr "请按 主机:端口 的格式填写"
+
+#: More.kt
+msgid "User name (optional)"
+msgstr "用户名（可选）"
+
+#: More.kt
+msgid "Password (optional)"
+msgstr "密码（可选）"
+
+#: More.kt
+msgid "Add node"
+msgstr "添加节点"
+
+#: More.kt
+msgid "A node sends your wallet the blockchain. It cannot see your balance, but it can be slow or offline."
+msgstr "节点向您的钱包发送区块链。它看不到您的余额，但可能很慢或离线。"
+
+#: More.kt
+msgid "Always use Tor"
+msgstr "始终使用 Tor"
+
+#: More.kt
+msgid "Otherwise the node sees your internet address while the wallet catches up. Turn this on after the first start is done: a new wallet loads so much that it often fails over Tor. Applies the next time Haveno starts."
+msgstr "否则在钱包同步期间，节点会看到您的 IP 地址。请在首次启动完成后再开启：新钱包需要加载大量数据，通过 Tor 常常会失败。下次启动 Haveno 时生效。"
+
+#: More.kt
+msgid "Nodes"
+msgstr "节点"
+
+#: More.kt
+msgid "Switch automatically"
+msgstr "自动切换"
+
+#: More.kt
+msgid "Use the best available node"
+msgstr "使用最佳的可用节点"
+
+#: More.kt
+msgid "Online"
+msgstr "在线"
+
+#: More.kt
+msgid "Offline"
+msgstr "离线"
+
+#: More.kt
+msgid "Not checked"
+msgstr "未检查"
+
+#: More.kt
+msgid "In use"
+msgstr "使用中"
+
+#: More.kt
+msgid "Use this node"
+msgstr "使用此节点"
+
+#: More.kt
+msgid "Turns automatic switching off"
+msgstr "将关闭自动切换"
+
+#: More.kt
+msgid "Remove"
+msgstr "移除"
+
+#: More.kt
+msgid "Switching"
+msgstr "正在切换"
+
+#: More.kt
+msgid "Removing"
+msgstr "正在移除"
+
+#: More.kt
+msgid "Saving backup"
+msgstr "正在保存备份"
+
+#: More.kt
+msgid "Saving backup, {0} MB"
+msgstr "正在保存备份，{0} MB"
+
+#: More.kt
+msgid "The node sent an empty backup"
+msgstr "节点发送了空的备份"
+
+#: More.kt
+msgid "The backup has no content"
+msgstr "备份没有内容"
+
+#: More.kt
+msgid "Save backup file"
+msgstr "保存备份文件"
+
+#: More.kt
+msgid "Haveno first closes the wallet, which can take a few minutes. Leave the app installed and running; you can look at other screens."
+msgstr "Haveno 会先关闭钱包，这可能需要几分钟。请保持应用已安装并运行；您可以查看其他页面。"
+
+#: More.kt
+msgid "Making the backup"
+msgstr "正在制作备份"
+
+#: More.kt
+msgid "Move the file somewhere outside this phone."
+msgstr "请将文件转移到此手机以外的地方。"
+
+#: More.kt
+msgid "Backup saved"
+msgstr "备份已保存"
+
+#: More.kt
+msgid "This backup covers only the currently selected network ({0})."
+msgstr "此备份仅包含当前选择的网络（{0}）。"
+
+#: More.kt
+msgid "The file holds your trades, disputes, payment accounts and wallet. Make a new one whenever a trade starts, because older files do not contain it."
+msgstr "该文件包含您的交易、纠纷、支付账户和钱包。每当有新交易开始时，请重新备份，因为旧文件中没有它。"
+
+#: More.kt
+msgid "You have open trades. A backup taken now can bring them back."
+msgstr "您有未结束的交易。现在备份就可以在以后恢复它们。"
+
+#: More.kt
+msgid "You need it to open the backup, on this or another phone. Write it down and keep it apart from the file."
+msgstr "在此手机或其他手机上打开备份时需要它。请抄写下来，并与备份文件分开保管。"
+
+#: More.kt
+msgid "Password"
+msgstr "密码"
+
+#: More.kt
+msgid "Not stored on this phone"
+msgstr "未存储在此手机上"
+
+#: More.kt
+msgid "Hide"
+msgstr "隐藏"
+
+#: More.kt
+msgid "Show password"
+msgstr "显示密码"
+
+#: More.kt
+msgid "Show the account password"
+msgstr "显示账户密码"
+
+#: More.kt
+msgid "The account is locked for a moment while the backup is made. To restore one, install the app fresh, pick {0} and choose “Restore a backup file”."
+msgstr "制作备份时账户会短暂锁定。要恢复备份，请重新安装应用，选择 {0}，然后选择“恢复备份文件”。"
+
+#: More.kt
+msgid "Lock the app"
+msgstr "锁定应用"
+
+#: More.kt
+msgid "Ask for your fingerprint, face or phone PIN"
+msgstr "要求验证指纹、面容或手机 PIN"
+
+#: More.kt
+msgid "Set a screen lock on your phone first"
+msgstr "请先为手机设置屏幕锁定"
+
+#: More.kt
+msgid "Turn the app lock on"
+msgstr "开启应用锁"
+
+#: More.kt
+msgid "Turn the app lock off"
+msgstr "关闭应用锁"
+
+#: More.kt
+msgid "Backups made before still open with the old password."
+msgstr "之前制作的备份仍需用旧密码打开。"
+
+#: More.kt
+msgid "Password changed"
+msgstr "密码已更改"
+
+#: More.kt
+msgid "Protects your wallet and data on the node, and opens your backups. The app made up a random one and enters it for you. You can choose your own."
+msgstr "保护节点上的钱包和数据，并用于打开备份。应用生成了一个随机密码并自动为您输入。您也可以自行设置。"
+
+#: More.kt
+msgid "New password"
+msgstr "新密码"
+
+#: More.kt
+msgid "At least 8 characters"
+msgstr "至少 8 个字符"
+
+#: More.kt
+msgid "Repeat it"
+msgstr "再次输入"
+
+#: More.kt
+msgid "Not the same"
+msgstr "不一致"
+
+#: More.kt
+msgid "Change password"
+msgstr "更改密码"
+
+#: More.kt
+msgid "Changing"
+msgstr "正在更改"
+
+#: More.kt
+msgid "The current password is not stored on this phone"
+msgstr "当前密码未存储在此手机上"
+
+#: More.kt
+msgid "Share log"
+msgstr "分享日志"
+
+#: More.kt
+msgid "May contain trade IDs and node addresses. Look through it before you share it."
+msgstr "可能包含交易 ID 和节点地址。分享前请先查看。"
+
+#: More.kt
+msgid "App"
+msgstr "应用"
+
+#: More.kt
+msgid "Haveno node"
+msgstr "Haveno 节点"
+
+#: More.kt
+msgid "not connected"
+msgstr "未连接"
+
+#: More.kt
+msgid "Haveno is free software for trading Monero without a company in between. This app shows and controls a Haveno node; nobody operates it for you."
+msgstr "Haveno 是自由软件，让您无需通过任何公司即可交易 Monero。此应用用于显示和控制 Haveno 节点；没有人替您运营它。"
+
+#: More.kt
+msgid "Project page"
+msgstr "项目主页"
+
+#: More.kt
+msgid "Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone."
+msgstr "图标：Ionicons（MIT）。proot（GPL-2.0）在此手机上运行节点。"
+
+#: Networks.kt
+msgid "This app is not affiliated with any Haveno network."
+msgstr "此应用与任何 Haveno 网络均无关联。"
+
+#: Networks.kt
+msgid "Pick a Haveno network"
+msgstr "选择 Haveno 网络"
+
+#: Networks.kt
+msgid "Each network has its own traders, fees and arbitrators, and gets its own Monero wallet on this phone. You can change it later under More."
+msgstr "每个网络都有各自的交易者、手续费和仲裁员，并在此手机上使用单独的 Monero 钱包。以后可以在“更多”中更改。"
+
+#: Networks.kt
+msgid "The app is with one network at a time. Each has its own Monero wallet, trades, payment accounts and settings, and they stay on this phone when you switch."
+msgstr "应用一次只连接一个网络。每个网络都有各自的 Monero 钱包、交易、支付账户和设置，切换后仍会保留在此手机上。"
+
+#: Networks.kt
+msgid "{0}. You can switch when this is done."
+msgstr "{0}。完成后即可切换。"
+
+#: Networks.kt
+msgid "Switch to {0}?"
+msgstr "切换到 {0}？"
+
+#: Networks.kt
+msgid "The app first saves everything, which can take a minute or two. After that {0} is offline until you switch back: your offers there cannot be taken, and trades there do not move on while their deadlines keep running."
+msgstr "应用会先保存所有数据，这可能需要一两分钟。之后 {0} 将离线，直到您切换回来：您在那里的报价无法被接受，交易也不会推进，但期限仍在计时。"
+
+#: Networks.kt
+msgid "The app no longer looks for news from your {0} node until you switch back."
+msgstr "在您切换回来之前，应用不会再查看您的 {0} 节点的动态。"
+
+#: Networks.kt
+msgid "Switch"
+msgstr "切换"
+
+#: Networks.kt
+msgid "You have 1 open trade. "
+msgstr "您有 1 笔进行中的交易。"
+
+#: Networks.kt
+msgid "You have {0} open trades. "
+msgstr "您有 {0} 笔进行中的交易。"
+
+#: Networks.kt
+msgid "Leaving {0}"
+msgstr "正在离开 {0}"
+
+#: Networks.kt
+msgid "Saving your data. This can take a minute or two; please leave the app open."
+msgstr "正在保存您的数据。这可能需要一两分钟，请保持应用打开。"
+
+#: Networks.kt
+msgid "Test money without value, for trying things out"
+msgstr "没有价值的测试币，用于试用"
+
+#: Networks.kt
+msgid "Real Monero"
+msgstr "真实的 Monero"
+
+#: Networks.kt
+msgid "Options for {0}"
+msgstr "{0} 的选项"
+
+#: Networks.kt
+msgid "Add a custom network"
+msgstr "添加自定义网络"
+
+#: Networks.kt
+msgid "With the link to its Haveno daemon"
+msgstr "使用其 Haveno 守护进程的链接"
+
+#: Networks.kt
+msgid "Change the daemon link"
+msgstr "更改守护进程链接"
+
+#: Networks.kt
+msgid "For example for a new version. The wallet stays"
+msgstr "例如用于新版本。钱包会保留"
+
+#: Networks.kt
+msgid "Switch to another network first"
+msgstr "请先切换到其他网络"
+
+#: Networks.kt
+msgid "Remove {0}?"
+msgstr "移除 {0}？"
+
+#: Networks.kt
+msgid "This deletes its wallet, trades and payment accounts from this phone. Without a backup or the seed words, any Monero in that wallet is lost."
+msgstr "这会从此手机上删除它的钱包、交易和支付账户。如果没有备份或助记词，该钱包中的所有 Monero 都将丢失。"
+
+#: Networks.kt
+msgid "You can add it again with its link."
+msgstr "您可以用它的链接重新添加。"
+
+#: Networks.kt
+msgid "Delete everything"
+msgstr "全部删除"
+
+#: Networks.kt
+msgid "I have a backup, or there is nothing in the wallet"
+msgstr "我有备份，或者钱包里没有任何资金"
+
+#: Networks.kt
+msgid "This is {0}, which is already in the list."
+msgstr "这是 {0}，已在列表中。"
+
+#: Networks.kt
+msgid "This daemon is for another network. Add it as a new one instead."
+msgstr "此守护进程属于另一个网络。请将其作为新网络添加。"
+
+#: Networks.kt
+msgid "This is version {0}, older than your {1}. It might not be able to read your data."
+msgstr "这是 {0} 版，比您的 {1} 版旧。它可能无法读取您的数据。"
+
+#: Networks.kt
+msgid "The link could not be checked: {0}"
+msgstr "无法检查链接：{0}"
+
+#: Networks.kt
+msgid "no answer"
+msgstr "没有回复"
+
+#: Networks.kt
+msgid "Add a network"
+msgstr "添加网络"
+
+#: Networks.kt
+msgid "Change the daemon"
+msgstr "更改守护进程"
+
+#: Networks.kt
+msgid "Checking"
+msgstr "正在检查"
+
+#: Networks.kt
+msgid "Check link"
+msgstr "检查链接"
+
+#: Networks.kt
+msgid "Add network"
+msgstr "添加网络"
+
+#: Networks.kt
+msgid "Enter the link to the Haveno daemon of the network. That is usually the release page on GitHub, or a folder on a web server with the file {0}."
+msgstr "请输入该网络的 Haveno 守护进程链接。通常是 GitHub 上的发布页面，或网页服务器上包含文件 {0} 的文件夹。"
+
+#: Networks.kt
+msgid "Daemon link"
+msgstr "守护进程链接"
+
+#: Networks.kt
+msgid "For example https://github.com/name/haveno/releases/tag/v{0}"
+msgstr "例如 https://github.com/name/haveno/releases/tag/v{0}"
+
+#: Networks.kt
+msgid "Public key of the network (optional)"
+msgstr "网络的公钥（可选）"
+
+#: Networks.kt
+msgid "This is not a public key"
+msgstr "这不是公钥"
+
+#: Networks.kt
+msgid "If the network signs its releases. The app then only accepts daemons and updates signed with it."
+msgstr "适用于会对发布版本签名的网络。此后应用只接受用该密钥签名的守护进程和更新。"
+
+#: Networks.kt
+msgid "Compare this fingerprint with the one on the website of the network"
+msgstr "请将此指纹与该网络网站上的指纹进行比对"
+
+#: Networks.kt
+msgid "The daemon comes with Monero wallet code, which could be manipulated. Only add networks you trust."
+msgstr "守护进程包含 Monero 钱包代码，可能被人篡改。请只添加您信任的网络。"
+
+#: Networks.kt
+msgid "Name"
+msgstr "名称"
+
+#: Networks.kt
+msgid "There is a network with this name"
+msgstr "已有同名的网络"
+
+#: Networks.kt
+msgid "Testnet (test money)"
+msgstr "测试网（测试币）"
+
+#: Networks.kt
+msgid "Mainnet (real Monero)"
+msgstr "主网（真实的 Monero）"
+
+#: Networks.kt
+msgid "Haveno"
+msgstr "Haveno"
+
+#: Networks.kt
+msgid "Signature"
+msgstr "签名"
+
+#: Networks.kt
+msgid "Good"
+msgstr "有效"
+
+#: Networks.kt
+msgid "Fees"
+msgstr "手续费"
+
+#: Networks.kt
+msgid "Fees for crypto"
+msgstr "加密货币交易手续费"
+
+#: Networks.kt
+msgid "Download"
+msgstr "下载"
+
+#: Offer.kt
+msgid "Offer"
+msgstr "报价"
+
+#: Offer.kt
+msgid "This offer was taken"
+msgstr "此报价已被接受"
+
+#: Offer.kt
+msgid "It is a trade now."
+msgstr "它现在是一笔交易了。"
+
+#: Offer.kt
+msgid "Open the trade"
+msgstr "打开交易"
+
+#: Offer.kt
+msgid "This offer is gone"
+msgstr "此报价已不存在"
+
+#: Offer.kt
+msgid "It was taken or withdrawn."
+msgstr "它已被接受或撤回。"
+
+#: Offer.kt
+msgid "Enter an amount"
+msgstr "请输入数量"
+
+#: Offer.kt
+msgid "At most {0}"
+msgstr "最多 {0}"
+
+#: Offer.kt
+msgid "Buy"
+msgstr "买入"
+
+#: Offer.kt
+msgid "Sell"
+msgstr "卖出"
+
+#: Offer.kt
+msgid "Opening the trade"
+msgstr "正在开启交易"
+
+#: Offer.kt
+msgid "Buy Monero"
+msgstr "买入 Monero"
+
+#: Offer.kt
+msgid "Sell Monero"
+msgstr "卖出 Monero"
+
+#: Offer.kt
+msgid "This takes a minute or two. You can leave this screen."
+msgstr "这需要一两分钟。您可以离开此页面。"
+
+#: Offer.kt
+msgid "This offer is no longer available."
+msgstr "此报价已不可用。"
+
+#: Offer.kt
+msgid "The trader changed this offer."
+msgstr "交易者更改了此报价。"
+
+#: Offer.kt
+msgid "Opening the trade…"
+msgstr "正在开启交易…"
+
+#: Offer.kt
+msgid "Both sides and an arbitrator are setting up a shared wallet over Tor. This takes a minute or two. You can leave this screen."
+msgstr "双方和仲裁员正在通过 Tor 建立共享钱包。这需要一两分钟。您可以离开此页面。"
+
+#: Offer.kt
+msgid "The price or terms are different now. Look at them again before you go on."
+msgstr "价格或条款已有变化。继续之前请重新查看。"
+
+#: Offer.kt
+msgid "Offer changed"
+msgstr "报价已更改"
+
+#: Offer.kt
+msgid "Show new terms"
+msgstr "显示新条款"
+
+#: Offer.kt
+msgid "Payment"
+msgstr "付款方式"
+
+#: Offer.kt
+msgid "City"
+msgstr "城市"
+
+#: Offer.kt
+msgid "Countries"
+msgstr "国家或地区"
+
+#: Offer.kt
+msgid "Trader's account"
+msgstr "交易者账户"
+
+#: Offer.kt
+msgid "since {0}"
+msgstr "{0}起"
+
+#: Offer.kt
+msgid "Trust"
+msgstr "信任度"
+
+#: Offer.kt
+msgid "Terms from the trader"
+msgstr "交易者的条款"
+
+#: Offer.kt
+msgid "{0} to {1}"
+msgstr "{0} 至 {1}"
+
+#: Offer.kt
+msgid "You pay"
+msgstr "您支付"
+
+#: Offer.kt
+msgid "You get"
+msgstr "您得到"
+
+#: Offer.kt
+msgid "You need no XMR for this trade."
+msgstr "此交易无需您持有 XMR。"
+
+#: Offer.kt
+msgid "Locked for the trade"
+msgstr "为交易锁定"
+
+#: Offer.kt
+msgid "Fee"
+msgstr "手续费"
+
+#: Offer.kt
+msgid "The Monero network fee is taken from the deposit, so a little less comes back."
+msgstr "Monero 网络手续费从保证金中扣除，因此退还的金额会略少。"
+
+#: Offer.kt
+msgid "The trader gives it to you."
+msgstr "由该交易者提供给您。"
+
+#: Offer.kt
+msgid "Accounts"
+msgstr "账户"
+
+#: Offer.kt
+msgid "This offer needs a {0} account for {1}. The other trader only sees it once the trade starts."
+msgstr "此报价需要一个支持 {1} 的 {0} 账户。只有交易开始后，对方才会看到它。"
+
+#: Offer.kt
+msgid "Add your account first"
+msgstr "请先添加您的账户"
+
+#: Offer.kt
+msgid "Add {0} account"
+msgstr "添加 {0} 账户"
+
+#: Offer.kt
+msgid "You will have to send {0} by {1} once the deposits are confirmed, about 20 minutes from now."
+msgstr "保证金确认后（大约 20 分钟后），您需要通过 {1} 支付 {0}。"
+
+#: Offer.kt
+msgid "The buyer will send you {0} by {1}."
+msgstr "买家将通过 {1} 向您支付 {0}。"
+
+#: Offer.kt
+msgid "\n\nIf you do not follow the trade rules, you can lose up to {0} of the trade amount."
+msgstr "\n\n如果您不遵守交易规则，最多可能损失交易金额的 {0}。"
+
+#: Offer.kt
+msgid "Your offer"
+msgstr "您的报价"
+
+#: Offer.kt
+msgid "Your funds are being set aside. The offer goes online by itself once they are confirmed, up to 20 minutes."
+msgstr "正在预留您的资金。资金确认后报价会自动上线，最多需要 20 分钟。"
+
+#: Offer.kt
+msgid "Paused, possibly because the market reached your limit. Nobody can take it."
+msgstr "已暂停，可能是因为市场价达到了您设定的界限。没有人可以接受它。"
+
+#: Offer.kt
+msgid "Nobody can see or take it until you resume it."
+msgstr "在您恢复之前，没有人能看到或接受它。"
+
+#: Offer.kt
+msgid "Others can take it while your node is online."
+msgstr "您的节点在线时，其他人可以接受它。"
+
+#: Offer.kt
+msgid "Only someone with this passphrase can take the offer. Send it to them privately."
+msgstr "只有持有此口令的人才能接受该报价。请私下发送给对方。"
+
+#: Offer.kt
+msgid "Compared to market"
+msgstr "与市场价相比"
+
+#: Offer.kt
+msgid "follows, {0}"
+msgstr "跟随，{0}"
+
+#: Offer.kt
+msgid "fixed price"
+msgstr "固定价格"
+
+#: Offer.kt
+msgid "Pauses at"
+msgstr "暂停价位"
+
+#: Offer.kt
+msgid "Created"
+msgstr "创建时间"
+
+#: Offer.kt
+msgid "Offer ID"
+msgstr "报价 ID"
+
+#: Offer.kt
+msgid "Your terms"
+msgstr "您的条款"
+
+#: Offer.kt
+msgid "Resume"
+msgstr "恢复"
+
+#: Offer.kt
+msgid "Put it back online"
+msgstr "重新上线"
+
+#: Offer.kt
+msgid "Resuming"
+msgstr "正在恢复"
+
+#: Offer.kt
+msgid "Pause"
+msgstr "暂停"
+
+#: Offer.kt
+msgid "Hide it without losing it"
+msgstr "隐藏报价但不删除"
+
+#: Offer.kt
+msgid "Pausing"
+msgstr "正在暂停"
+
+#: Offer.kt
+msgid "Change price or terms"
+msgstr "更改价格或条款"
+
+#: Offer.kt
+msgid "Copy to a new offer"
+msgstr "复制为新报价"
+
+#: Offer.kt
+msgid "The same funds back both, for example for another payment method"
+msgstr "两个报价共用同一笔资金，例如用于另一种付款方式"
+
+#: Offer.kt
+msgid "Withdraw offer"
+msgstr "撤回报价"
+
+#: Offer.kt
+msgid "Withdraw this offer?"
+msgstr "撤回此报价？"
+
+#: Offer.kt
+msgid "It is removed and the funds set aside for it become available again."
+msgstr "报价将被移除，为其预留的资金会重新变为可用。"
+
+#: Offer.kt
+msgid "Withdraw"
+msgstr "撤回"
+
+#: Offer.kt
+msgid "Withdrawing"
+msgstr "正在撤回"
+
+#: Offers.kt
+msgid "Understood"
+msgstr "知道了"
+
+#: Offers.kt
+msgid "Your node runs {0}."
+msgstr "您的节点运行的是 {0}。"
+
+#: Offers.kt
+msgid "Show"
+msgstr "查看"
+
+#: Offers.kt
+msgid "Trading is stopped"
+msgstr "交易已停止"
+
+#: Offers.kt
+msgid "Mine ({0})"
+msgstr "我的 ({0})"
+
+#: Offers.kt
+msgid "Mine"
+msgstr "我的"
+
+#: Offers.kt
+msgid "Your offers"
+msgstr "您的报价"
+
+#: Offers.kt
+msgid "Your offers will appear here"
+msgstr "您的报价会显示在这里"
+
+#: Offers.kt
+msgid "Your node is still starting."
+msgstr "您的节点仍在启动。"
+
+#: Offers.kt
+msgid "You have no offers"
+msgstr "您没有报价"
+
+#: Offers.kt
+msgid "Create one with your own price and wait for someone to take it. It stays open while your node is online."
+msgstr "用您自己的价格创建一个，然后等待别人接受。只要您的节点在线，它就一直有效。"
+
+#: Offers.kt
+msgid "Any currency"
+msgstr "所有货币"
+
+#: Offers.kt
+msgid "Any payment"
+msgstr "所有付款方式"
+
+#: Offers.kt
+msgid "No deposit"
+msgstr "免保证金"
+
+#: Offers.kt
+msgid "I can take"
+msgstr "我可接受"
+
+#: Offers.kt
+msgid "No matching offers"
+msgstr "没有符合条件的报价"
+
+#: Offers.kt
+msgid "1 offer does not match your filters."
+msgstr "有 1 个报价不符合您的筛选条件。"
+
+#: Offers.kt
+msgid "{0} offers do not match your filters."
+msgstr "有 {0} 个报价不符合您的筛选条件。"
+
+#: Offers.kt
+msgid "Clear filters"
+msgstr "清除筛选"
+
+#: Offers.kt
+msgid "Offers will appear here"
+msgstr "报价会显示在这里"
+
+#: Offers.kt
+msgid "Your node is still collecting them."
+msgstr "您的节点仍在收集报价。"
+
+#: Offers.kt
+msgid "No offers"
+msgstr "没有报价"
+
+#: Offers.kt
+msgid "They come back when trading is allowed again."
+msgstr "重新允许交易后，报价会再次出现。"
+
+#: Offers.kt
+msgid "No offers at all"
+msgstr "完全没有报价"
+
+#: Offers.kt
+msgid "If this stays so, the network may have stopped trading for this version. Look for an update of the app."
+msgstr "如果一直如此，网络可能已停止此版本的交易。请查看应用是否有更新。"
+
+#: Offers.kt
+msgid "No offers right now"
+msgstr "目前没有报价"
+
+#: Offers.kt
+msgid "Create your own and let others come to you."
+msgstr "创建您自己的报价，让别人来找您。"
+
+#: Offers.kt
+msgid "{0} offers"
+msgstr "{0} 个报价"
+
+#: Offers.kt
+msgid "Payment method"
+msgstr "付款方式"
+
+#: Offers.kt
+msgid "at market"
+msgstr "等于市场价"
+
+#: Offers.kt
+msgid "{0} above market"
+msgstr "高于市场价 {0}"
+
+#: Offers.kt
+msgid "{0} below market"
+msgstr "低于市场价 {0}"
+
+#: Offers.kt
+msgid "Needs passphrase"
+msgstr "需要口令"
+
+#: Offers.kt
+msgid "Verified takers only"
+msgstr "仅限已验证的接受者"
+
+#: Offers.kt
+msgid "Verified account"
+msgstr "已验证账户"
+
+#: Offers.kt
+msgid "Recently verified"
+msgstr "近期已验证"
+
+#: Offers.kt
+msgid "Banned account"
+msgstr "已封禁账户"
+
+#: Offers.kt
+msgid "Preparing"
+msgstr "正在准备"
+
+#: Offers.kt
+msgid "Paused"
+msgstr "已暂停"
+
+#: Offers.kt
+msgid "Being taken"
+msgstr "正在被接受"
+
+#: Offers.kt
+msgid "{0} {1} by {2}"
+msgstr "{0} {1}，{2}"
+
+#: Parts.kt
+msgid "Back"
+msgstr "返回"
+
+#: Parts.kt
+msgid "Copy {0}"
+msgstr "复制{0}"
+
+#: Parts.kt
+msgid "{0} copied"
+msgstr "已复制{0}"
+
+#: Parts.kt
+msgid "{0} will appear here"
+msgstr "{0}会显示在这里"
+
+#: Parts.kt
+msgid "Could not load {0}"
+msgstr "无法加载{0}"
+
+#: Parts.kt
+msgid "Could not update: {0}"
+msgstr "无法更新：{0}"
+
+#: Parts.kt
+msgid "Result unknown"
+msgstr "结果未知"
+
+#: Parts.kt
+msgid "That did not work"
+msgstr "操作未成功"
+
+#: Parts.kt
+msgid "Dismiss"
+msgstr "关闭"
+
+#: Parts.kt
+msgid "Search"
+msgstr "搜索"
+
+#: Parts.kt
+msgid "Selected"
+msgstr "已选择"
+
+#: Parts.kt
+msgid "Nothing matches."
+msgstr "没有匹配项。"
+
+#: Parts.kt
+msgid "Not now"
+msgstr "暂不"
+
+#: Scan.kt
+msgid "Scan QR code"
+msgstr "扫描二维码"
+
+#: Scan.kt
+msgid "Haveno needs the camera to read a QR code. You can also paste the address."
+msgstr "Haveno 需要使用相机读取二维码。您也可以粘贴地址。"
+
+#: Scan.kt
+msgid "No access to the camera"
+msgstr "无法使用相机"
+
+#: Scan.kt
+msgid "Open settings"
+msgstr "打开设置"
+
+#: Scan.kt
+msgid "This QR code is not a Monero address."
+msgstr "此二维码不是 Monero 地址。"
+
+#: Scan.kt
+msgid "Point the camera at the QR code of a Monero address."
+msgstr "请将相机对准 Monero 地址的二维码。"
+
+#: Setup.kt
+msgid "Connect to your node"
+msgstr "连接到您的节点"
+
+#: Setup.kt
+msgid "Continue"
+msgstr "继续"
+
+#: Setup.kt
+msgid "Trade Monero directly with other people"
+msgstr "与他人直接交易 Monero"
+
+#: Setup.kt
+msgid "Haveno has no company in the middle. Your app talks to other traders over Tor, and both sides lock a deposit until the trade is done."
+msgstr "Haveno 的交易没有任何公司介入。您的应用通过 Tor 与其他交易者通信，双方各锁定一笔保证金，直到交易完成。"
+
+#: Setup.kt
+msgid "Run on this phone"
+msgstr "在此手机上运行"
+
+#: Setup.kt
+msgid "Everything stays on your phone. Downloads {0} MB once and needs {1} of storage. Works best if the phone may keep it running."
+msgstr "所有数据都保留在您的手机上。只需下载一次，共 {0} MB，并需要 {1} 的存储空间。允许在后台持续运行时效果最佳。"
+
+#: Setup.kt
+msgid "Needs a 64-bit phone"
+msgstr "需要 64 位手机"
+
+#: Setup.kt
+msgid "Connect to my own node"
+msgstr "连接到我自己的节点"
+
+#: Setup.kt
+msgid "For people who already run a Haveno node at home or on a server. Light on battery and storage."
+msgstr "适合已在家中或服务器上运行 Haveno 节点的人。节省电量和存储空间。"
+
+#: Setup.kt
+msgid "Your wallet"
+msgstr "您的钱包"
+
+#: Setup.kt
+msgid "Haveno uses its own Monero wallet to lock deposits and pay out trades."
+msgstr "Haveno 使用自己的 Monero 钱包来锁定保证金和支付交易款项。"
+
+#: Setup.kt
+msgid "If you are new to Haveno"
+msgstr "如果您是第一次使用 Haveno"
+
+#: Setup.kt
+msgid "Restore a backup file"
+msgstr "恢复备份文件"
+
+#: Setup.kt
+msgid "Brings back trades, payment accounts and the wallet. Also works with backups from the older Haveno app"
+msgstr "恢复交易、支付账户和钱包。也支持旧版 Haveno 应用的备份"
+
+#: Setup.kt
+msgid "Brings back the money only, not trades or accounts"
+msgstr "仅恢复资金，不恢复交易或账户"
+
+#: Setup.kt
+msgid "Write it as 2025-03-31"
+msgstr "请按 2025-03-31 的格式填写"
+
+#: Setup.kt
+msgid "Enter the 25 words of a Haveno or Monero wallet, in order."
+msgstr "请按顺序输入 Haveno 或 Monero 钱包的 25 个单词。"
+
+#: Setup.kt
+msgid "{0} of 25 words"
+msgstr "{0} / 25 个单词"
+
+#: Setup.kt
+msgid "Wallet created on (optional)"
+msgstr "钱包创建日期（可选）"
+
+#: Setup.kt
+msgid "Year-month-day. Without it the whole blockchain is searched, which takes hours."
+msgstr "年-月-日。如不填写，将搜索整个区块链，需要数小时。"
+
+#: Setup.kt
+msgid "Funds locked in open trades cannot be brought back with the seed. If you have a backup file, use that instead."
+msgstr "锁定在未结束交易中的资金无法用助记词恢复。如果您有备份文件，请改用备份文件。"
+
+#: Setup.kt
+msgid "Backup file ready ({0} MB)"
+msgstr "备份文件已就绪（{0} MB）"
+
+#: Setup.kt
+msgid "Restore a backup"
+msgstr "恢复备份"
+
+#: Setup.kt
+msgid "Choose the backup file you saved from {0}. Backups of other networks do not work here."
+msgstr "请选择您从 {0} 保存的备份文件。其他网络的备份在这里无法使用。"
+
+#: Setup.kt
+msgid "Choose file"
+msgstr "选择文件"
+
+#: Setup.kt
+msgid "Choose another file"
+msgstr "选择其他文件"
+
+#: Setup.kt
+msgid "It was made with Haveno {0}, but the app would set up {1}, which cannot use newer data. Get the newer version first."
+msgstr "此备份由 Haveno {0} 制作，但应用将安装 {1}，它无法使用较新的数据。请先获取较新的版本。"
+
+#: Setup.kt
+msgid "This backup is newer"
+msgstr "此备份的版本较新"
+
+#: Setup.kt
+msgid "Looking for it"
+msgstr "正在查找"
+
+#: Setup.kt
+msgid "Get the newer version"
+msgstr "获取较新的版本"
+
+#: Setup.kt
+msgid "Leave empty for backups from the older Haveno app."
+msgstr "旧版 Haveno 应用的备份请留空。"
+
+#: Setup.kt
+msgid "Do not keep using the same account in another app or on another device. Two copies running at once can break open trades."
+msgstr "请不要在其他应用或设备上继续使用同一账户。两个副本同时运行可能会破坏未结束的交易。"
+
+#: Setup.kt
+msgid "That is not a Haveno backup. It should be a .zip file."
+msgstr "这不是 Haveno 备份。它应该是 .zip 文件。"
+
+#: Setup.kt
+msgid "The file could not be read: {0}"
+msgstr "无法读取文件：{0}"
+
+#: Setup.kt
+msgid "The newest version that works with this app is {0}. Try again when {1} was checked."
+msgstr "与此应用兼容的最新版本是 {0}。请等 {1} 经过检查后再试。"
+
+#: Setup.kt
+msgid "Version {0} needs a newer version of this app."
+msgstr "版本 {0} 需要更新版本的应用。"
+
+#: Setup.kt
+msgid "Version {0} was not yet checked with this app. Try again later."
+msgstr "版本 {0} 尚未针对此应用进行检查。请稍后再试。"
+
+#: Setup.kt
+msgid "There is no newer version that works with this app."
+msgstr "没有与此应用兼容的更新版本。"
+
+#: Setup.kt
+msgid "The newer version could not be found: {0}"
+msgstr "找不到较新的版本：{0}"
+
+#: Setup.kt
+msgid "This backup is not from a testnet, so it does not fit {0}. Go back and pick the network it was made on."
+msgstr "此备份不是来自测试网，因此不适用于 {0}。请返回并选择制作备份时所用的网络。"
+
+#: Setup.kt
+msgid "This backup is not from a mainnet, so it does not fit {0}. Go back and pick the network it was made on."
+msgstr "此备份不是来自主网，因此不适用于 {0}。请返回并选择制作备份时所用的网络。"
+
+#: Setup.kt
+msgid "Write the proxy as host:port"
+msgstr "请按 主机:端口 的格式填写代理"
+
+#: Setup.kt
+msgid "Your node shows its address and password when it starts. You can paste both at once."
+msgstr "您的节点启动时会显示地址和密码。您可以将两者一次性粘贴。"
+
+#: Setup.kt
+msgid "For example abc…xyz.onion"
+msgstr "例如 abc…xyz.onion"
+
+#: Setup.kt
+msgid "Leave empty to keep the saved one"
+msgstr "留空则保留已保存的密码"
+
+#: Setup.kt
+msgid "Tor proxy"
+msgstr "Tor 代理"
+
+#: Setup.kt
+msgid "Orbot listens on {0}. Leave empty only for an https address."
+msgstr "Orbot 在 {0} 上监听。仅在使用 https 地址时才可留空。"
+
+#: Setup.kt
+msgid "To reach an .onion address, install Orbot and turn it on first."
+msgstr "要访问 .onion 地址，请先安装并开启 Orbot。"
+
+#: Setup.kt
+msgid "Almost done"
+msgstr "即将完成"
+
+#: Setup.kt
+msgid "Ready to start"
+msgstr "准备启动"
+
+#: Setup.kt
+msgid "Connect"
+msgstr "连接"
+
+#: Setup.kt
+msgid "Download and start"
+msgstr "下载并启动"
+
+#: Setup.kt
+msgid "Notifications"
+msgstr "通知"
+
+#: Setup.kt
+msgid "Trades have deadlines. Missing one can cost you your deposit."
+msgstr "交易有期限。错过期限可能会让您失去保证金。"
+
+#: Setup.kt
+msgid "Allowed"
+msgstr "已允许"
+
+#: Setup.kt
+msgid "Allow notifications"
+msgstr "允许通知"
+
+#: Setup.kt
+msgid "{0} MB, checked before use. You can leave the app meanwhile; it continues where it stopped if the connection breaks."
+msgstr "{0} MB，使用前会进行校验。期间您可以离开应用；如果连接中断，会从中断处继续。"
+
+#: Setup.kt
+msgid "You are on mobile data"
+msgstr "您正在使用移动数据"
+
+#: Setup.kt
+msgid "While the app is closed it looks for news every 15 minutes or so. Android may delay that."
+msgstr "应用关闭时，大约每 15 分钟检查一次新动态。Android 可能会延迟检查。"
+
+#: Setup.kt
+msgid "Stay online"
+msgstr "保持在线"
+
+#: Setup.kt
+msgid "Other traders can only reach you while Haveno runs. Android stops it after a while unless you allow it to run in the background."
+msgstr "只有 Haveno 运行时，其他交易者才能联系到您。除非您允许在后台运行，否则 Android 会在一段时间后将其停止。"
+
+#: Setup.kt
+msgid "Allow in background"
+msgstr "允许后台运行"
+
+#: Trade.kt
+msgid "Trade"
+msgstr "交易"
+
+#: Trade.kt
+msgid "Trade not found"
+msgstr "找不到交易"
+
+#: Trade.kt
+msgid "Your node does not know this trade."
+msgstr "您的节点没有这笔交易的记录。"
+
+#: Trade.kt
+msgid "Your trades are being read."
+msgstr "正在读取您的交易。"
+
+#: Trade.kt
+msgid "The trade has changed meanwhile. Look at its state again."
+msgstr "交易状态已发生变化。请重新查看。"
+
+#: Trade.kt
+msgid "Sending again"
+msgstr "正在重新发送"
+
+#: Trade.kt
+msgid "Cancelling the trade"
+msgstr "正在取消交易"
+
+#: Trade.kt
+msgid "Closing"
+msgstr "正在关闭"
+
+#: Trade.kt
+msgid "This trade ended before any money was locked, and your node removed it."
+msgstr "这笔交易在锁定任何资金之前就已结束，您的节点已将其移除。"
+
+#: Trade.kt
+msgid "Your node stopped listing this trade {0}. Below is what was last known. If money was locked in it, keep your backups and ask for help with the trade ID."
+msgstr "您的节点从{0}起不再列出这笔交易。以下是最后已知的信息。如果其中锁定了资金，请保留您的备份，并凭交易 ID 寻求帮助。"
+
+#: Trade.kt
+msgid "No longer reported by your node"
+msgstr "您的节点不再报告"
+
+#: Trade.kt
+msgid "Remove from the app"
+msgstr "从应用中移除"
+
+#: Trade.kt
+msgid "Not connected. Last updated {0}."
+msgstr "未连接。上次更新：{0}。"
+
+#: Trade.kt
+msgid "The time for this trade is over. If the other side does not react, open a dispute."
+msgstr "这笔交易的时间已到。如果对方没有回应，请发起纠纷。"
+
+#: Trade.kt
+msgid "Finish by {0} · {1}"
+msgstr "请在 {0} 前完成 · {1}"
+
+#: Trade.kt
+msgid "Payment details"
+msgstr "付款信息"
+
+#: Trade.kt
+msgid "Tap a line to copy it."
+msgstr "点按任意一行即可复制。"
+
+#: Trade.kt
+msgid "Loading the account details…"
+msgstr "正在加载账户信息…"
+
+#: Trade.kt
+msgid "Connect to see the account details."
+msgstr "连接后可查看账户信息。"
+
+#: Trade.kt
+msgid "Pay from your own account and send the exact amount. Never write Monero, XMR or Haveno in the payment reference, because banks may freeze such payments."
+msgstr "请使用您自己的账户付款，并支付准确的金额。切勿在付款备注中填写 Monero、XMR 或 Haveno，因为银行可能会冻结此类付款。"
+
+#: Trade.kt
+msgid "Chat"
+msgstr "聊天"
+
+#: Trade.kt
+msgid "Details"
+msgstr "详细信息"
+
+#: Trade.kt
+msgid "Network fee, from the deposit"
+msgstr "网络手续费，从保证金中扣除"
+
+#: Trade.kt
+msgid "Your fee"
+msgstr "您的手续费"
+
+#: Trade.kt
+msgid "Started"
+msgstr "开始时间"
+
+#: Trade.kt
+msgid "Trade ID"
+msgstr "交易 ID"
+
+#: Trade.kt
+msgid "Your deposit transaction"
+msgstr "您的保证金转账"
+
+#: Trade.kt
+msgid "Peer's deposit transaction"
+msgstr "对方的保证金转账"
+
+#: Trade.kt
+msgid "Payout transaction"
+msgstr "结算转账"
+
+#: Trade.kt
+msgid "The other trader's account"
+msgstr "对方的账户"
+
+#: Trade.kt
+msgid "Your account in this trade"
+msgstr "您在此交易中使用的账户"
+
+#: Trade.kt
+msgid "Problem with this trade?"
+msgstr "这笔交易有问题？"
+
+#: Trade.kt
+msgid "Write to the other trader"
+msgstr "给对方发消息"
+
+#: Trade.kt
+msgid "Solves most problems"
+msgstr "能解决大多数问题"
+
+#: Trade.kt
+msgid "Ask to cancel"
+msgstr "请求取消"
+
+#: Trade.kt
+msgid "Both sides get everything back if the other agrees"
+msgstr "如果对方同意，双方都会拿回全部资金"
+
+#: Trade.kt
+msgid "Open a dispute"
+msgstr "发起纠纷"
+
+#: Trade.kt
+msgid "An arbitrator decides who gets the funds"
+msgstr "由仲裁员决定资金归谁"
+
+#: Trade.kt
+msgid "Did you send the money?"
+msgstr "您付款了吗？"
+
+#: Trade.kt
+msgid "This tells the seller to look for your payment. Only confirm once you really sent it; a false confirmation can cost you your deposit."
+msgstr "这会通知卖家查收您的付款。请务必在真正付款之后再确认；虚假确认可能会让您失去保证金。"
+
+#: Trade.kt
+msgid "Yes, it is sent"
+msgstr "是的，已付款"
+
+#: Trade.kt
+msgid "I sent {0} to {1} by {2}"
+msgstr "我已通过 {2} 向 {1} 支付 {0}"
+
+#: Trade.kt
+msgid "I sent {0} by {1}"
+msgstr "我已通过 {1} 支付 {0}"
+
+#: Trade.kt
+msgid "Telling the seller"
+msgstr "正在通知卖家"
+
+#: Trade.kt
+msgid "Release {0}?"
+msgstr "释放 {0}？"
+
+#: Trade.kt
+msgid "This cannot be undone. Verify that you have received the payment. Do not rely on messages, emails or screenshots."
+msgstr "此操作无法撤销。请核实您已收到付款。不要依赖消息、电子邮件或截图。"
+
+#: Trade.kt
+msgid "Release"
+msgstr "释放"
+
+#: Trade.kt
+msgid "{0} from {1} arrived in my account"
+msgstr "来自 {1} 的 {0} 已到达我的账户"
+
+#: Trade.kt
+msgid "{0} arrived in my account"
+msgstr "{0} 已到达我的账户"
+
+#: Trade.kt
+msgid "Releasing the XMR"
+msgstr "正在释放 XMR"
+
+#: Trade.kt
+msgid "Agree to cancel?"
+msgstr "同意取消？"
+
+#: Trade.kt
+msgid "The trade ends and both deposits are returned. Only agree if you have not sent any money."
+msgstr "交易将结束，双方的保证金都会退还。只有在您尚未支付任何款项时才可同意。"
+
+#: Trade.kt
+msgid "The trade ends and both sides get their funds back."
+msgstr "交易将结束，双方都会拿回各自的资金。"
+
+#: Trade.kt
+msgid "Agree"
+msgstr "同意"
+
+#: Trade.kt
+msgid "I have not sent any money"
+msgstr "我没有支付任何款项"
+
+#: Trade.kt
+msgid "Ask to cancel?"
+msgstr "请求取消？"
+
+#: Trade.kt
+msgid "The other trader gets your request and can agree or decline. Until then the trade goes on. Do not send the payment after asking."
+msgstr "对方会收到您的请求，可以同意或拒绝。在此之前，交易继续进行。提出请求后请不要付款。"
+
+#: Trade.kt
+msgid "The other trader gets your request and can agree or decline. Until then the trade goes on."
+msgstr "对方会收到您的请求，可以同意或拒绝。在此之前，交易继续进行。"
+
+#: Trade.kt
+msgid "Ask"
+msgstr "提出请求"
+
+#: Trade.kt
+msgid "Asking to cancel"
+msgstr "正在请求取消"
+
+#: Trade.kt
+msgid "Open a dispute?"
+msgstr "发起纠纷？"
+
+#: Trade.kt
+msgid "An arbitrator takes over, asks both sides for proof and decides who gets the funds. This can take days and cannot be taken back. Try writing to the other trader first."
+msgstr "仲裁员将介入，要求双方提供证明，并决定资金归谁。这可能需要数天，且无法撤回。请先尝试给对方发消息。"
+
+#: Trade.kt
+msgid "Open dispute"
+msgstr "发起纠纷"
+
+#: Trade.kt
+msgid "Opening the dispute"
+msgstr "正在发起纠纷"
+
+#: Trade.kt
+msgid "Remove from the app?"
+msgstr "从应用中移除？"
+
+#: Trade.kt
+msgid "Only this app's copy is removed. The trade comes back if your node reports it again."
+msgstr "只会移除此应用中的副本。如果您的节点再次报告这笔交易，它会重新出现。"
+
+#: Trade.kt
+msgid "I sent the payment"
+msgstr "我已付款"
+
+#: Trade.kt
+msgid "The money arrived"
+msgstr "款项已到账"
+
+#: Trade.kt
+msgid "Try again now"
+msgstr "立即重试"
+
+#: Trade.kt
+msgid "Agree to cancel"
+msgstr "同意取消"
+
+#: Trade.kt
+msgid "Finish cancelling"
+msgstr "完成取消"
+
+#: Trade.kt
+msgid "Move to history"
+msgstr "移至历史记录"
+
+#: Trade.kt
+msgid "Decline and go on"
+msgstr "拒绝并继续交易"
+
+#: Trade.kt
+msgid "Declining"
+msgstr "正在拒绝"
+
+#: Trade.kt
+msgid "{0} new"
+msgstr "{0} 条新消息"
+
+#: Trade.kt
+msgid "Open"
+msgstr "开启"
+
+#: Trade.kt
+msgid "Confirm"
+msgstr "确认"
+
+#: Trade.kt
+msgid "Pay"
+msgstr "付款"
+
+#: Trade.kt
+msgid "Check"
+msgstr "核对"
+
+#: Trade.kt
+msgid "Payout"
+msgstr "结算"
+
+#: Trade.kt
+msgid "Step {0} of 5: {1}"
+msgstr "第 {0} 步，共 5 步：{1}"
+
+#: Trades.kt
+msgid "Refresh"
+msgstr "刷新"
+
+#: Trades.kt
+msgid "Current"
+msgstr "当前"
+
+#: Trades.kt
+msgid "History"
+msgstr "历史"
+
+#: Trades.kt
+msgid "Failed"
+msgstr "失败"
+
+#: Trades.kt
+msgid "Waiting for you"
+msgstr "等待您操作"
+
+#: Trades.kt
+msgid "Disputes without a trade"
+msgstr "没有对应交易的纠纷"
+
+#: Trades.kt
+msgid "Trade {0}"
+msgstr "交易 {0}"
+
+#: Trades.kt
+msgid "Your node reports this dispute but not the trade it belongs to. You can still talk to the arbitrator."
+msgstr "您的节点报告了这起纠纷，但没有报告它所属的交易。您仍然可以与仲裁员沟通。"
+
+#: Trades.kt
+msgid "Failed with funds inside"
+msgstr "失败且仍有资金锁定"
+
+#: Trades.kt
+msgid "This is what the app saved. If you moved to another node or restored an older backup, the trades are still on the old one."
+msgstr "这是应用保存的内容。如果您换用了其他节点或恢复了较旧的备份，这些交易仍在原来的节点上。"
+
+#: Trades.kt
+msgid "With the arbitrator"
+msgstr "由仲裁员处理中"
+
+#: Trades.kt
+msgid "Going on"
+msgstr "进行中"
+
+#: Trades.kt
+msgid "No current trades"
+msgstr "当前没有交易"
+
+#: Trades.kt
+msgid "Take an offer or create your own. Trades show up here from the first second."
+msgstr "接受一个报价，或创建您自己的报价。交易从第一秒起就会显示在这里。"
+
+#: Trades.kt
+msgid "See offers"
+msgstr "查看报价"
+
+#: Trades.kt
+msgid "No finished trades yet"
+msgstr "还没有已完成的交易"
+
+#: Trades.kt
+msgid "Trades move here when you close them after the payout."
+msgstr "结算后关闭交易，它就会移到这里。"
+
+#: Trades.kt
+msgid "No failed trades"
+msgstr "没有失败的交易"
+
+#: Trades.kt
+msgid "That is good. If a trade cannot be opened, you find it here."
+msgstr "这是好事。如果某笔交易无法开启，您会在这里找到它。"
+
+#: Trades.kt
+msgid "Your trades appear here as soon as Haveno is connected."
+msgstr "Haveno 连接后，您的交易会显示在这里。"
+
+#: Trades.kt
+msgid "earlier"
+msgstr "较早前"
+
+#: Trades.kt
+msgid "Your trades appear here once the wallet has started."
+msgstr "钱包启动后，您的交易会显示在这里。"
+
+#: Trades.kt
+msgid "The wallet is still starting. Last updated {0}."
+msgstr "钱包仍在启动。上次更新：{0}。"
+
+#: Trades.kt
+msgid "Some of this could not be updated: {0}"
+msgstr "部分内容无法更新：{0}"
+
+#: Trades.kt
+msgid "Reading your trades…"
+msgstr "正在读取您的交易…"
+
+#: Trades.kt
+msgid "1 message"
+msgstr "1 条消息"
+
+#: Trades.kt
+msgid "{0} messages"
+msgstr "{0} 条消息"
+
+#: Trades.kt
+msgid "Buying {0} for {1}"
+msgstr "买入 {0}，支付 {1}"
+
+#: Trades.kt
+msgid "Selling {0} for {1}"
+msgstr "卖出 {0}，收取 {1}"
+
+#: Trades.kt
+msgid "Time is over"
+msgstr "时间已到"
+
+#: Update.kt
+msgid "{0} maker, {1} taker"
+msgstr "挂单方 {0}，接受方 {1}"
+
+#: Update.kt
+msgid "Update to {0}"
+msgstr "更新到 {0}"
+
+#: Update.kt
+msgid "Check now"
+msgstr "立即检查"
+
+#: Update.kt
+msgid "{0}. You can update when this is done."
+msgstr "{0}。完成后即可更新。"
+
+#: Update.kt
+msgid "Installed"
+msgstr "已安装"
+
+#: Update.kt
+msgid "Last checked"
+msgstr "上次检查"
+
+#: Update.kt
+msgid "Could not check for updates"
+msgstr "无法检查更新"
+
+#: Update.kt
+msgid "You have the newest version that works with this app."
+msgstr "您使用的已是与此应用兼容的最新版本。"
+
+#: Update.kt
+msgid "{0} has released version {1}. It was not yet checked with this app, so the app does not offer it. Your version keeps working until then, unless {0} stops trading for it."
+msgstr "{0} 已发布版本 {1}。它尚未针对此应用进行检查，因此应用暂不提供。在此之前您的版本仍可正常使用，除非 {0} 停止该版本的交易。"
+
+#: Update.kt
+msgid "Version {0} is out"
+msgstr "版本 {0} 已发布"
+
+#: Update.kt
+msgid "{0} has released version {1}, but it needs a newer version of this app. You find it on the project page under About."
+msgstr "{0} 已发布版本 {1}，但它需要更新版本的应用。您可以在“关于”中的项目主页上找到。"
+
+#: Update.kt
+msgid "Update the app first"
+msgstr "请先更新应用"
+
+#: Update.kt
+msgid "Version {0}"
+msgstr "版本 {0}"
+
+#: Update.kt
+msgid "Signed by {0}"
+msgstr "由 {0} 签名"
+
+#: Update.kt
+msgid "None"
+msgstr "无"
+
+#: Update.kt
+msgid "New fees"
+msgstr "新的手续费"
+
+#: Update.kt
+msgid "New fees for crypto"
+msgstr "新的加密货币交易手续费"
+
+#: Update.kt
+msgid "Make a backup first"
+msgstr "请先备份"
+
+#: Update.kt
+msgid "A new version may change your data so that the old one cannot read it any more. There is no way back."
+msgstr "新版本可能会更改您的数据，使旧版本无法再读取。更新后无法退回。"
+
+#: Update.kt
+msgid "Make a backup"
+msgstr "制作备份"
+
+#: Update.kt
+msgid "Haveno keeps running during the download. Then it restarts with the new version, which can take a few minutes."
+msgstr "下载期间 Haveno 会继续运行。之后它会以新版本重启，这可能需要几分钟。"
+
+#: Update.kt
+msgid "Check once a day"
+msgstr "每天检查一次"
+
+#: Update.kt
+msgid "Asks GitHub for new releases. It sees your internet address, like when Haveno was first loaded."
+msgstr "向 GitHub 查询新版本。它会看到您的 IP 地址，与首次下载 Haveno 时一样。"
+
+#: Update.kt
+msgid "Update to {0}?"
+msgstr "更新到 {0}？"
+
+#: Update.kt
+msgid "Haveno restarts and is offline for a few minutes. You cannot go back to {0} afterwards."
+msgstr "Haveno 将重启并离线几分钟。之后您无法退回到 {0}。"
+
+#: Update.kt
+msgid "Update"
+msgstr "更新"
+
+#: Update.kt
+msgid "I trust this network and the place it is loaded from"
+msgstr "我信任此网络及其下载来源"
+
+#: Update.kt
+msgid "This daemon is not signed, so the app cannot tell whether it really comes from the network. It comes with Monero wallet code, which could be manipulated."
+msgstr "此守护进程没有签名，因此应用无法判断它是否真的来自该网络。它包含 Monero 钱包代码，可能被人篡改。"
+
+#: Update.kt
+msgid "This network does not sign its releases. The download is compared with the checksum GitHub gives."
+msgstr "此网络不对其发布版本签名。下载内容会与 GitHub 提供的校验和进行比对。"
+
+#: Wallet.kt
+msgid "Not confirmed yet"
+msgstr "尚未确认"
+
+#: Wallet.kt
+msgid "Confirming"
+msgstr "正在确认"
+
+#: Wallet.kt
+msgid "Your balance"
+msgstr "您的余额"
+
+#: Wallet.kt
+msgid "Available"
+msgstr "可用"
+
+#: Wallet.kt
+msgid "Arriving, usable in about 20 minutes"
+msgstr "即将到账，约 20 分钟后可用"
+
+#: Wallet.kt
+msgid "Set aside for your offers"
+msgstr "为您的报价预留"
+
+#: Wallet.kt
+msgid "Locked in trades"
+msgstr "锁定在交易中"
+
+#: Wallet.kt
+msgid "Receive"
+msgstr "接收"
+
+#: Wallet.kt
+msgid "If this phone breaks or gets lost, only your seed words and a backup file bring your money and trades back."
+msgstr "如果此手机损坏或丢失，只有您的助记词和备份文件才能找回您的资金和交易。"
+
+#: Wallet.kt
+msgid "Secure your wallet"
+msgstr "保护您的钱包"
+
+#: Wallet.kt
+msgid "Write down seed words"
+msgstr "抄写助记词"
+
+#: Wallet.kt
+msgid "Transactions"
+msgstr "转账记录"
+
+#: Wallet.kt
+msgid "No transactions yet"
+msgstr "还没有转账记录"
+
+#: Wallet.kt
+msgid "Receive some Monero to sell it or to pay deposits."
+msgstr "接收一些 Monero，用于出售或支付保证金。"
+
+#: Wallet.kt
+msgid "Received"
+msgstr "已接收"
+
+#: Wallet.kt
+msgid "Sent"
+msgstr "已发送"
+
+#: Wallet.kt
+msgid "Transaction"
+msgstr "转账"
+
+#: Wallet.kt
+msgid "Status"
+msgstr "状态"
+
+#: Wallet.kt
+msgid "Confirmed"
+msgstr "已确认"
+
+#: Wallet.kt
+msgid "Date"
+msgstr "日期"
+
+#: Wallet.kt
+msgid "Network fee"
+msgstr "网络手续费"
+
+#: Wallet.kt
+msgid "Block"
+msgstr "区块"
+
+#: Wallet.kt
+msgid "Transaction ID"
+msgstr "转账 ID"
+
+#: Wallet.kt
+msgid "To"
+msgstr "收款地址"
+
+#: Wallet.kt
+msgid "Try again"
+msgstr "重试"
+
+#: Wallet.kt
+msgid "Getting an address"
+msgstr "正在获取地址"
+
+#: Wallet.kt
+msgid "QR code of your address"
+msgstr "您地址的二维码"
+
+#: Wallet.kt
+msgid "Share"
+msgstr "分享"
+
+#: Wallet.kt
+msgid "A new address is made each time you open this, so payments cannot be linked. Older ones keep working."
+msgstr "每次打开此页面都会生成新地址，使各笔付款无法相互关联。旧地址仍然有效。"
+
+#: Wallet.kt
+msgid "This is a test network. Do not send real Monero here; it would be lost."
+msgstr "这是测试网络。请不要向此处发送真实的 Monero，否则将会丢失。"
+
+#: Wallet.kt
+msgid "You have {0} available"
+msgstr "您有 {0} 可用"
+
+#: Wallet.kt
+msgid "On its way"
+msgstr "已发出"
+
+#: Wallet.kt
+msgid "Your Monero was sent. It appears in your transactions in a moment."
+msgstr "您的 Monero 已发送。稍后会显示在您的转账记录中。"
+
+#: Wallet.kt
+msgid "Check and send"
+msgstr "核对并发送"
+
+#: Wallet.kt
+msgid "Review"
+msgstr "核对"
+
+#: Wallet.kt
+msgid "Send now"
+msgstr "立即发送"
+
+#: Wallet.kt
+msgid "Monero address"
+msgstr "Monero 地址"
+
+#: Wallet.kt
+msgid "This is not a complete Monero address"
+msgstr "这不是完整的 Monero 地址"
+
+#: Wallet.kt
+msgid "{0} available"
+msgstr "{0} 可用"
+
+#: Wallet.kt
+msgid "Enter an amount instead"
+msgstr "改为输入数量"
+
+#: Wallet.kt
+msgid "Send everything"
+msgstr "全部发送"
+
+#: Wallet.kt
+msgid "Total"
+msgstr "总计"
+
+#: Wallet.kt
+msgid "Compare the first and last characters with the address you were given. Sent Monero cannot be called back."
+msgstr "请将开头和结尾的字符与对方提供的地址进行核对。已发送的 Monero 无法追回。"
+
+#: Wallet.kt
+msgid "Show seed words"
+msgstr "显示助记词"
+
+#: Wallet.kt
+msgid "Show your seed words"
+msgstr "显示您的助记词"
+
+#: Wallet.kt
+msgid "I saved them"
+msgstr "我已保存"
+
+#: Wallet.kt
+msgid "These 25 words are your wallet. Write them on paper or save them in a password manager, where nobody else finds them."
+msgstr "这 25 个单词就是您的钱包。请写在纸上或保存到密码管理器中，确保没有其他人能找到。"
+
+#: Wallet.kt
+msgid "Anyone who has these words can take your money. No arbitrator, trader or developer will ever ask for them."
+msgstr "任何拥有这些单词的人都可以拿走您的资金。仲裁员、交易者或开发者绝不会向您索要。"
+
+#: Wallet.kt
+msgid "The words bring back your money, but not open trades and payment accounts. For those, also save a backup file."
+msgstr "这些单词可以找回您的资金，但无法恢复未结束的交易和支付账户。为此，请另外保存备份文件。"
+
+#: Wallet.kt
+msgid "Go to backup"
+msgstr "前往备份"
+
+#: PayloadFields.kt
+msgid "IBAN"
+msgstr "IBAN"
+
+#: PayloadFields.kt
+msgid "BIC"
+msgstr "BIC"
+
+#: PayloadFields.kt
+msgid "IFSC"
+msgstr "IFSC"
+
+#: PayloadFields.kt
+msgid "CLABE"
+msgstr "CLABE"
+
+#: PayloadFields.kt
+msgid "Account holder"
+msgstr "账户持有人"
+
+#: PayloadFields.kt
+msgid "Account number"
+msgstr "账号"
+
+#: PayloadFields.kt
+msgid "Email or mobile number"
+msgstr "电子邮箱或手机号码"
+
+#: PayloadFields.kt
+msgid "Mobile number"
+msgstr "手机号码"
+
+#: PayloadFields.kt
+msgid "Holder's tax ID"
+msgstr "持有人税号"
+
+#: PayloadFields.kt
+msgid "National account ID"
+msgstr "国家账户 ID"
+
+#: PayloadFields.kt
+msgid "Email, mobile number or username"
+msgstr "电子邮箱、手机号码或用户名"
+
+#: PayloadFields.kt
+msgid "Email, mobile number or cashtag"
+msgstr "电子邮箱、手机号码或 Cashtag"
+
+#: PayloadFields.kt
+msgid "Notes from the trader"
+msgstr "交易者的备注"
+
+#: PayloadFields.kt
+msgid "Pix key"
+msgstr "Pix 密钥"
+
+#: PayloadFields.kt
+msgid "PayID"
+msgstr "PayID"
+
+#: PayloadFields.kt
+msgid "UPI address"
+msgstr "UPI 地址"
+
+#: Endpoint.kt
+msgid "Enter the address of your node"
+msgstr "请输入您的节点地址"
+
+#: Endpoint.kt
+msgid "That is not a valid address"
+msgstr "这不是有效的地址"
+
+#: Endpoint.kt
+msgid "Use the node's .onion address, or https:// for other addresses"
+msgstr "请使用节点的 .onion 地址；其他地址请使用 https://"
+
+#: HavenoClient.kt
+msgid "The backup file is shorter than expected"
+msgstr "备份文件比预期的短"
+
+#: HavenoClient.kt
+msgid "The offer is no longer available"
+msgstr "该报价已不可用"
+
+#: DaemonJar.kt
+msgid "This file is not a Haveno daemon."
+msgstr "此文件不是 Haveno 守护进程。"
+
+#: DaemonJar.kt
+msgid "This Haveno daemon is built differently, so the app cannot read its settings."
+msgstr "此 Haveno 守护进程的构建方式不同，应用无法读取其设置。"
+
+#: DaemonRelease.kt
+msgid "That is not a valid link."
+msgstr "这不是有效的链接。"
+
+#: DaemonRelease.kt
+msgid "Use a link that starts with https://"
+msgstr "请使用以 https:// 开头的链接"
+
+#: DaemonRelease.kt
+msgid "Signatures can only be checked for releases on GitHub."
+msgstr "只能检查 GitHub 上发布版本的签名。"
+
+#: DaemonRelease.kt
+msgid "This network runs Haveno {0}, which needs a newer version of this app."
+msgstr "此网络运行 Haveno {0}，需要更新版本的应用。"
+
+#: DaemonRelease.kt
+msgid "This network runs Haveno {0}, which does not work with this app or was not checked yet. Trades could break, so it cannot be added."
+msgstr "此网络运行 Haveno {0}，它与此应用不兼容或尚未经过检查。交易可能会出错，因此无法添加。"
+
+#: DaemonRelease.kt
+msgid "GitHub gives no checksum for version {0}."
+msgstr "GitHub 没有提供版本 {0} 的校验和。"
+
+#: DaemonRelease.kt
+msgid "GitHub gives no address for version {0}."
+msgstr "GitHub 没有提供版本 {0} 的地址。"
+
+#: DaemonRelease.kt
+msgid "The daemon does not say its version."
+msgstr "守护进程没有说明其版本。"
+
+#: DaemonRelease.kt
+msgid "Release {0} contains an older daemon than the one you have. The app does not go back."
+msgstr "发布版本 {0} 包含的守护进程比您现有的更旧。应用不会退回旧版本。"
+
+#: DaemonRelease.kt
+msgid "Release {0} is for another network, so your wallet would not open with it."
+msgstr "发布版本 {0} 属于另一个网络，因此无法用它打开您的钱包。"
+
+#: DaemonRelease.kt
+msgid "The link does not lead to a Haveno daemon."
+msgstr "该链接指向的不是 Haveno 守护进程。"
+
+#: DaemonRelease.kt
+msgid "Release {0} is not signed."
+msgstr "发布版本 {0} 没有签名。"
+
+#: DaemonRelease.kt
+msgid "The signature of release {0} is not what the app expects."
+msgstr "发布版本 {0} 的签名不符合应用的预期。"
+
+#: DaemonRelease.kt
+msgid "The server answered {0}"
+msgstr "服务器返回 {0}"
+
+#: DaemonRelease.kt
+msgid "GitHub was asked too often from your internet connection. Try again later."
+msgstr "您的网络连接向 GitHub 发出的请求过于频繁。请稍后再试。"
+
+#: DaemonRelease.kt
+msgid "GitHub answered {0}"
+msgstr "GitHub 返回 {0}"
+
+#: DaemonRelease.kt
+msgid "GitHub answered something unexpected"
+msgstr "GitHub 返回了意外的内容"
+
+#: DaemonRelease.kt
+msgid "Copy the link of the project or of its release page."
+msgstr "请复制项目或其发布页面的链接。"
+
+#: DaemonRelease.kt
+msgid "This project has no release."
+msgstr "此项目没有发布版本。"
+
+#: DaemonRelease.kt
+msgid "There is no {0} at this link. The network has to offer its daemon for phones."
+msgstr "此链接下没有 {0}。该网络必须提供适用于手机的守护进程。"
+
+#: DaemonRelease.kt
+msgid "There is nothing at this link."
+msgstr "此链接下没有任何内容。"
+
+#: DaemonRelease.kt
+msgid "The server answered {0}."
+msgstr "服务器返回 {0}。"
+
+#: DaemonRelease.kt
+msgid "This server cannot send parts of a file, which the app needs to look into the daemon."
+msgstr "此服务器无法发送文件的部分内容，而应用需要这样做才能查看守护进程。"
+
+#: DaemonRelease.kt
+msgid "The server does not say how large the daemon is."
+msgstr "服务器没有说明守护进程的大小。"
+
+#: DaemonRelease.kt
+msgid "The server sent too little"
+msgstr "服务器发送的内容过少"
+
+#: Network.kt
+msgid "Testnet"
+msgstr "测试网"
+
+#: Network.kt
+msgid "Mainnet"
+msgstr "主网"
+
+#: Network.kt
+msgid "{0} ({1})"
+msgstr "{0}（{1}）"
+
+#: SignedHashes.kt
+msgid "The signed list of this release does not have {0}, or has it twice."
+msgstr "此发布版本的签名列表中没有 {0}，或者出现了两次。"
+
+#: SignedHashes.kt
+msgid "This release was signed with another key than the one of this network."
+msgstr "此发布版本使用的签名密钥不是该网络的密钥。"
+
+#: SignedHashes.kt
+msgid "The signature of this release is wrong. It may have been manipulated."
+msgstr "此发布版本的签名错误。它可能已被篡改。"
+
+#: TradeView.kt
+msgid "The seller did not agree to cancel, so the trade goes on. "
+msgstr "卖家不同意取消，因此交易继续进行。"
+
+#: TradeView.kt
+msgid "The buyer did not agree to cancel, so the trade goes on. "
+msgstr "买家不同意取消，因此交易继续进行。"
+
+#: TradeView.kt
+msgid "The XMR is in your wallet and can be spent."
+msgstr "XMR 已在您的钱包中，可以使用。"
+
+#: TradeView.kt
+msgid "The payout is confirmed and unlocks after 10 confirmations, about 20 minutes."
+msgstr "结算已确认，将在 10 次确认后解锁，大约 20 分钟。"
+
+#: TradeView.kt
+msgid "The payout is on its way and unlocks after 10 confirmations, about 20 minutes."
+msgstr "结算正在进行，将在 10 次确认后解锁，大约 20 分钟。"
+
+#: TradeView.kt
+msgid "Trade cancelled"
+msgstr "交易已取消"
+
+#: TradeView.kt
+msgid "Both sides agreed to cancel and the deposits were returned. {0}"
+msgstr "双方同意取消，保证金已退还。{0}"
+
+#: TradeView.kt
+msgid "Settled by the arbitrator"
+msgstr "已由仲裁员裁定"
+
+#: TradeView.kt
+msgid "The arbitrator's decision has been paid out. {0}"
+msgstr "已按仲裁员的裁定结算。{0}"
+
+#: TradeView.kt
+msgid "Paid out"
+msgstr "已结算"
+
+#: TradeView.kt
+msgid "You received your XMR"
+msgstr "您已收到 XMR"
+
+#: TradeView.kt
+msgid "Trade completed"
+msgstr "交易已完成"
+
+#: TradeView.kt
+msgid "You were paid and your deposit is returned. {0}"
+msgstr "您已收到付款，保证金也已退还。{0}"
+
+#: TradeView.kt
+msgid "Trade failed"
+msgstr "交易失败"
+
+#: TradeView.kt
+msgid "Something went wrong after the deposits were made. Funds may still be locked in this trade. Keep this app and its data, and contact support with the trade ID."
+msgstr "保证金锁定后出现了问题。资金可能仍锁定在这笔交易中。请保留此应用及其数据，并凭交易 ID 联系支持人员。"
+
+#: TradeView.kt
+msgid "The trade could not be opened. Your funds were not locked."
+msgstr "无法开启交易。您的资金没有被锁定。"
+
+#: TradeView.kt
+msgid "Contacting the arbitrator"
+msgstr "正在联系仲裁员"
+
+#: TradeView.kt
+msgid "Your request is being delivered. The trade is paused; do not send any payment now."
+msgstr "正在发送您的请求。交易已暂停；现在请不要付款。"
+
+#: TradeView.kt
+msgid "An arbitrator is reviewing this trade and decides who gets the funds. Check the arbitrator chat and answer questions there."
+msgstr "仲裁员正在审查这笔交易，并决定资金归谁。请查看与仲裁员的聊天，并在那里回答问题。"
+
+#: TradeView.kt
+msgid "The arbitrator has decided"
+msgstr "仲裁员已作出裁定"
+
+#: TradeView.kt
+msgid "The payout is being prepared. This can take a while if the other side is offline."
+msgstr "正在准备结算。如果对方离线，可能需要一段时间。"
+
+#: TradeView.kt
+msgid "You agreed to cancel and the deposits go back. Do not send the payment. If this does not change within a few minutes, finish it again."
+msgstr "您已同意取消，保证金将会退还。请不要付款。如果几分钟内没有变化，请再次点击完成取消。"
+
+#: TradeView.kt
+msgid "The seller agreed to cancel. Finish it to get your deposit back. Do not send the payment."
+msgstr "卖家已同意取消。请完成取消以拿回您的保证金。请不要付款。"
+
+#: TradeView.kt
+msgid "The seller wants to cancel"
+msgstr "卖家想要取消"
+
+#: TradeView.kt
+msgid "The buyer wants to cancel"
+msgstr "买家想要取消"
+
+#: TradeView.kt
+msgid "If you agree, the trade ends and both sides get their funds back. If you already sent the money, do not agree."
+msgstr "如果您同意，交易将结束，双方都会拿回各自的资金。如果您已经付款，请不要同意。"
+
+#: TradeView.kt
+msgid "If you agree, the trade ends and both sides get their funds back."
+msgstr "如果您同意，交易将结束，双方都会拿回各自的资金。"
+
+#: TradeView.kt
+msgid "The buyer could not be reached"
+msgstr "无法联系到买家"
+
+#: TradeView.kt
+msgid "Your confirmation was not delivered yet. The app keeps trying, or you can retry now."
+msgstr "您的确认尚未送达。应用会继续尝试，您也可以立即重试。"
+
+#: TradeView.kt
+msgid "The seller confirmed your payment"
+msgstr "卖家已确认您的付款"
+
+#: TradeView.kt
+msgid "You confirmed the payment"
+msgstr "您已确认收款"
+
+#: TradeView.kt
+msgid "The payout is being created. Nothing left for you to do."
+msgstr "正在创建结算转账。您无需再做任何操作。"
+
+#: TradeView.kt
+msgid "Check that the money arrived"
+msgstr "请核对款项是否到账"
+
+#: TradeView.kt
+msgid "The buyer says they sent {0} {1} by {2}. Look in your own account, not at messages or screenshots. Then release the XMR."
+msgstr "买家表示已通过 {2} 支付 {0} {1}。请查看您自己的账户，不要以消息或截图为准。确认到账后再释放 XMR。"
+
+#: TradeView.kt
+msgid "The seller could not be reached"
+msgstr "无法联系到卖家"
+
+#: TradeView.kt
+msgid "Your message that you paid was not delivered yet. The app keeps trying, or you can retry now. Do not pay again."
+msgstr "您已付款的消息尚未送达。应用会继续尝试，您也可以立即重试。请不要重复付款。"
+
+#: TradeView.kt
+msgid "Waiting for the seller"
+msgstr "等待卖家"
+
+#: TradeView.kt
+msgid "The seller is offline. They will see that you paid when they come back."
+msgstr "卖家目前离线。对方上线后会看到您已付款。"
+
+#: TradeView.kt
+msgid "The seller knows you paid and has to check their account. You then get the XMR."
+msgstr "卖家已知道您付款，需要核对其账户。之后您会收到 XMR。"
+
+#: TradeView.kt
+msgid "You both agreed to cancel. The buyer has to finish it in their app, then both sides get their funds back."
+msgstr "您们双方都同意取消。买家需要在其应用中完成取消，之后双方都会拿回各自的资金。"
+
+#: TradeView.kt
+msgid "You asked to cancel"
+msgstr "您已请求取消"
+
+#: TradeView.kt
+msgid "Waiting for the seller to agree. Do not send the payment meanwhile."
+msgstr "正在等待卖家同意。在此期间请不要付款。"
+
+#: TradeView.kt
+msgid "Waiting for the buyer to agree. If they pay instead, the trade goes on."
+msgstr "正在等待买家同意。如果买家选择付款，交易会继续进行。"
+
+#: TradeView.kt
+msgid "Do not pay yet"
+msgstr "请先不要付款"
+
+#: TradeView.kt
+msgid "The seller's deposit could not be verified. Wait a few minutes; if this stays, open a dispute instead of paying."
+msgstr "无法验证卖家的保证金。请等待几分钟；如果仍然如此，请发起纠纷，不要付款。"
+
+#: TradeView.kt
+msgid "Send {0} {1}"
+msgstr "请支付 {0} {1}"
+
+#: TradeView.kt
+msgid "The XMR is locked and waiting for you. Pay by {0} using the details below, then confirm here."
+msgstr "XMR 已锁定，正在等待您付款。请按照以下信息通过 {0} 付款，然后在此确认。"
+
+#: TradeView.kt
+msgid "Waiting for the buyer to pay"
+msgstr "等待买家付款"
+
+#: TradeView.kt
+msgid "The buyer now sends you {0} {1} by {2}. You will be told when they say it is sent."
+msgstr "买家现在将通过 {2} 向您支付 {0} {1}。对方表示已付款时，您会收到通知。"
+
+#: TradeView.kt
+msgid "Deposits are unlocking"
+msgstr "保证金正在解锁"
+
+#: TradeView.kt
+msgid "Deposits are confirming"
+msgstr "保证金正在确认"
+
+#: TradeView.kt
+msgid "Monero needs 10 confirmations, about 20 minutes. Do not send any money before that."
+msgstr "Monero 需要 10 次确认，大约 20 分钟。在此之前请不要付款。"
+
+#: TradeView.kt
+msgid "Monero needs 10 confirmations, about 20 minutes. The buyer pays after that."
+msgstr "Monero 需要 10 次确认，大约 20 分钟。之后买家会付款。"
+
+#: TradeView.kt
+msgid "Publishing the deposits"
+msgstr "正在发布保证金"
+
+#: TradeView.kt
+msgid "Both deposits are being sent to the blockchain."
+msgstr "双方的保证金正在发送到区块链。"
+
+#: TradeView.kt
+msgid "Both sides and the arbitrator are setting up the shared wallet. Keep the app open; this takes a minute or two."
+msgstr "双方和仲裁员正在建立共享钱包。请保持应用打开，这需要一两分钟。"
+
+#. Not in the code. Names of payment methods that the app makes from the ids of the node
+msgid "Advanced Cash"
+msgstr "Advanced Cash"
+
+#. Not in the code. Names of payment methods that the app makes from the ids of the node
+msgid "Amazon Gift Card"
+msgstr "亚马逊礼品卡"
+
+#. Not in the code. Names of payment methods that the app makes from the ids of the node
+msgid "Domestic Wire Transfer"
+msgstr "国内电汇"
+
+#. Not in the code. Names of payment methods that the app makes from the ids of the node
+msgid "Faster Payments"
+msgstr "Faster Payments"
+
+#. Not in the code. Names of payment methods that the app makes from the ids of the node
+msgid "Fps"
+msgstr "转数快（FPS）"
+
+#. Not in the code. Names of payment methods that the app makes from the ids of the node
+msgid "Japan Bank"
+msgstr "日本银行转账"
+
+#. Not in the code. Names of payment methods that the app makes from the ids of the node
+msgid "Ukraine Card"
+msgstr "乌克兰银行卡"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Email"
+msgstr "电子邮箱"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Country code"
+msgstr "国家或地区代码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank name"
+msgstr "银行名称"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank id"
+msgstr "银行 ID"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Branch id"
+msgstr "分行编码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Account type"
+msgstr "账户类型"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Accepted banks"
+msgstr "接受的银行"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Holder address"
+msgstr "持有人地址"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Holder email"
+msgstr "持有人电子邮箱"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Requirements"
+msgstr "额外要求"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "State"
+msgstr "州/省/地区"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Contact"
+msgstr "联系方式"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Beneficiary name"
+msgstr "收款人姓名"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Beneficiary account nr"
+msgstr "收款人账号"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Beneficiary address"
+msgstr "收款人地址"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Beneficiary city"
+msgstr "收款人城市"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Beneficiary phone"
+msgstr "收款人电话号码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Special instructions"
+msgstr "特别说明"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank swift code"
+msgstr "银行 SWIFT 代码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank country code"
+msgstr "银行国家或地区代码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank branch"
+msgstr "银行分行"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank address"
+msgstr "银行地址"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Intermediary swift code"
+msgstr "中间银行 SWIFT 代码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Intermediary country code"
+msgstr "中间银行国家或地区代码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Intermediary name"
+msgstr "中间银行名称"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Intermediary branch"
+msgstr "中间银行分行"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Intermediary address"
+msgstr "中间银行地址"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Sort code"
+msgstr "Sort Code"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Question"
+msgstr "问题"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Answer"
+msgstr "答案"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Postal address"
+msgstr "邮寄地址"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Account id"
+msgstr "账户 ID"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Account owner"
+msgstr "账户持有人"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Username"
+msgstr "用户名"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Prompt pay id"
+msgstr "PromptPay ID"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank code"
+msgstr "银行代码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank branch name"
+msgstr "分行名称"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank branch code"
+msgstr "分行代码"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank account type"
+msgstr "银行账户类型"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank account name"
+msgstr "银行账户名称"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Bank account number"
+msgstr "银行账号"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Payment method name"
+msgstr "付款方式名称"
+
+#. Not in the code. Details of the other trader's account, made from the names in the message definition
+msgid "Account data"
+msgstr "账户数据"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Accepted banks (ID)"
+msgstr "接受的银行（ID）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Accepted countries"
+msgstr "接受的国家或地区"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Account name"
+msgstr "账户名称"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Account no."
+msgstr "账号"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Account owner address"
+msgstr "账户持有人地址"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Account owner full name"
+msgstr "账户持有人姓名"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "State/Province/Region"
+msgstr "州/省/地区"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Account no. (IBAN)"
+msgstr "账号（IBAN）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Country of bank"
+msgstr "银行所在国家或地区"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Bank name (optional)"
+msgstr "银行名称（可选）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Bank ID (BIC/SWIFT)"
+msgstr "银行 ID（BIC/SWIFT）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Bank ID (BIC/SWIFT) (optional)"
+msgstr "银行 ID（BIC/SWIFT）（可选）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Branch no."
+msgstr "分行编码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Branch no. (optional)"
+msgstr "分行编码（可选）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "CAP Code"
+msgstr "CAP 代码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Card number"
+msgstr "卡号"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Name of the payment method"
+msgstr "付款方式名称"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Mobile (01... / +60...) or NRIC (12 digits)"
+msgstr "手机号码（01... / +60...）或 NRIC（12 位数字）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Email or mobile no."
+msgstr "电子邮箱或手机号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Cashtag, email, or mobile no."
+msgstr "Cashtag、电子邮箱或手机号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Username, email, or mobile no."
+msgstr "用户名、电子邮箱或手机号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Extra requirements"
+msgstr "额外要求"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "City for 'Face to face' meeting"
+msgstr "“面对面”交易的城市"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Contact info"
+msgstr "联系方式"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "UK sort code"
+msgstr "英国 Sort Code"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "IFS Code"
+msgstr "IFS 代码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Mobile number or card number"
+msgstr "手机号码或卡号"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Mobile no."
+msgstr "手机号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Email or phone no."
+msgstr "电子邮箱或电话号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "CBU number"
+msgstr "CBU 号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Name or nym envelope should be addressed to"
+msgstr "信封收件人的姓名或化名"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Mobile number or PayPay ID"
+msgstr "手机号码或 PayPay ID"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Personal ID"
+msgstr "个人 ID"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Pix Key (CPF, CNPJ, Email, Phone number or UUID)"
+msgstr "Pix 密钥（CPF、CNPJ、电子邮箱、电话号码或 UUID）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Citizen ID/Tax ID or phone no."
+msgstr "公民身份证号/税号或电话号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Savings"
+msgstr "储蓄账户"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Secret question"
+msgstr "密保问题"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Select account type"
+msgstr "选择账户类型"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Additional information"
+msgstr "附加信息"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Optional additional information"
+msgstr "可选的附加信息"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Supported currencies"
+msgstr "支持的货币"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Currencies for receiving funds"
+msgstr "用于收款的货币"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Full name (first, middle, last)"
+msgstr "全名（名、中间名、姓）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Account No. (or IBAN)"
+msgstr "账号（或 IBAN）"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Receiving Bank address"
+msgstr "收款银行地址"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Intermediary Bank address"
+msgstr "中间银行地址"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Receiving Bank branch"
+msgstr "收款银行分行"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Intermediary Bank branch"
+msgstr "中间银行分行"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Intermediary Bank Country"
+msgstr "中间银行所在国家或地区"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Receiving Bank name"
+msgstr "收款银行名称"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Intermediary Bank name"
+msgstr "中间银行名称"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Beneficiary phone number"
+msgstr "收款人电话号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Receiving Bank SWIFT Code"
+msgstr "收款银行 SWIFT 代码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Intermediary Bank SWIFT Code"
+msgstr "中间银行 SWIFT 代码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Username or email or phone no."
+msgstr "用户名、电子邮箱或电话号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Virtual Payment Address"
+msgstr "虚拟支付地址"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Wallet ID"
+msgstr "钱包 ID"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Wallet number"
+msgstr "钱包号码"
+
+#. Not in the code. Labels that the node sends for the form of a new payment account
+msgid "Country"
+msgstr "国家或地区"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Empty input is not allowed."
+msgstr "不允许留空。"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Input is not a valid number."
+msgstr "输入的不是有效数字。"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Input length must be 8 or 11"
+msgstr "长度必须为 8 或 11 个字符"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Bank and Country code must be letters"
+msgstr "银行代码和国家或地区代码必须是字母"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "BIC contains invalid location code"
+msgstr "BIC 包含无效的地区代码"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "BIC contains invalid branch code"
+msgstr "BIC 包含无效的分行代码"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Invalid address"
+msgstr "地址无效"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Country code invalid"
+msgstr "国家或地区代码无效"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Checksum must be numeric"
+msgstr "校验码必须是数字"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Non-alphanumeric character detected"
+msgstr "包含字母和数字以外的字符"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "IBAN checksum is invalid"
+msgstr "IBAN 校验码无效"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "Number must have a length of 15 to 34 chars."
+msgstr "长度必须为 15 到 34 个字符。"
+
+#. Not in the code. What the node says about a detail of a payment account that is wrong
+msgid "SEPA is not supported in this country"
+msgstr "该国家或地区不支持 SEPA"

@@ -18,6 +18,7 @@ import haveno.mobile.app.R
 import haveno.mobile.app.data.Mode
 import haveno.mobile.app.session.Link
 import haveno.mobile.app.session.Notifier
+import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.Bucket
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,19 +44,19 @@ class BackendService : Service() {
     override fun onCreate() {
         super.onCreate()
         val hub = (application as HavenoApplication).hub
-        show("Starting", quiet = true)
+        show(tr("Starting"), quiet = true)
         // while the app leaves a network, its node is still there and needs us until it has saved everything
         if ((hub.place.value as? Place.With)?.graph?.settings?.now?.mode != Mode.Local) { stopSelf(); return }
         wakeLock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "haveno:node").apply { setReferenceCounted(false) }
 
         scope.launch {
-            hub.place.filterIsInstance<Place.With>().map { it.graph }.distinctUntilChanged().flatMapLatest { graph -> combine(graph.session.link, graph.session.ledgerState, graph.session.activeOffers) { link, ledger, offers ->
+            hub.place.filterIsInstance<Place.With>().map { it.graph }.distinctUntilChanged().flatMapLatest { graph -> combine(graph.session.link, graph.session.ledgerState, graph.session.activeOffers, hub.settings.state.map { it.language }.distinctUntilChanged()) { link, ledger, offers, _ ->
                 val trades = ledger.trades.values.count { it.bucket == Bucket.Open && it.missingSince == null && !it.view.finished }
                 val busy = listOfNotNull(
-                    "$trades open ${if (trades == 1) "trade" else "trades"}".takeIf { trades > 0 },
-                    "$offers active ${if (offers == 1) "offer" else "offers"}".takeIf { offers > 0 },
+                    (if (trades == 1) tr("1 open trade") else tr("{0} open trades", trades)).takeIf { trades > 0 },
+                    (if (offers == 1) tr("1 active offer") else tr("{0} active offers", offers)).takeIf { offers > 0 },
                 ).joinToString(", ")
-                val text = if (link is Link.Ready) busy.ifEmpty { "Running" } else link.title
+                val text = if (link is Link.Ready) busy.ifEmpty { tr("Running") } else link.title
                 // the peer and the arbitrator need answers from us; with nothing going on the phone may sleep
                 text to (link !is Link.Ready || trades > 0 || offers > 0)
             } }.distinctUntilChanged().collectLatest { (text, awake) ->

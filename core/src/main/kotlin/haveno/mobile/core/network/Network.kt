@@ -1,5 +1,6 @@
 package haveno.mobile.core.network
 
+import haveno.mobile.core.text.tr
 import java.io.StringReader
 import java.util.Base64
 import java.util.Properties
@@ -48,8 +49,8 @@ data class Network(
     }
 
     val custom: Boolean get() = link != null
-    val kind: String get() = if (test) "Testnet" else "Mainnet"
-    val title: String get() = "$name ($kind)"
+    val kind: String get() = if (test) tr("Testnet") else tr("Mainnet")
+    val title: String get() = tr("{0} ({1})", name, kind)
     /** What the daemon calls it. */
     val currencyNetwork: String get() = if (test) TEST else MAIN
 

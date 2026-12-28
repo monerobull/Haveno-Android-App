@@ -15,6 +15,7 @@ import haveno.mobile.app.MainActivity
 import haveno.mobile.app.R
 import haveno.mobile.app.ui.lostOffersText
 import haveno.mobile.app.ui.lostOffersTitle
+import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.ChatKind
 import haveno.mobile.core.trade.LedgerState
 import haveno.mobile.core.trade.TradeEvent
@@ -26,11 +27,14 @@ class Notifier(private val context: Context) {
     /** The route on screen while the app is open; nothing is announced that the user is looking at. */
     @Volatile var visibleRoute: String? = null
 
-    init {
+    init { nameChannels() }
+
+    /** Creates them, or gives them their names in another language. */
+    fun nameChannels() {
         manager.createNotificationChannels(listOf(
-            NotificationChannel(TRADES, "Trades", NotificationManager.IMPORTANCE_HIGH).apply { description = "When a trade needs you or makes progress" },
-            NotificationChannel(MESSAGES, "Messages", NotificationManager.IMPORTANCE_HIGH).apply { description = "From traders and arbitrators" },
-            NotificationChannel(SERVICE, "Node running", NotificationManager.IMPORTANCE_LOW).apply { description = "Shown while your Haveno node runs on this phone"; setShowBadge(false) },
+            NotificationChannel(TRADES, tr("Trades"), NotificationManager.IMPORTANCE_HIGH).apply { description = tr("When a trade needs you or makes progress") },
+            NotificationChannel(MESSAGES, tr("Messages"), NotificationManager.IMPORTANCE_HIGH).apply { description = tr("From traders and arbitrators") },
+            NotificationChannel(SERVICE, tr("Node running"), NotificationManager.IMPORTANCE_LOW).apply { description = tr("Shown while your Haveno node runs on this phone"); setShowBadge(false) },
         ))
     }
 
@@ -44,23 +48,23 @@ class Notifier(private val context: Context) {
             val (id, arbitrator) = key
             val kind = if (arbitrator) ChatKind.Arbitrator else ChatKind.Trader
             val last = messages.last().message
-            val text = last.message.ifBlank { if (last.attachmentsCount > 0) "Sent a file" else "New message" }
-            post(MESSAGES, "chat/$id/$kind", if (arbitrator) "Message from the arbitrator" else "Message from your trading peer",
-                if (messages.size > 1) "${messages.size} new messages. Latest: $text" else text, "New message in a trade")
+            val text = last.message.ifBlank { if (last.attachmentsCount > 0) tr("Sent a file") else tr("New message") }
+            post(MESSAGES, "chat/$id/$kind", if (arbitrator) tr("Message from the arbitrator") else tr("Message from your trading peer"),
+                if (messages.size > 1) tr("{0} new messages. Latest: {1}", messages.size, text) else text, tr("New message in a trade"))
         }
         if (events.any { it is TradeEvent.OfferLost } && state.lostOffers.isNotEmpty()) {
-            post(TRADES, "offers", lostOffersTitle(state.lostOffers.size), lostOffersText(state.lostOffers.values), "Your offers have news")
+            post(TRADES, "offers", lostOffersTitle(state.lostOffers.size), lostOffersText(state.lostOffers.values), tr("Your offers have news"))
         }
         events.filter { it !is TradeEvent.Message }.forEach { event ->
             val record = state.trades[event.tradeId]
             val (title, text) = when (event) {
-                is TradeEvent.OfferTaken -> "Your offer was taken" to (record?.view?.explanation ?: "A trade has started.")
+                is TradeEvent.OfferTaken -> tr("Your offer was taken") to (record?.view?.explanation ?: tr("A trade has started."))
                 is TradeEvent.Progress -> event.view.headline to event.view.explanation
-                is TradeEvent.HalfTimeLeft -> "Half of the trade time is over" to "${event.view.headline}. ${event.view.explanation}"
-                is TradeEvent.Vanished -> "A trade is no longer listed" to "Your node stopped reporting trade ${event.tradeId.substringBefore('-')}. The app kept its details."
+                is TradeEvent.HalfTimeLeft -> tr("Half of the trade time is over") to "${event.view.headline}. ${event.view.explanation}"
+                is TradeEvent.Vanished -> tr("A trade is no longer listed") to tr("Your node stopped reporting trade {0}. The app kept its details.", event.tradeId.substringBefore('-'))
                 is TradeEvent.Message, is TradeEvent.OfferLost -> return@forEach
             }
-            post(TRADES, "trade/${event.tradeId}", title, text, "A trade has news")
+            post(TRADES, "trade/${event.tradeId}", title, text, tr("A trade has news"))
         }
     }
 
@@ -70,7 +74,7 @@ class Notifier(private val context: Context) {
         val seen = context.getSharedPreferences("notifier", Context.MODE_PRIVATE)
         if (seen.getString("networkMessage.$network", null) == alert.signatureAsBase64) return
         seen.edit().putString("networkMessage.$network", alert.signatureAsBase64).apply()
-        post(MESSAGES, "offers", "Message from the Haveno network", alert.message, "Message from the Haveno network", tag = NETWORK)
+        post(MESSAGES, "offers", tr("Message from the Haveno network"), alert.message, tr("Message from the Haveno network"), tag = NETWORK)
     }
 
     fun cancel(route: String) {
@@ -86,7 +90,7 @@ class Notifier(private val context: Context) {
         val seen = context.getSharedPreferences("notifier", Context.MODE_PRIVATE)
         if (seen.getString("update.${network.id}", null) == version) return
         seen.edit().putString("update.${network.id}", version).apply()
-        post(MESSAGES, "update", "Haveno $version is available", "${network.name} has a new version. Your node runs ${network.release}.", "A new Haveno version is available")
+        post(MESSAGES, "update", tr("Haveno {0} is available", version), tr("{0} has a new version. Your node runs {1}.", network.name, network.release), tr("A new Haveno version is available"))
     }
 
     /** Takes back all news, because their trades cannot be opened while another network is in use. */
@@ -111,7 +115,7 @@ class Notifier(private val context: Context) {
             .setCategory(if (channel == MESSAGES) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(locked).build())
         // Without an own summary Android bundles four or more by itself, and a tap on that only opens the app.
-        manager.notify(SUMMARY_ID, base().setContentTitle("News in your trades").setContentIntent(opening("trades")).setAutoCancel(true)
+        manager.notify(SUMMARY_ID, base().setContentTitle(tr("News in your trades")).setContentIntent(opening("trades")).setAutoCancel(true)
             .setGroup(GROUP).setGroupSummary(true).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build())
     }
 

@@ -15,6 +15,9 @@ import haveno.mobile.core.client.Endpoint
 import haveno.mobile.core.client.HavenoClient
 import haveno.mobile.core.client.TradeSource
 import haveno.mobile.core.network.Network
+import haveno.mobile.core.text.Say
+import haveno.mobile.core.text.say
+import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.LedgerState
 import haveno.mobile.core.trade.SyncPace
 import haveno.mobile.core.trade.TradeLedger
@@ -52,14 +55,14 @@ sealed interface Link {
     val title: String
     val detail: String
 
-    data object Off : Link { override val title = "Haveno is stopped"; override val detail = "Your offers are offline and trades do not move on." }
+    data object Off : Link { override val title get() = tr("Haveno is stopped"); override val detail get() = tr("Your offers are offline and trades do not move on.") }
     /** On its way without the user's help. [progress] is null if unknown. */
-    data class Working(override val title: String, override val detail: String, val progress: Float? = null) : Link
-    data object Ready : Link { override val title = "Connected"; override val detail = "" }
+    data class Working(private val what: Say, private val more: Say, val progress: Float? = null) : Link { override val title get() = what.toString(); override val detail get() = more.toString() }
+    data object Ready : Link { override val title get() = tr("Connected"); override val detail = "" }
     /** The app keeps trying, but the user may have to do something. */
-    data class Problem(override val title: String, override val detail: String) : Link
-    data class NeedsPassword(val wrong: Boolean) : Link { override val title = "Password needed"; override val detail = "Your Haveno account is locked." }
-    data class NeedsAccount(val problem: String?) : Link { override val title = "No account yet"; override val detail = problem ?: "This node has no Haveno account." }
+    data class Problem(private val what: Say, private val more: Say) : Link { override val title get() = what.toString(); override val detail get() = more.toString() }
+    data class NeedsPassword(val wrong: Boolean) : Link { override val title get() = tr("Password needed"); override val detail get() = tr("Your Haveno account is locked.") }
+    data class NeedsAccount(val problem: String?) : Link { override val title get() = tr("No account yet"); override val detail get() = problem ?: tr("This node has no Haveno account.") }
 }
 
 /** The app's connection to one network's daemon and everything known through it. Lives until the user turns to another network. */
@@ -178,14 +181,14 @@ class Session(
             when (state) {
                 LocalBackend.State.Stopped -> _link.value = Link.Off
                 is LocalBackend.State.Downloading -> _link.value = Link.Working(
-                    "Downloading Haveno", "${state.done / 1_000_000} of ${state.total / 1_000_000} MB. This happens once.", state.done.toFloat() / state.total)
-                LocalBackend.State.Unpacking -> _link.value = Link.Working("Unpacking", "This takes a minute or two.")
+                    say("Downloading Haveno"), say("{0} of {1} MB. This happens once.", state.done / 1_000_000, state.total / 1_000_000), state.done.toFloat() / state.total)
+                LocalBackend.State.Unpacking -> _link.value = Link.Working(say("Unpacking"), say("This takes a minute or two."))
                 is LocalBackend.State.Tor -> _link.value =
-                    if (state.problem != null && state.percent < 100) Link.Problem("Connecting to Tor: ${state.percent}%", state.problem)
-                    else Link.Working("Connecting to Tor", "Tor hides your location from other traders.", state.percent / 100f)
+                    if (state.problem != null && state.percent < 100) Link.Problem(say("Connecting to Tor: {0}%", state.percent), state.problem)
+                    else Link.Working(say("Connecting to Tor"), say("Tor hides your location from other traders."), state.percent / 100f)
                 LocalBackend.State.Daemon -> stayConnected(endpoint)
-                LocalBackend.State.Stopping -> _link.value = Link.Working("Stopping Haveno", "Saving your data. Please wait.")
-                is LocalBackend.State.Failed -> _link.value = Link.Problem("Haveno could not start", state.message)
+                LocalBackend.State.Stopping -> _link.value = Link.Working(say("Stopping Haveno"), say("Saving your data. Please wait."))
+                is LocalBackend.State.Failed -> _link.value = Link.Problem(say("Haveno could not start"), Say(state.message))
             }
         }
     }
@@ -193,7 +196,7 @@ class Session(
     private suspend fun runRemote(url: String, proxy: String) {
         val endpoint = Endpoint.parseRemoteUrl(url).map { parsed ->
             Endpoint.Remote(parsed, settings.remotePassword.orEmpty(), proxyAddress(proxy))
-        }.getOrElse { _link.value = Link.Problem("Check the node address", it.message.orEmpty()); return }
+        }.getOrElse { _link.value = Link.Problem(say("Check the node address"), Say(it.message.orEmpty())); return }
         openLedger(endpoint.id)
         stayConnected(endpoint)
     }
@@ -203,7 +206,7 @@ class Session(
         while (true) {
             val client = HavenoClient.connect(endpoint)
             try {
-                _link.value = if (remote) Link.Working("Connecting to your node", "Over Tor this can take a minute.") else Link.Working("Starting Haveno", "This takes a minute.")
+                _link.value = if (remote) Link.Working(say("Connecting to your node"), say("Over Tor this can take a minute.")) else Link.Working(say("Starting Haveno"), say("This takes a minute."))
                 greet(client, remote)
                 openAccount(client)
                 _client.value = client
@@ -219,10 +222,10 @@ class Session(
             } catch (t: Throwable) {
                 val error = DaemonError.from(t)
                 log.add("app", "Connection: ${error.kind} ${error.message}")
-                _link.value = Link.Problem(if (remote) "Cannot reach your node" else "Haveno does not answer", when {
-                    error.kind == DaemonError.Kind.WrongPassword -> "The node refused the password. Check it under More, Connection."
-                    remote && error.outcomeUnknown -> "Is the node running, and Orbot connected? The app keeps trying."
-                    else -> error.friendly()
+                _link.value = Link.Problem(if (remote) say("Cannot reach your node") else say("Haveno does not answer"), when {
+                    error.kind == DaemonError.Kind.WrongPassword -> say("The node refused the password. Check it under More, Connection.")
+                    remote && error.outcomeUnknown -> say("Is the node running, and Orbot connected? The app keeps trying.")
+                    else -> Say(error.friendly())
                 })
             } finally {
                 _client.value = null
@@ -252,11 +255,11 @@ class Session(
             // the password is stored first: if the answer gets lost, the account still opens next time
             when (settings.now.plan) {
                 Plan.Create -> {
-                    _link.value = Link.Working("Creating your wallet", "This takes a moment.")
+                    _link.value = Link.Working(say("Creating your wallet"), say("This takes a moment."))
                     client.createAccount(passwordForNewAccount())
                 }
                 Plan.Seed -> {
-                    _link.value = Link.Working("Restoring your wallet", "This takes a moment.")
+                    _link.value = Link.Working(say("Restoring your wallet"), say("This takes a moment."))
                     val (words, date) = settings.pendingSeed.orEmpty().split('|').let { it[0] to it.getOrNull(1)?.ifBlank { null } }
                     try {
                         client.createAccountFromSeed(passwordForNewAccount(), words, null, date)
@@ -271,7 +274,7 @@ class Session(
                 Plan.Backup -> {
                     val zip = backupToRestore
                     client.restoreAccount(zip.inputStream(), zip.length()) { sent ->
-                        _link.value = Link.Working("Restoring your backup", "Do not close the app.", sent.toFloat() / zip.length())
+                        _link.value = Link.Working(say("Restoring your backup"), say("Do not close the app."), sent.toFloat() / zip.length())
                     }
                     settings.update { copy(plan = Plan.None) }
                     zip.delete()
@@ -304,7 +307,7 @@ class Session(
             if (client.isAccountOpen()) break
             _link.value = Link.NeedsPassword(wrong = candidates !== known)
             candidates = listOf(passwords.receive())
-            _link.value = Link.Working("Opening your account", "")
+            _link.value = Link.Working(say("Opening your account"), Say(""))
         }
     }
 
@@ -332,17 +335,17 @@ class Session(
             val quiet = SystemClock.elapsedRealtime() - movedAt > (if (flowing) 15_000 else 75_000)
             _link.value = when {
                 quiet && flowing -> // also with the full height reported, which the daemon does before it has loaded anything
-                    Link.Working("Loading from a Monero node", "${(received - before) / 1_000_000} MB so far. This usually takes about 75 MB, more if the node is slow and Haveno has to start over with another one.")
+                    Link.Working(say("Loading from a Monero node"), say("{0} MB so far. This usually takes about 75 MB, more if the node is slow and Haveno has to start over with another one.", (received - before) / 1_000_000))
                 quiet && (now == 0L || target == 0L || now < target - 1) ->
-                    Link.Working("Waiting for a Monero node",
-                        if (local && settings.now.moneroOverTor) "Over Tor this is slow. If it does not end, turn off \"Always use Tor\" under Monero nodes and restart Haveno."
-                        else "The current one does not answer. Haveno tries others by itself, or choose one under Monero nodes.")
-                now == 0L || target == 0L -> Link.Working("Connecting to the network", "Finding other Haveno nodes and a Monero node.")
+                    Link.Working(say("Waiting for a Monero node"),
+                        if (local && settings.now.moneroOverTor) say("Over Tor this is slow. If it does not end, turn off \"Always use Tor\" under Monero nodes and restart Haveno.")
+                        else say("The current one does not answer. Haveno tries others by itself, or choose one under Monero nodes."))
+                now == 0L || target == 0L -> Link.Working(say("Connecting to the network"), say("Finding other Haveno nodes and a Monero node."))
                 now < target - 1 -> {
                     val first = from ?: now.also { from = it }
-                    Link.Working("Updating your wallet", "${"%,d".format(target - now)} blocks to go", ((now - first).toFloat() / (target - first)).coerceIn(0f, 1f))
+                    Link.Working(say("Updating your wallet"), say("{0} blocks to go", "%,d".format(target - now)), ((now - first).toFloat() / (target - first)).coerceIn(0f, 1f))
                 }
-                else -> Link.Working("Almost ready", "Getting offers and checking your trades. This can take a few minutes.")
+                else -> Link.Working(say("Almost ready"), say("Getting offers and checking your trades. This can take a few minutes."))
             }
             delay(2.seconds)
         }

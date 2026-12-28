@@ -1,5 +1,6 @@
 package haveno.mobile.core.network
 
+import haveno.mobile.core.text.tr
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.nio.ByteBuffer
@@ -45,17 +46,17 @@ class DaemonRelease(
     /** With [key], the release has to be signed with it. */
     suspend fun look(link: String, id: String, key: String? = null): Network = runInterruptible(Dispatchers.IO) {
         val text = link.trim()
-        val url = (if ("://" in text) text else "https://$text").toHttpUrlOrNull() ?: throw BadLink("That is not a valid link.")
-        if (!url.isHttps && "http://" !in github) throw BadLink("Use a link that starts with https://")
+        val url = (if ("://" in text) text else "https://$text").toHttpUrlOrNull() ?: throw BadLink(tr("That is not a valid link."))
+        if (!url.isHttps && "http://" !in github) throw BadLink(tr("Use a link that starts with https://"))
         val file = locate(url)
         val onGitHub = project(file)
-        if (key != null && onGitHub == null) throw BadLink("Signatures can only be checked for releases on GitHub.")
+        if (key != null && onGitHub == null) throw BadLink(tr("Signatures can only be checked for releases on GitHub."))
         val size = size(file)
         val daemon = inspect(file, size)
         when (approvals.of(daemon.version)) {
             Approvals.Verdict.Works -> {}
-            Approvals.Verdict.NeedsApp -> throw BadLink("This network runs Haveno ${daemon.version}, which needs a newer version of this app.")
-            else -> throw BadLink("This network runs Haveno ${daemon.version}, which does not work with this app or was not checked yet. Trades could break, so it cannot be added.")
+            Approvals.Verdict.NeedsApp -> throw BadLink(tr("This network runs Haveno {0}, which needs a newer version of this app.", daemon.version))
+            else -> throw BadLink(tr("This network runs Haveno {0}, which does not work with this app or was not checked yet. Trades could break, so it cannot be added.", daemon.version))
         }
         val tag = onGitHub?.let { file.pathSegments[4] }
         val signed = if (key != null) signedHashes(release(onGitHub!!, tag!!), key) else null
@@ -77,8 +78,8 @@ class DaemonRelease(
         }
         val asset = asset(release, jar)!!
         val signed = network.key?.let { signedHashes(release, it) }
-        val sha = signed?.of(jar) ?: asset.sha256 ?: throw BadLink("GitHub gives no checksum for version $version.")
-        val url = asset.url.toHttpUrlOrNull() ?: throw BadLink("GitHub gives no address for version $version.")
+        val sha = signed?.of(jar) ?: asset.sha256 ?: throw BadLink(tr("GitHub gives no checksum for version {0}.", version))
+        val url = asset.url.toHttpUrlOrNull() ?: throw BadLink(tr("GitHub gives no address for version {0}.", version))
         next(network, version, url, asset.size, sha, signed?.signed)
     }
 
@@ -99,11 +100,11 @@ class DaemonRelease(
     private fun next(network: Network, version: HavenoVersion, url: HttpUrl, size: Long, sha: String?, signed: Long?): Update {
         val daemon = inspect(url, size)
         // The name of a release is not signed. What counts is inside: not older, and if it calls itself the same, then signed later.
-        val inside = HavenoVersion.parse(daemon.version) ?: throw BadLink("The daemon does not say its version.")
+        val inside = HavenoVersion.parse(daemon.version) ?: throw BadLink(tr("The daemon does not say its version."))
         val before = HavenoVersion.parse(network.version)
         val older = before == null || inside < before || network.signed != null && (signed == null || signed <= network.signed)
-        if (older) throw BadLink("Release $version contains an older daemon than the one you have. The app does not go back.")
-        if (daemon.dataName != network.ownName || daemon.test != network.test) throw BadLink("Release $version is for another network, so your wallet would not open with it.")
+        if (older) throw BadLink(tr("Release {0} contains an older daemon than the one you have. The app does not go back.", version))
+        if (daemon.dataName != network.ownName || daemon.test != network.test) throw BadLink(tr("Release {0} is for another network, so your wallet would not open with it.", version))
         return when (approvals.of(inside)) {
             Approvals.Verdict.Works -> Update.Ready(network.copy(version = daemon.version, release = version.toString(), traditional = daemon.traditional, crypto = daemon.crypto,
                 daemon = mapOf(abi to Download(url.toString(), size, sha)), signed = signed))
@@ -122,7 +123,7 @@ class DaemonRelease(
         } catch (e: BadLink) {
             throw e
         } catch (_: Exception) {
-            throw remote.failure ?: BadLink("The link does not lead to a Haveno daemon.")
+            throw remote.failure ?: BadLink(tr("The link does not lead to a Haveno daemon."))
         }
     }
 
@@ -132,12 +133,12 @@ class DaemonRelease(
     private fun asset(release: Release, name: String) = release.assets.firstOrNull { it.name == name }
 
     private fun signedHashes(release: Release, key: String): SignedHashes {
-        val signature = release.assets.singleOrNull { it.name.endsWith(".hashes.sig") } ?: throw BadLink("Release ${release.tag} is not signed.")
-        val list = asset(release, signature.name.removeSuffix(".sig")) ?: throw BadLink("Release ${release.tag} is not signed.")
+        val signature = release.assets.singleOrNull { it.name.endsWith(".hashes.sig") } ?: throw BadLink(tr("Release {0} is not signed.", release.tag))
+        val list = asset(release, signature.name.removeSuffix(".sig")) ?: throw BadLink(tr("Release {0} is not signed.", release.tag))
         fun load(asset: Asset): ByteArray {
-            if (asset.size > 100_000) throw BadLink("The signature of release ${release.tag} is not what the app expects.")
-            return get(asset.url.toHttpUrlOrNull() ?: throw BadLink("Release ${release.tag} is not signed.")).use { answer ->
-                if (!answer.isSuccessful) throw IOException("The server answered ${answer.code}")
+            if (asset.size > 100_000) throw BadLink(tr("The signature of release {0} is not what the app expects.", release.tag))
+            return get(asset.url.toHttpUrlOrNull() ?: throw BadLink(tr("Release {0} is not signed.", release.tag))).use { answer ->
+                if (!answer.isSuccessful) throw IOException(tr("The server answered {0}", answer.code))
                 answer.body.source().run { request(100_001); buffer.readByteArray() }
             }
         }
@@ -152,9 +153,9 @@ class DaemonRelease(
     }
 
     private fun <T> ask(url: HttpUrl, read: (String) -> T): T = get(url).use { answer ->
-        if (answer.code == 403 || answer.code == 429) throw IOException("GitHub was asked too often from your internet connection. Try again later.")
-        if (!answer.isSuccessful) throw IOException("GitHub answered ${answer.code}")
-        try { read(answer.body.string()) } catch (_: JSONException) { throw IOException("GitHub answered something unexpected") }
+        if (answer.code == 403 || answer.code == 429) throw IOException(tr("GitHub was asked too often from your internet connection. Try again later."))
+        if (!answer.isSuccessful) throw IOException(tr("GitHub answered {0}", answer.code))
+        try { read(answer.body.string()) } catch (_: JSONException) { throw IOException(tr("GitHub answered something unexpected")) }
     }
 
     private fun read(release: JSONObject): Release {
@@ -173,13 +174,13 @@ class DaemonRelease(
         val path = url.pathSegments.filter { it.isNotEmpty() }
         val base = url.newBuilder().query(null).fragment(null)
         if ("${url.scheme}://${url.host.removePrefix("www.")}" == github || url.toString().startsWith("$github/")) {
-            if (path.size < 2) throw BadLink("Copy the link of the project or of its release page.")
+            if (path.size < 2) throw BadLink(tr("Copy the link of the project or of its release page."))
             val project = "$github/${path[0]}/${path[1].removeSuffix(".git")}"
             val named = path.drop(2)
             val tag = when {
                 named.size >= 3 && named[0] == "releases" && named[1] in setOf("tag", "download") -> named[2]
                 named.isEmpty() || named == listOf("releases") || named == listOf("releases", "latest") -> latest(project)
-                else -> throw BadLink("Copy the link of the project or of its release page.")
+                else -> throw BadLink(tr("Copy the link of the project or of its release page."))
             }
             return "$project/releases/download".toHttpUrlOrNull()!!.newBuilder().addPathSegment(tag).addPathSegment(jar).build()
         }
@@ -191,16 +192,16 @@ class DaemonRelease(
 
     private fun latest(project: String): String = get("$project/releases/latest".toHttpUrlOrNull()!!).use { answer ->
         val path = answer.request.url.pathSegments
-        path.indexOf("tag").takeIf { answer.isSuccessful && it >= 0 }?.let { path.getOrNull(it + 1) } ?: throw BadLink("This project has no release.")
+        path.indexOf("tag").takeIf { answer.isSuccessful && it >= 0 }?.let { path.getOrNull(it + 1) } ?: throw BadLink(tr("This project has no release."))
     }
 
     private fun size(file: HttpUrl): Long = get(file, "bytes=0-0").use { answer ->
         when {
-            answer.code == 404 && file.pathSegments.last() in JARS.values -> throw BadLink("There is no ${file.pathSegments.last()} at this link. The network has to offer its daemon for phones.")
-            answer.code == 404 -> throw BadLink("There is nothing at this link.")
-            !answer.isSuccessful -> throw BadLink("The server answered ${answer.code}.")
-            answer.code != 206 -> throw BadLink("This server cannot send parts of a file, which the app needs to look into the daemon.")
-            else -> answer.header("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: throw BadLink("The server does not say how large the daemon is.")
+            answer.code == 404 && file.pathSegments.last() in JARS.values -> throw BadLink(tr("There is no {0} at this link. The network has to offer its daemon for phones.", file.pathSegments.last()))
+            answer.code == 404 -> throw BadLink(tr("There is nothing at this link."))
+            !answer.isSuccessful -> throw BadLink(tr("The server answered {0}.", answer.code))
+            answer.code != 206 -> throw BadLink(tr("This server cannot send parts of a file, which the app needs to look into the daemon."))
+            else -> answer.header("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: throw BadLink(tr("The server does not say how large the daemon is."))
         }
     }
 
@@ -248,8 +249,8 @@ private class RemoteFile(private val http: OkHttpClient, private val url: HttpUr
         val from = direct ?: url
         direct = null
         return http.newCall(Request.Builder().url(from).header("Range", "bytes=$start-$end").build()).execute().use { answer ->
-            if (answer.code != 206) throw IOException("The server answered ${answer.code}")
-            answer.body.bytes().also { if (it.size.toLong() != end - start + 1) throw IOException("The server sent too little"); direct = answer.request.url }
+            if (answer.code != 206) throw IOException(tr("The server answered {0}", answer.code))
+            answer.body.bytes().also { if (it.size.toLong() != end - start + 1) throw IOException(tr("The server sent too little")); direct = answer.request.url }
         }
     }
 

@@ -1,6 +1,7 @@
 package haveno.mobile.core.client
 
 import com.google.protobuf.ByteString
+import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.Side
 import haveno.proto.grpc.*
 import io.grpc.CallOptions
@@ -145,7 +146,7 @@ class HavenoClient(val endpoint: Endpoint, channel: Channel, private val onClose
         var offset = 0L
         while (offset < total) {
             val read = zip.readNBytes(buffer, 0, buffer.size)
-            if (read <= 0) throw DaemonError(DaemonError.Kind.Rejected, "The backup file is shorter than expected")
+            if (read <= 0) throw DaemonError(DaemonError.Kind.Rejected, tr("The backup file is shorter than expected"))
             val request = RestoreAccountRequest.newBuilder()
                 .setZipBytes(ByteString.copyFrom(buffer, 0, read))
                 .setOffset(offset)
@@ -187,7 +188,7 @@ class HavenoClient(val endpoint: Endpoint, channel: Channel, private val onClose
                 .build())
         }
         if (!reply.hasTrade()) {
-            throw DaemonError(DaemonError.Kind.Rejected, reply.failureReason.description.ifBlank { "The offer is no longer available" })
+            throw DaemonError(DaemonError.Kind.Rejected, reply.failureReason.description.ifBlank { tr("The offer is no longer available") })
         }
         return reply.trade
     }

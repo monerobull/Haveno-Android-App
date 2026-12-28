@@ -28,6 +28,7 @@ import haveno.mobile.core.money.Fiat
 import haveno.mobile.core.money.Xmr
 import haveno.mobile.core.offer.Funds
 import haveno.mobile.core.offer.OfferMath
+import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.Side
 import haveno.proto.grpc.OfferInfo
 import java.math.BigDecimal
@@ -52,13 +53,13 @@ fun OfferScreen(id: String) {
     val ledger by session.ledgerState.collectAsStateWithLifecycle()
     when {
         // a trade has the ID of its offer
-        my == null && !withdrawn && offer == null && id in ledger.trades -> ScrollPage("Offer", { nav.popBackStack() }) {
-            Empty("This offer was taken", "It is a trade now.", "Open the trade") { nav.navigate("trade/$id") { popUpTo("offers") } }
+        my == null && !withdrawn && offer == null && id in ledger.trades -> ScrollPage(tr("Offer"), { nav.popBackStack() }) {
+            Empty(tr("This offer was taken"), tr("It is a trade now."), tr("Open the trade")) { nav.navigate("trade/$id") { popUpTo("offers") } }
         }
         my != null -> MyOffer(my)
         offer != null -> TakeOffer(offer, gone = offers.value != null && live == null, changed = live != null && live.offerPayloadHash != offer.offerPayloadHash) { seen = live }
-        else -> ScrollPage("Offer", { nav.popBackStack() }) {
-            if (offers.value == null || mine.value == null) Freshness(offers, connected(), "Offer") else if (!withdrawn) Empty("This offer is gone", "It was taken or withdrawn.")
+        else -> ScrollPage(tr("Offer"), { nav.popBackStack() }) {
+            if (offers.value == null || mine.value == null) Freshness(offers, connected(), tr("Offer")) else if (!withdrawn) Empty(tr("This offer is gone"), tr("It was taken or withdrawn."))
         }
     }
 }
@@ -79,9 +80,9 @@ private fun TakeOffer(offer: OfferInfo, gone: Boolean, changed: Boolean, onAccep
     var amountText by rememberSaveable(offer.id) { mutableStateOf(Xmr.toDecimal(offer.amount).stripTrailingZeros().toPlainString()) }
     val amount = Xmr.parse(amountText)
     val amountError = when {
-        amount == null -> "Enter an amount"
-        amount < offer.minAmount -> "At least ${xmr(offer.minAmount)}"
-        amount > offer.amount -> "At most ${xmr(offer.amount)}"
+        amount == null -> tr("Enter an amount")
+        amount < offer.minAmount -> tr("At least {0}", xmr(offer.minAmount))
+        amount > offer.amount -> tr("At most {0}", xmr(offer.amount))
         else -> null
     }
     val fitting = accounts.value.orEmpty().filter { fits(it, offer) }
@@ -100,32 +101,33 @@ private fun TakeOffer(offer: OfferInfo, gone: Boolean, changed: Boolean, onAccep
     val volumeText = volume?.let { Fiat.format(it.stripTrailingZeros().toPlainString()) + " " + offer.counterCurrencyCode } ?: "–"
     val funds = amount?.let { OfferMath.toTake(offer, it) } ?: Funds(0, 0, 0)
     val short = balances.value?.let { it.availableBalance < funds.total } ?: false
-    val verb = if (buying) "Buy" else "Sell"
+    fun verb(amount: String) = if (buying) tr("Buy {0}", amount) else tr("Sell {0}", amount)
+    val verb = if (buying) tr("Buy") else tr("Sell")
 
-    fun take() = session.operations.start(key, "Opening the trade") {
+    fun take() = session.operations.start(key, tr("Opening the trade")) {
         val client = session.client.value ?: throw DaemonError(DaemonError.Kind.NotReady, "Not connected")
         val trade = client.takeOffer(offer, account!!.id, amount!!, passphrase)
         session.ledger()?.put(trade)
     }
 
-    ScrollPage("$verb Monero", { nav.popBackStack() }, bottom = {
+    ScrollPage(if (buying) tr("Buy Monero") else tr("Sell Monero"), { nav.popBackStack() }, bottom = {
         val problem = when {
-            busy -> "This takes a minute or two. You can leave this screen."
-            gone -> "This offer is no longer available."
-            changed -> "The trader changed this offer."
+            busy -> tr("This takes a minute or two. You can leave this screen.")
+            gone -> tr("This offer is no longer available.")
+            changed -> tr("The trader changed this offer.")
             accounts.value != null && fitting.isEmpty() -> null
-            short -> "You need ${xmr(funds.total)} available, but have ${xmr(balances.value?.availableBalance ?: 0)}."
+            short -> tr("You need {0} available, but have {1}.", xmr(funds.total), xmr(balances.value?.availableBalance ?: 0))
             else -> null
         }
         problem?.let { Small(it, color = palette.warn) }
         MainButton(
-            if (busy) "Opening the trade…" else if (amountError == null) "$verb ${xmr(amount!!)}" else verb,
+            if (busy) tr("Opening the trade…") else if (amountError == null) verb(xmr(amount!!)) else verb,
             enabled = connected() && !gone && !changed && amountError == null && account != null && !short && (!offer.isPrivateOffer || passphrase.isNotBlank()), busy = busy,
         ) { confirming = true }
     }) {
         OpNotice(op) { session.operations.clear(key) }
-        if (busy) Notice("Both sides and an arbitrator are setting up a shared wallet over Tor. This takes a minute or two. You can leave this screen.", Mood.Accent)
-        if (changed) Notice("The price or terms are different now. Look at them again before you go on.", Mood.Warn, "Offer changed", "Show new terms", onAcceptChange)
+        if (busy) Notice(tr("Both sides and an arbitrator are setting up a shared wallet over Tor. This takes a minute or two. You can leave this screen."), Mood.Accent)
+        if (changed) Notice(tr("The price or terms are different now. Look at them again before you go on."), Mood.Warn, tr("Offer changed"), tr("Show new terms"), onAcceptChange)
 
         Panel {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,54 +135,54 @@ private fun TakeOffer(offer: OfferInfo, gone: Boolean, changed: Boolean, onAccep
             }
             MarketDistance(offer, prices.value?.get(offer.counterCurrencyCode), side)
             Line()
-            Fact("Payment", offer.method())
-            if (offer.city.isNotBlank()) Fact("City", offer.city)
-            if (offer.acceptedCountriesString.isNotBlank()) Fact("Countries", offer.acceptedCountriesString)
-            if (offer.accountAgeWitnessDate > 0) Fact("Trader's account", "since " + java.text.DateFormat.getDateInstance().format(java.util.Date(offer.accountAgeWitnessDate)))
-            signedText(offer)?.let { Fact("Trust", it.first, valueColor = it.second.ink) }
+            Fact(tr("Payment"), offer.method())
+            if (offer.city.isNotBlank()) Fact(tr("City"), offer.city)
+            if (offer.acceptedCountriesString.isNotBlank()) Fact(tr("Countries"), offer.acceptedCountriesString)
+            if (offer.accountAgeWitnessDate > 0) Fact(tr("Trader's account"), tr("since {0}", dates().format(java.util.Date(offer.accountAgeWitnessDate))))
+            signedText(offer)?.let { Fact(tr("Trust"), it.first, valueColor = it.second.ink) }
         }
-        if (offer.extraInfo.isNotBlank()) Panel { Text("Terms from the trader", style = MaterialTheme.typography.titleMedium); Body(offer.extraInfo) }
+        if (offer.extraInfo.isNotBlank()) Panel { Text(tr("Terms from the trader"), style = MaterialTheme.typography.titleMedium); Body(offer.extraInfo) }
 
         if (range) Panel {
-            Entry(amountText, { amountText = it }, "Amount", suffix = "XMR", error = amountError, hint = "${Xmr.plain(offer.minAmount)} to ${Xmr.plain(offer.amount)}", keyboard = KeyboardType.Decimal, enabled = !busy)
+            Entry(amountText, { amountText = it }, tr("Amount"), suffix = "XMR", error = amountError, hint = tr("{0} to {1}", Xmr.plain(offer.minAmount), Xmr.plain(offer.amount)), keyboard = KeyboardType.Decimal, enabled = !busy)
             Slider(
                 (amount ?: offer.minAmount).coerceIn(offer.minAmount, offer.amount).toFloat(),
                 { amountText = Xmr.toDecimal(it.toLong().coerceIn(offer.minAmount, offer.amount)).setScale(4, RoundingMode.DOWN).max(Xmr.toDecimal(offer.minAmount)).stripTrailingZeros().toPlainString() },
-                Modifier.semantics { contentDescription = "Amount" }, enabled = !busy, valueRange = offer.minAmount.toFloat()..offer.amount.toFloat(),
+                Modifier.semantics { contentDescription = tr("Amount") }, enabled = !busy, valueRange = offer.minAmount.toFloat()..offer.amount.toFloat(),
                 colors = SliderDefaults.colors(inactiveTrackColor = palette.raised),
             )
         }
 
         Panel {
-            Fact(if (buying) "You pay" else "You get", volumeText, strong = true)
-            Fact(if (buying) "You get" else "You pay", amount?.let(::xmr) ?: "–", strong = true)
+            Fact(if (buying) tr("You pay") else tr("You get"), volumeText, strong = true)
+            Fact(if (buying) tr("You get") else tr("You pay"), amount?.let(::xmr) ?: "–", strong = true)
             Line()
-            if (funds.total == 0L) Body("You need no XMR for this trade.", color = palette.good)
+            if (funds.total == 0L) Body(tr("You need no XMR for this trade."), color = palette.good)
             else {
-                if (!buying) Fact("Locked for the trade", xmr(funds.tradeAmount))
-                Fact("Deposit, returned after", xmr(funds.deposit))
-                Fact("Fee", xmr(funds.fee))
-                Fact("Needed from your wallet", xmr(funds.total), valueColor = if (short) palette.bad else palette.ink)
-                Small("The Monero network fee is taken from the deposit, so a little less comes back.")
+                if (!buying) Fact(tr("Locked for the trade"), xmr(funds.tradeAmount))
+                Fact(tr("Deposit, returned after"), xmr(funds.deposit))
+                Fact(tr("Fee"), xmr(funds.fee))
+                Fact(tr("Needed from your wallet"), xmr(funds.total), valueColor = if (short) palette.bad else palette.ink)
+                Small(tr("The Monero network fee is taken from the deposit, so a little less comes back."))
             }
         }
 
-        if (offer.isPrivateOffer) Entry(passphrase, { passphrase = it }, "Passphrase", hint = "The trader gives it to you.")
+        if (offer.isPrivateOffer) Entry(passphrase, { passphrase = it }, tr("Passphrase"), hint = tr("The trader gives it to you."))
 
-        Heading(if (buying) "Pay from" else "Get paid to")
+        Heading(if (buying) tr("Pay from") else tr("Get paid to"))
         when {
-            accounts.value == null -> Freshness(accounts, connected(), "Accounts")
-            fitting.isEmpty() -> Notice("This offer needs a ${offer.method()} account for ${offer.counterCurrencyCode}. The other trader only sees it once the trade starts.", Mood.Accent, "Add your account first", "Add ${offer.method()} account") {
+            accounts.value == null -> Freshness(accounts, connected(), tr("Accounts"))
+            fitting.isEmpty() -> Notice(tr("This offer needs a {0} account for {1}. The other trader only sees it once the trade starts.", offer.method(), offer.counterCurrencyCode), Mood.Accent, tr("Add your account first"), tr("Add {0} account", offer.method())) {
                 nav.navigate("newaccount?method=${offer.paymentMethodId}&currency=${offer.counterCurrencyCode}")
             }
-            else -> Group { LinkRow(R.drawable.ic_card_outline, account?.accountName ?: "Choose an account", account?.let { offer.method() }) { if (!busy) picking = true } }
+            else -> Group { LinkRow(R.drawable.ic_card_outline, account?.accountName ?: tr("Choose an account"), account?.let { offer.method() }) { if (!busy) picking = true } }
         }
     }
-    if (picking) Picker("Your account", fitting.map { Option(it.id, it.accountName) }, account?.id, { picking = false }) { accountId = it }
+    if (picking) Picker(tr("Your account"), fitting.map { Option(it.id, it.accountName) }, account?.id, { picking = false }) { accountId = it }
     if (confirming) Confirm(
-        "$verb ${xmr(amount ?: 0)}?",
-        (if (buying) "You will have to send $volumeText by ${offer.method()} once the deposits are confirmed, about 20 minutes from now." else "The buyer will send you $volumeText by ${offer.method()}.") +
-            (if (funds.total > 0) "\n\nIf you do not follow the trade rules, you can lose up to ${percent(offer.penaltyFeePct)} of the trade amount." else ""),
+        verb(xmr(amount ?: 0)) + tr("?"),
+        (if (buying) tr("You will have to send {0} by {1} once the deposits are confirmed, about 20 minutes from now.", volumeText, offer.method()) else tr("The buyer will send you {0} by {1}.", volumeText, offer.method())) +
+            (if (funds.total > 0) tr("\n\nIf you do not follow the trade rules, you can lose up to {0} of the trade amount.", percent(offer.penaltyFeePct)) else ""),
         verb, { confirming = false },
     ) { take() }
 }
@@ -200,42 +202,42 @@ private fun MyOffer(offer: OfferInfo) {
     fun run(label: String, key: String = "offer/${offer.id}", block: suspend haveno.mobile.core.client.HavenoClient.() -> Unit) =
         session.operations.start(key, label) { (session.client.value ?: throw DaemonError(DaemonError.Kind.NotReady, "")).block() }
 
-    ScrollPage("Your offer", { nav.popBackStack() }) {
+    ScrollPage(tr("Your offer"), { nav.popBackStack() }) {
         if (op is Op.Failed) OpNotice(op) { session.operations.clear(key) }
         if (withdrawal is Op.Failed) OpNotice(withdrawal) { session.operations.clear("withdraw/${offer.id}") }
         Panel {
             val (text, mood) = offerState(offer); Tag(((op as? Op.Running) ?: (withdrawal as? Op.Running))?.label ?: text, mood)
-            Text((if (buying) "Buying " else "Selling ") + offer.amountText(), style = MaterialTheme.typography.titleLarge.figures())
+            Text(trading(buying, offer.amountText()), style = MaterialTheme.typography.titleLarge.figures())
             when (offer.state) {
-                "PENDING" -> Body("Your funds are being set aside. The offer goes online by itself once they are confirmed, up to 20 minutes.", color = palette.soft)
-                "DEACTIVATED" -> Body(if (offer.triggerPrice.isNotBlank() && offer.triggerPrice != "0") "Paused, possibly because the market reached your limit. Nobody can take it." else "Nobody can see or take it until you resume it.", color = palette.soft)
-                "AVAILABLE" -> Body("Others can take it while your node is online.", color = palette.soft)
+                "PENDING" -> Body(tr("Your funds are being set aside. The offer goes online by itself once they are confirmed, up to 20 minutes."), color = palette.soft)
+                "DEACTIVATED" -> Body(if (offer.triggerPrice.isNotBlank() && offer.triggerPrice != "0") tr("Paused, possibly because the market reached your limit. Nobody can take it.") else tr("Nobody can see or take it until you resume it."), color = palette.soft)
+                "AVAILABLE" -> Body(tr("Others can take it while your node is online."), color = palette.soft)
             }
         }
         if (offer.challenge.isNotBlank()) Panel {
-            Text("Passphrase", style = MaterialTheme.typography.titleMedium)
-            Body("Only someone with this passphrase can take the offer. Send it to them privately.", color = palette.soft)
-            Fact("Passphrase", offer.challenge, copy = true)
+            Text(tr("Passphrase"), style = MaterialTheme.typography.titleMedium)
+            Body(tr("Only someone with this passphrase can take the offer. Send it to them privately."), color = palette.soft)
+            Fact(tr("Passphrase"), offer.challenge, copy = true)
         }
         Panel {
-            Fact("Price", "${Fiat.price(offer.price)} ${offer.counterCurrencyCode}", strong = true)
+            Fact(tr("Price"), "${Fiat.price(offer.price)} ${offer.counterCurrencyCode}", strong = true)
             prices.value?.get(offer.counterCurrencyCode)?.takeIf { !offer.useMarketBasedPrice }?.let { MarketDistance(offer, it, if (buying) Side.Buyer else Side.Seller) }
-            Fact("Compared to market", if (offer.useMarketBasedPrice) "follows, " + OfferMath.fromMargin(offer.direction, offer.marketPriceMarginPct).let { percent(it, true) } else "fixed price")
-            Fact(if (buying) "You pay" else "You get", offer.volumeText())
-            Fact("Payment", offer.method())
-            if (offer.triggerPrice.isNotBlank() && offer.triggerPrice != "0") Fact("Pauses at", "${offer.triggerPrice} ${offer.counterCurrencyCode}")
-            Fact("Your deposit", percent(if (buying) offer.buyerSecurityDepositPct else offer.sellerSecurityDepositPct))
-            Fact("Created", dateTime(offer.date))
-            Fact("Offer ID", offer.id.substringBefore('-'), copy = true)
+            Fact(tr("Compared to market"), if (offer.useMarketBasedPrice) tr("follows, {0}", percent(OfferMath.fromMargin(offer.direction, offer.marketPriceMarginPct), true)) else tr("fixed price"))
+            Fact(if (buying) tr("You pay") else tr("You get"), offer.volumeText())
+            Fact(tr("Payment"), offer.method())
+            if (offer.triggerPrice.isNotBlank() && offer.triggerPrice != "0") Fact(tr("Pauses at"), "${offer.triggerPrice} ${offer.counterCurrencyCode}")
+            Fact(tr("Your deposit"), percent(if (buying) offer.buyerSecurityDepositPct else offer.sellerSecurityDepositPct))
+            Fact(tr("Created"), dateTime(offer.date))
+            Fact(tr("Offer ID"), offer.id.substringBefore('-'), copy = true)
         }
-        if (offer.extraInfo.isNotBlank()) Panel { Text("Your terms", style = MaterialTheme.typography.titleMedium); Body(offer.extraInfo) }
+        if (offer.extraInfo.isNotBlank()) Panel { Text(tr("Your terms"), style = MaterialTheme.typography.titleMedium); Body(offer.extraInfo) }
         Group {
-            if (offer.state == "DEACTIVATED") { LinkRow(R.drawable.ic_play_outline, "Resume", "Put it back online") { if (connected && !busy) run("Resuming") { setOfferActive(offer.id, true) } }; Line() }
-            if (offer.state == "AVAILABLE") { LinkRow(R.drawable.ic_pause_outline, "Pause", "Hide it without losing it") { if (connected && !busy) run("Pausing") { setOfferActive(offer.id, false) } }; Line() }
-            if (offer.state != "RESERVED") { LinkRow(R.drawable.ic_create_outline, "Change price or terms") { nav.navigate("make?edit=${offer.id}") }; Line() }
-            LinkRow(R.drawable.ic_copy_outline, "Copy to a new offer", "The same funds back both, for example for another payment method") { nav.navigate("make?clone=${offer.id}") }; Line()
-            LinkRow(R.drawable.ic_trash_outline, "Withdraw offer", mood = Mood.Bad) { if (connected && !busy) deleting = true }
+            if (offer.state == "DEACTIVATED") { LinkRow(R.drawable.ic_play_outline, tr("Resume"), tr("Put it back online")) { if (connected && !busy) run(tr("Resuming")) { setOfferActive(offer.id, true) } }; Line() }
+            if (offer.state == "AVAILABLE") { LinkRow(R.drawable.ic_pause_outline, tr("Pause"), tr("Hide it without losing it")) { if (connected && !busy) run(tr("Pausing")) { setOfferActive(offer.id, false) } }; Line() }
+            if (offer.state != "RESERVED") { LinkRow(R.drawable.ic_create_outline, tr("Change price or terms")) { nav.navigate("make?edit=${offer.id}") }; Line() }
+            LinkRow(R.drawable.ic_copy_outline, tr("Copy to a new offer"), tr("The same funds back both, for example for another payment method")) { nav.navigate("make?clone=${offer.id}") }; Line()
+            LinkRow(R.drawable.ic_trash_outline, tr("Withdraw offer"), mood = Mood.Bad) { if (connected && !busy) deleting = true }
         }
     }
-    if (deleting) Confirm("Withdraw this offer?", "It is removed and the funds set aside for it become available again.", "Withdraw", { deleting = false }, danger = true) { run("Withdrawing", "withdraw/${offer.id}") { session.ledger()?.withdrawing(offer.id) { cancelOffer(offer.id) } ?: cancelOffer(offer.id) } }
+    if (deleting) Confirm(tr("Withdraw this offer?"), tr("It is removed and the funds set aside for it become available again."), tr("Withdraw"), { deleting = false }, danger = true) { run(tr("Withdrawing"), "withdraw/${offer.id}") { session.ledger()?.withdrawing(offer.id) { cancelOffer(offer.id) } ?: cancelOffer(offer.id) } }
 }

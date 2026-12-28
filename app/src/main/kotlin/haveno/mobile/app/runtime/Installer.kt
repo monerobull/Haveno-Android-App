@@ -6,6 +6,7 @@ import haveno.mobile.app.BuildConfig
 import haveno.mobile.core.network.DaemonJar
 import haveno.mobile.core.network.Download
 import haveno.mobile.core.network.Network
+import haveno.mobile.core.text.tr
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -34,7 +35,7 @@ data class Artifact(val name: String, val file: Download) {
     companion object {
         /** What the daemon calls processors like the one in this phone. Null if there is no daemon for it. */
         val abi: String? = Build.SUPPORTED_64_BIT_ABIS.firstOrNull { it in Network.ABIS }
-        val rootfs: Artifact? = BuildConfig.ROOTFS.map { it.split('|') }.firstOrNull { it[0] == abi }?.let { (_, url, bytes, sha) -> Artifact("Linux environment", Download(url, bytes.toLong(), sha)) }
+        val rootfs: Artifact? = BuildConfig.ROOTFS.map { it.split('|') }.firstOrNull { it[0] == abi }?.let { (_, url, bytes, sha) -> Artifact(tr("Linux environment"), Download(url, bytes.toLong(), sha)) }
         val supported get() = abi != null
         /** Downloads plus the unpacked environment plus room for the wallet to grow. */
         private const val SPACE_FIRST = 1_600_000_000L
@@ -45,7 +46,7 @@ data class Artifact(val name: String, val file: Download) {
     }
 }
 
-class NotEnoughSpace(first: Boolean) : IOException("Not enough free storage. Haveno needs about ${Artifact.spaceText(first)}.")
+class NotEnoughSpace(first: Boolean) : IOException(tr("Not enough free storage. Haveno needs about {0}.", Artifact.spaceText(first)))
 
 /**
  * Fetches and unpacks what the local node runs on. Interrupted downloads continue; nothing unverified is ever used.
@@ -75,7 +76,7 @@ class Installer(private val shared: File, private val own: File, private val net
     suspend fun install(onDownload: (what: String, done: Long, total: Long) -> Unit, onUnpack: () -> Unit) = withContext(Dispatchers.IO) {
         val daemon = daemonArtifact
         val rootfsArtifact = Artifact.rootfs
-        if (daemon == null || rootfsArtifact == null) throw IOException("This phone's processor is not supported. Haveno needs a 64-bit phone.")
+        if (daemon == null || rootfsArtifact == null) throw IOException(tr("This phone's processor is not supported. Haveno needs a 64-bit phone."))
         listOf(home, tmp, downloads, daemonJar.parentFile!!).forEach { it.mkdirs() }
         if (haveDaemon && haveRootfs) return@withContext
         val begun = missing().sumOf { partial(it).length() }
@@ -98,7 +99,7 @@ class Installer(private val shared: File, private val own: File, private val net
             unpack(file, unpacked)
             rootfsStamp.delete()
             deleteTree(rootfs)
-            if (!unpacked.renameTo(rootfs)) throw IOException("Could not move the unpacked files into place")
+            if (!unpacked.renameTo(rootfs)) throw IOException(tr("Could not move the unpacked files into place"))
             rootfsStamp.writeText(rootfsArtifact.id)
             file.delete()
         }
@@ -106,12 +107,12 @@ class Installer(private val shared: File, private val own: File, private val net
 
     /** Loads the daemon, while an older one may still be running. [install] then finds it. Returns the network with the checksum of what was loaded. */
     suspend fun prepare(onDownload: (done: Long, total: Long) -> Unit): Network = withContext(Dispatchers.IO) {
-        val daemon = daemonArtifact ?: throw IOException("This phone's processor is not supported.")
+        val daemon = daemonArtifact ?: throw IOException(tr("This phone's processor is not supported."))
         downloads.mkdirs()
-        if (shared.usableSpace + partial(daemon).length() < daemon.file.bytes + 200_000_000) throw IOException("Not enough free storage for the download.")
+        if (shared.usableSpace + partial(daemon).length() < daemon.file.bytes + 200_000_000) throw IOException(tr("Not enough free storage for the download."))
         val file = download(daemon) { onDownload(it, daemon.file.bytes) }
         // The checksum alone does not say that this is the version that was offered, and not an older one that was signed as well.
-        if (!isAsAdded(file)) { file.delete(); throw IOException("The download is not the version that was offered, and was discarded.") }
+        if (!isAsAdded(file)) { file.delete(); throw IOException(tr("The download is not the version that was offered, and was discarded.")) }
         if (daemon.file.sha256 != null) return@withContext network
         val sha = sha256(file)
         Files.move(file.toPath(), File(downloads, sha).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
@@ -129,8 +130,8 @@ class Installer(private val shared: File, private val own: File, private val net
             if (artifact.file.sha256?.let { sha256(file) == it } ?: isAsAdded(file)) return file
             file.delete() // damaged or not what was promised: once more from the start
         }
-        throw IOException(if (artifact.file.sha256 != null) "The download of ${artifact.name} is not the expected file and was discarded"
-            else "The daemon behind the link of ${network.name} has changed since you added it. Enter the link again under More, Network.")
+        throw IOException(if (artifact.file.sha256 != null) tr("The download of {0} is not the expected file and was discarded", artifact.name)
+            else tr("The daemon behind the link of {0} has changed since you added it. Enter the link again under More, Network.", network.name))
     }
 
     /** For a daemon without a checksum: whether it still says the same about its network as when the user added it. */
@@ -146,7 +147,7 @@ class Installer(private val shared: File, private val own: File, private val net
         if (have == artifact.bytes) return
         val request = Request.Builder().url(artifact.url).apply { if (have > 0) header("Range", "bytes=$have-") }.build()
         http.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("Download server answered ${response.code}")
+            if (!response.isSuccessful) throw IOException(tr("Download server answered {0}", response.code))
             if (response.code != 206) have = 0
             FileOutputStream(file, have > 0).use { out ->
                 val input = response.body.byteStream()
@@ -156,14 +157,14 @@ class Installer(private val shared: File, private val own: File, private val net
                     val n = input.read(buffer)
                     if (n < 0) break
                     have += n
-                    if (have > artifact.bytes) throw IOException("The download is larger than expected")
+                    if (have > artifact.bytes) throw IOException(tr("The download is larger than expected"))
                     out.write(buffer, 0, n)
                     onProgress(have)
                 }
                 out.fd.sync()
             }
         }
-        if (have != artifact.bytes) throw IOException("The download stopped early")
+        if (have != artifact.bytes) throw IOException(tr("The download stopped early"))
     }
 
     private suspend fun unpack(archive: File, target: File) {

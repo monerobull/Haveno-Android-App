@@ -9,6 +9,9 @@ import haveno.mobile.core.client.DaemonError
 import haveno.mobile.core.client.Endpoint
 import haveno.mobile.core.client.HavenoClient
 import haveno.mobile.core.network.Network
+import haveno.mobile.core.text.Say
+import haveno.mobile.core.text.say
+import haveno.mobile.core.text.tr
 import java.io.File
 import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
@@ -44,7 +47,7 @@ class LocalBackend(
         data object Stopped : State
         data class Downloading(val what: String, val done: Long, val total: Long) : State
         data object Unpacking : State
-        data class Tor(val percent: Int, val problem: String?) : State
+        data class Tor(val percent: Int, val problem: Say?) : State
         /** The daemon process is up; from here on its API tells how far it is. */
         data object Daemon : State
         data object Stopping : State
@@ -106,7 +109,7 @@ class LocalBackend(
     }
 
     private fun friendly(t: Throwable) = when (t) {
-        is java.net.UnknownHostException, is java.net.SocketTimeoutException, is java.net.ConnectException -> "No internet connection. The app keeps trying."
+        is java.net.UnknownHostException, is java.net.SocketTimeoutException, is java.net.ConnectException -> tr("No internet connection. The app keeps trying.")
         else -> t.message ?: t.toString()
     }
 
@@ -124,14 +127,14 @@ class LocalBackend(
                         if (!bootstrapped.isCompleted) _state.value = State.Tor(percent, null)
                         if (percent == 100) bootstrapped.complete(Unit)
                     }
-                    if ("[warn] Problem bootstrapping" in line) (_state.value as? State.Tor)?.let { _state.value = it.copy(problem = "Tor has trouble connecting. Some networks block it.") }
+                    if ("[warn] Problem bootstrapping" in line) (_state.value as? State.Tor)?.let { _state.value = it.copy(problem = say("Tor has trouble connecting. Some networks block it.")) }
                 }
             }
             try {
                 _state.value = State.Tor(0, null)
                 select {
                     bootstrapped.onAwait { }
-                    torExit.onAwait { throw IOException("Tor stopped: " + (log.tail("tor", 1).firstOrNull() ?: "no output")) }
+                    torExit.onAwait { throw IOException(tr("Tor stopped: ") + (log.tail("tor", 1).firstOrNull() ?: tr("no output"))) }
                 }
                 val daemon = launchDaemon()
                 val daemonExit = async { follow(daemon, "daemon") { } }
@@ -143,7 +146,7 @@ class LocalBackend(
                     }
                     if (daemonExit.isActive) stopDaemon()
                     else if (System.currentTimeMillis() - daemonStarted < 20_000) {
-                        throw IOException("Haveno could not start: " + log.tail("daemon", 3).joinToString(" "))
+                        throw IOException(tr("Haveno could not start: ") + log.tail("daemon", 3).joinToString(" "))
                     }
                 } finally {
                     quit(daemon); daemonExit.cancel()

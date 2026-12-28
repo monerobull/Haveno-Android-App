@@ -9,9 +9,9 @@ import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** What holds for the whole app: which networks there are, which one is in use, and the app lock. Everything else is in [Settings], per network. */
+/** What holds for the whole app: which networks there are, which one is in use, the language and the app lock. Everything else is in [Settings], per network. */
 class AppSettings(private val context: Context) {
-    data class State(val selected: Network?, val builtIn: List<Network>, val custom: List<Network>, val appLock: Boolean, val checkUpdates: Boolean) {
+    data class State(val selected: Network?, val builtIn: List<Network>, val custom: List<Network>, val appLock: Boolean, val checkUpdates: Boolean, val language: Language) {
         val networks get() = builtIn + custom
     }
 
@@ -21,6 +21,7 @@ class AppSettings(private val context: Context) {
     val now: State get() = _state.value
 
     init {
+        speak()
         val old = context.getSharedPreferences(FIRST_FILE, Context.MODE_PRIVATE)
         // someone who used the app when it knew only one network goes on with that one
         if (!prefs.contains(SELECTED) && builtIn.any { it.id == FIRST } && old.getString("mode", Mode.None.name) != Mode.None.name) prefs.edit(commit = true) {
@@ -33,7 +34,7 @@ class AppSettings(private val context: Context) {
             if (loaded != null && known.isOlderThan(loaded)) known.updated(loaded) else known
         }
         val selected = prefs.getString(SELECTED, null)
-        _state = MutableStateFlow(State((current + custom).firstOrNull { it.id == selected }, current, custom, prefs.getBoolean(LOCK, false), prefs.getBoolean(CHECK, true)))
+        _state = MutableStateFlow(State((current + custom).firstOrNull { it.id == selected }, current, custom, prefs.getBoolean(LOCK, false), prefs.getBoolean(CHECK, true), Tongue.now))
     }
 
     // all of this is written at once, so that after a crash the app opens the network whose node was running
@@ -54,6 +55,21 @@ class AppSettings(private val context: Context) {
     fun setCheckUpdates(on: Boolean) {
         prefs.edit(commit = true) { putBoolean(CHECK, on) }
         _state.value = now.copy(checkUpdates = on)
+    }
+
+    private fun speak() = Tongue.use(Language.entries.firstOrNull { it.tag == prefs.getString(LANGUAGE, null) }, context.resources.configuration.locales[0])
+
+    @Synchronized
+    fun setLanguage(language: Language) {
+        prefs.edit(commit = true) { putString(LANGUAGE, language.tag) }
+        phoneLanguageChanged()
+    }
+
+    /** Until the user picks a language, the app follows the phone. */
+    @Synchronized
+    fun phoneLanguageChanged() {
+        speak()
+        _state.value = now.copy(language = Tongue.now)
     }
 
     /** The last list of versions that work with this app. */
@@ -100,6 +116,7 @@ class AppSettings(private val context: Context) {
         private const val SELECTED = "selected"
         private const val CUSTOM = "custom"
         private const val LOCK = "appLock"
+        private const val LANGUAGE = "language"
         private const val CHECK = "checkUpdates"
         private const val UPDATE = "update"
         private const val APPROVALS = "approvals"

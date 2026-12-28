@@ -46,6 +46,7 @@ import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.HybridBinarizer
 import haveno.mobile.core.money.MoneroRequest
+import haveno.mobile.core.text.tr
 import java.util.concurrent.Executors
 
 /** Reads a Monero QR code with the camera. The pictures are only looked at on the phone and never kept. */
@@ -60,10 +61,10 @@ fun ScanScreen(onBack: () -> Unit, onFound: (MoneroRequest) -> Unit) {
     // it may have been allowed in the settings meanwhile
     LifecycleResumeEffect(Unit) { allowed = granted(); onPauseOrDispose {} }
     BackHandler(onBack = onBack)
-    Page("Scan QR code", onBack) { inner ->
+    Page(tr("Scan QR code"), onBack) { inner ->
         Column(Modifier.padding(inner).padding(16.dp), Arrangement.spacedBy(12.dp)) {
             if (allowed) Camera(onFound)
-            else if (refused) Notice("Haveno needs the camera to read a QR code. You can also paste the address.", Mood.Warn, "No access to the camera", "Open settings") {
+            else if (refused) Notice(tr("Haveno needs the camera to read a QR code. You can also paste the address."), Mood.Warn, tr("No access to the camera"), tr("Open settings")) {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
             }
         }
@@ -99,7 +100,7 @@ private fun Camera(onFound: (MoneroRequest) -> Unit) {
     }
     AndroidView({ PreviewView(it).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; this.controller = controller } },
         Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)))
-    if (other) Small("This QR code is not a Monero address.", color = palette.warn) else Small("Point the camera at the QR code of a Monero address.")
+    if (other) Small(tr("This QR code is not a Monero address."), color = palette.warn) else Small(tr("Point the camera at the QR code of a Monero address."))
 }
 
 /** The text of the QR code in a greyscale picture, or null. Also reads light codes on a dark ground, as dark apps show them. */

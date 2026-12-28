@@ -14,8 +14,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import haveno.mobile.app.data.Language
+import haveno.mobile.app.data.Tongue
 
 /** One accent for actions. Green and red only ever mean buying and selling, or good and bad. */
 @Immutable
@@ -56,7 +60,10 @@ val palette: Palette @Composable get() = LocalPalette.current
 /** Digits of equal width, so amounts line up in lists and do not jitter when they change. */
 fun TextStyle.figures() = copy(fontFeatureSettings = "tnum")
 
-private val type = Typography().run {
+/** The same character can look different in Chinese and Japanese, so the font has to know the [language]. */
+private fun type(language: Language) = Typography().run {
+    fun TextStyle.copy(fontSize: TextUnit, lineHeight: TextUnit = this.lineHeight, fontWeight: FontWeight? = this.fontWeight, letterSpacing: TextUnit = this.letterSpacing) =
+        this.copy(fontSize = fontSize, lineHeight = lineHeight, fontWeight = fontWeight, letterSpacing = letterSpacing, localeList = LocaleList(language.tag))
     copy(
         headlineMedium = headlineMedium.copy(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
         titleLarge = titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
@@ -85,7 +92,7 @@ fun HavenoTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -
     )
     CompositionLocalProvider(LocalPalette provides p) {
         MaterialTheme(
-            colorScheme = scheme, typography = type,
+            colorScheme = scheme, typography = type(Tongue.now),
             shapes = Shapes(extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp), large = RoundedCornerShape(18.dp)),
             content = content,
         )

@@ -37,6 +37,7 @@ import haveno.mobile.core.money.Deal
 import haveno.mobile.core.money.Fiat
 import haveno.mobile.core.money.PriceHistory
 import haveno.mobile.core.money.Xmr
+import haveno.mobile.core.text.tr
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.util.Date
@@ -73,33 +74,33 @@ fun MarketScreen() {
         statistics.value.orEmpty().filter { it.currency == code && it.date >= since }.map { deal(it, market) }.filter { it.price > 0 }.sortedBy { it.date }
     }
     val history = remember(deals) { PriceHistory.of(deals) }
-    ListPage("Market prices", { nav.popBackStack() }, actions = { Box(Modifier.padding(end = 12.dp)) { Chip(code, true, arrow = true) { picking = true } } }) {
-        item { Freshness(prices, connected(), "Market prices") }
+    ListPage(tr("Market prices"), { nav.popBackStack() }, actions = { Box(Modifier.padding(end = 12.dp)) { Chip(code, true, arrow = true) { picking = true } } }) {
+        item { Freshness(prices, connected(), tr("Market prices")) }
         if (market != null) item {
             Panel {
-                Small("1 XMR is worth about")
+                Small(tr("1 XMR is worth about"))
                 Text("${Fiat.price(BigDecimal(market))} $code", style = MaterialTheme.typography.headlineMedium.figures())
             }
         }
-        item { Choice(listOf(7 to "Week", 30 to "Month", 90 to "3 months", 365 to "Year"), days) { days = it } }
-        item { Freshness(statistics, connected(), "Finished trades") }
+        item { Choice(listOf(7 to tr("Week"), 30 to tr("Month"), 90 to tr("3 months"), 365 to tr("Year")), days) { days = it } }
+        item { Freshness(statistics, connected(), tr("Finished trades")) }
         if (statistics.value != null) {
             if (deals.size >= 2 && history != null) item {
                 Panel {
-                    Text("Median Price", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Median Price"), style = MaterialTheme.typography.titleMedium)
                     DealChart(history, code)
-                    Row { Small("${deals.size} trades", Modifier.weight(1f)); Small("${Xmr.short(deals.sumOf { it.amount })} XMR in total") }
+                    Row { Small(tr("{0} trades", deals.size), Modifier.weight(1f)); Small(tr("{0} XMR in total", Xmr.short(deals.sumOf { it.amount }))) }
                 }
-            } else item { Empty("Too few trades to draw", "Try a longer time or another currency.") }
+            } else item { Empty(tr("Too few trades to draw"), tr("Try a longer time or another currency.")) }
             if (deals.isNotEmpty()) item {
                 Panel {
-                    Text("Latest trades", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Latest trades"), style = MaterialTheme.typography.titleMedium)
                     deals.takeLast(25).asReversed().forEach { Fact(dateTime(it.date), "${Fiat.price(BigDecimal(it.price))} · ${Xmr.short(it.amount)} XMR") }
                 }
             }
         }
     }
-    if (picking) Picker("Currency", (counts.keys + prices.value.orEmpty().keys).sortedByDescending { counts[it] ?: 0 }.map { Option(it, it, "${counts[it] ?: 0} trades") }, code, { picking = false }) {
+    if (picking) Picker(tr("Currency"), (counts.keys + prices.value.orEmpty().keys).sortedByDescending { counts[it] ?: 0 }.map { Option(it, it, tr("{0} trades", counts[it] ?: 0)) }, code, { picking = false }) {
         graph.settings.update { copy(currency = it) }
     }
 }
@@ -127,13 +128,13 @@ private fun DealChart(history: PriceHistory, code: String) {
     val from = history.deals.first().date; val to = history.deals.last().date.coerceAtLeast(from + 1)
     fun x(date: Long, width: Float) = gutter + (date - from).toFloat() / (to - from) * (width - gutter)
     fun price(value: Double) = Fiat.price(BigDecimal(value))
-    val format = DateFormat.getDateInstance(DateFormat.MEDIUM)
-    fun trades(n: Int) = if (n == 1) "1 trade" else "$n trades"
+    val format = dates()
+    fun trades(n: Int) = if (n == 1) tr("1 trade") else tr("{0} trades", n)
 
-    Small(touched?.let { "${format.format(Date(it.at))}: ${price(it.price)} $code, ${trades(it.trades)}, ${Xmr.short(it.amount)} XMR" } ?: "Touch the chart to see a day")
+    Small(touched?.let { "${format.format(Date(it.at))}: ${price(it.price)} $code, ${trades(it.trades)}, ${Xmr.short(it.amount)} XMR" } ?: tr("Touch the chart to see a day"))
     Canvas(
         Modifier.fillMaxWidth().height(200.dp)
-            .semantics { contentDescription = "Typical price per day from ${format.format(Date(from))} to ${format.format(Date(to))}, between ${price(days.minOf { it.price })} and ${price(days.maxOf { it.price })} $code" }
+            .semantics { contentDescription = tr("Typical price per day from {0} to {1}, between {2} and {3} {4}", format.format(Date(from)), format.format(Date(to)), price(days.minOf { it.price }), price(days.maxOf { it.price }), code) }
             .pointerInput(history) {
                 fun pick(at: Float) { touched = days.minBy { abs(x(it.at, size.width.toFloat()) - at) } }
                 awaitEachGesture {

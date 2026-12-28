@@ -1,13 +1,11 @@
 package haveno.mobile.app.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -25,6 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,6 +36,7 @@ import haveno.mobile.core.client.DaemonError
 import haveno.mobile.core.money.Fiat
 import haveno.mobile.core.money.Xmr
 import haveno.mobile.core.offer.OfferMath
+import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.Side
 import haveno.proto.grpc.EditOfferRequest
 import haveno.proto.grpc.PostOfferRequest
@@ -111,16 +112,16 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
     val limit = account?.paymentMethod?.maxTradeLimit?.takeIf { it > 0 }
     val amountError = when {
         amountText.isBlank() -> null
-        amount == null -> "Not a valid amount"
-        amount < OfferMath.MIN_TRADE_AMOUNT -> "At least ${xmr(OfferMath.MIN_TRADE_AMOUNT)}"
-        limit != null && amount > limit -> "At most ${xmr(limit)} with this payment method"
+        amount == null -> tr("Not a valid amount")
+        amount < OfferMath.MIN_TRADE_AMOUNT -> tr("At least {0}", xmr(OfferMath.MIN_TRADE_AMOUNT))
+        limit != null && amount > limit -> tr("At most {0} with this payment method", xmr(limit))
         else -> null
     }
     val minError = when {
         minText.isBlank() -> null
-        min == null -> "Not a valid amount"
-        min < OfferMath.MIN_TRADE_AMOUNT -> "At least ${xmr(OfferMath.MIN_TRADE_AMOUNT)}"
-        amount != null && min > amount -> "Not more than the full amount"
+        min == null -> tr("Not a valid amount")
+        min < OfferMath.MIN_TRADE_AMOUNT -> tr("At least {0}", xmr(OfferMath.MIN_TRADE_AMOUNT))
+        amount != null && min > amount -> tr("Not more than the full amount")
         else -> null
     }
     val privateNoDeposit = selling && private && noDeposit
@@ -140,7 +141,7 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
     }
     passphrase?.let { Published(it) { nav.popBackStack("offers", false) }; return }
 
-    fun submit() = session.operations.start(key, "Saving") {
+    fun submit() = session.operations.start(key, tr("Saving")) {
         val client = session.client.value ?: throw DaemonError(DaemonError.Kind.NotReady, "")
         // the market may have moved since the margin was typed; the daemon applies it to its own price
         if (edit != null) client.editOffer(EditOfferRequest.newBuilder().setOfferId(edit).setCurrencyCode(code!!)
@@ -158,85 +159,85 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
         (edit != null || amount != null && min != null && amountError == null && minError == null && !short)
     val bad = actualDistance != null && (if (selling) -actualDistance else actualDistance) > 0.1
 
-    ScrollPage(if (edit != null) "Change offer" else if (clone != null) "Copy offer" else "Create offer", { nav.popBackStack() }, bottom = {
-        if (short) Small("You need ${xmr(funds!!.total)} available, but have ${xmr(balances.value?.availableBalance ?: 0)}.", color = palette.warn)
-        if (follow && code != null && prices.value != null && market == null) Small("There is no market price for $code right now. Use a fixed price.", color = palette.warn)
-        MainButton(if (busy) (if (edit != null) "Saving…" else "Publishing…") else if (edit != null) "Save changes" else "Review offer", enabled = ready, busy = busy) { confirming = true }
+    ScrollPage(if (edit != null) tr("Change offer") else if (clone != null) tr("Copy offer") else tr("Create offer"), { nav.popBackStack() }, bottom = {
+        if (short) Small(tr("You need {0} available, but have {1}.", xmr(funds!!.total), xmr(balances.value?.availableBalance ?: 0)), color = palette.warn)
+        if (follow && code != null && prices.value != null && market == null) Small(tr("There is no market price for {0} right now. Use a fixed price.", code), color = palette.warn)
+        MainButton(if (busy) (if (edit != null) tr("Saving…") else tr("Publishing…")) else if (edit != null) tr("Save changes") else tr("Review offer"), enabled = ready, busy = busy) { confirming = true }
     }) {
         OpNotice(op) { session.operations.clear(key) }
-        if (edit == null && clone == null) Choice(listOf("BUY" to "Buy XMR", "SELL" to "Sell XMR"), direction) {
+        if (edit == null && clone == null) Choice(listOf("BUY" to tr("Buy XMR"), "SELL" to tr("Sell XMR")), direction) {
             // what is good for a buyer is bad for a seller, so a chosen difference must not carry over
             if (it != direction) { direction = it; distanceText = "0" }
         }
 
         if (edit == null) {
-            Heading(if (selling) "Get paid to" else "Pay from")
-            if (accounts.value?.isEmpty() == true) Notice("Add the bank account or app you want to ${if (selling) "be paid to" else "pay with"}. Traders only see it once a trade starts.", Mood.Accent, action = "Add payment account") { nav.navigate("newaccount") }
+            Heading(if (selling) tr("Get paid to") else tr("Pay from"))
+            if (accounts.value?.isEmpty() == true) Notice(if (selling) tr("Add the bank account or app you want to be paid to. Traders only see it once a trade starts.") else tr("Add the bank account or app you want to pay with. Traders only see it once a trade starts."), Mood.Accent, action = tr("Add payment account")) { nav.navigate("newaccount") }
             else Group {
-                LinkRow(R.drawable.ic_card_outline, account?.accountName ?: "Choose an account", account?.let { methodName(it.paymentMethod.id) }) { picking = "account" }
-                if (codes.size > 1) { Line(); LinkRow(R.drawable.ic_swap_vertical, code ?: "Choose a currency", "Currency") { picking = "currency" } }
+                LinkRow(R.drawable.ic_card_outline, account?.accountName ?: tr("Choose an account"), account?.let { methodName(it.paymentMethod.id) }) { picking = "account" }
+                if (codes.size > 1) { Line(); LinkRow(R.drawable.ic_swap_vertical, code ?: tr("Choose a currency"), tr("Currency")) { picking = "currency" } }
             }
-            Heading("Amount")
+            Heading(tr("Amount"))
             Panel {
-                Entry(amountText, { amountText = it }, "Amount", suffix = "XMR", error = amountError, keyboard = KeyboardType.Decimal,
-                    hint = if (amount != null && price != null) "about ${Fiat.format(OfferMath.volume(amount, price, crypto).stripTrailingZeros().toPlainString())} $code" else null)
-                Entry(minText, { minText = it }, "Smallest part someone may take (optional)", suffix = "XMR", error = minError, keyboard = KeyboardType.Decimal, hint = "Offers with a range are taken more often.")
+                Entry(amountText, { amountText = it }, tr("Amount"), suffix = "XMR", error = amountError, keyboard = KeyboardType.Decimal,
+                    hint = if (amount != null && price != null) tr("about {0} {1}", Fiat.format(OfferMath.volume(amount, price, crypto).stripTrailingZeros().toPlainString()), code) else null)
+                Entry(minText, { minText = it }, tr("Smallest part someone may take (optional)"), suffix = "XMR", error = minError, keyboard = KeyboardType.Decimal, hint = tr("Offers with a range are taken more often."))
             }
         }
 
-        Heading("Price")
+        Heading(tr("Price"))
         Panel {
-            Choice(listOf(true to "Follow market", false to "Fixed"), follow) { follow = it }
+            Choice(listOf(true to tr("Follow market"), false to tr("Fixed")), follow) { follow = it }
             if (follow) {
-                Entry(distanceText, { distanceText = it }, "Difference from market", suffix = "%", keyboard = KeyboardType.Text,
-                    error = if (distance == null) "Enter a number, for example 2 or -1.5" else null,
-                    hint = if (selling) "Higher means more for you, lower gets it taken faster." else "Lower means cheaper for you, higher gets it taken faster.")
+                Entry(distanceText, { distanceText = it }, tr("Difference from market"), suffix = "%", keyboard = KeyboardType.Text,
+                    error = if (distance == null) tr("Enter a number, for example 2 or -1.5") else null,
+                    hint = if (selling) tr("Higher means more for you, lower gets it taken faster.") else tr("Lower means cheaper for you, higher gets it taken faster."))
                 val above = listOf("1", "3", "5"); val below = listOf("-1", "-3", "-5")
-                Presets("More for you", listOf("0") + if (selling) above else below, distanceText) { distanceText = it }
-                Presets("Taken faster", if (selling) below else above, distanceText) { distanceText = it }
-            } else Entry(fixedText, { fixedText = it }, "Price for 1 XMR", suffix = code, keyboard = KeyboardType.Decimal)
-            if (price != null) Fact("Your price now", "${Fiat.price(price)} $code", strong = true)
-            if (market != null) Fact("Market", "${Fiat.price(BigDecimal(market))} $code") else if (code != null && prices.value != null) Small("No market price is known for $code. Use a fixed price.", color = palette.warn)
-            if (bad) Notice("This is ${percent(abs(actualDistance!!))} worse for you than the market.", Mood.Warn)
+                Presets(tr("More for you"), listOf("0") + if (selling) above else below, distanceText) { distanceText = it }
+                Presets(tr("Taken faster"), if (selling) below else above, distanceText) { distanceText = it }
+            } else Entry(fixedText, { fixedText = it }, tr("Price for 1 XMR"), suffix = code, keyboard = KeyboardType.Decimal)
+            if (price != null) Fact(tr("Your price now"), "${Fiat.price(price)} $code", strong = true)
+            if (market != null) Fact(tr("Market"), "${Fiat.price(BigDecimal(market))} $code") else if (code != null && prices.value != null) Small(tr("No market price is known for {0}. Use a fixed price.", code), color = palette.warn)
+            if (bad) Notice(tr("This is {0} worse for you than the market.", percent(abs(actualDistance!!))), Mood.Warn)
         }
 
         if (edit == null) Panel {
-            Fact("Your deposit", "$deposit%", strong = true)
-            Slider(deposit.toFloat(), { deposit = it.roundToInt() }, Modifier.semantics { contentDescription = "Deposit" }, valueRange = 15f..50f, colors = SliderDefaults.colors(inactiveTrackColor = palette.raised), enabled = clone == null)
-            Small("Both sides lock this much. You get it back when the trade is done. More makes it costlier to misbehave, but fewer people can take your offer.")
+            Fact(tr("Your deposit"), "$deposit%", strong = true)
+            Slider(deposit.toFloat(), { deposit = it.roundToInt() }, Modifier.semantics { contentDescription = tr("Deposit") }, valueRange = 15f..50f, colors = SliderDefaults.colors(inactiveTrackColor = palette.raised), enabled = clone == null)
+            Small(tr("Both sides lock this much. You get it back when the trade is done. More makes it costlier to misbehave, but fewer people can take your offer."))
         }
 
-        TextButton({ more = !more }) { Text(if (more) "Fewer options" else "More options") }
+        TextButton({ more = !more }) { Text(if (more) tr("Fewer options") else tr("More options")) }
         if (more) Panel {
-            Entry(terms, { terms = it }, "Your terms (optional)", lines = 3, hint = "${terms.length} of ${OfferMath.MAX_EXTRA_INFO}. Everyone can read this.", error = if (terms.length > OfferMath.MAX_EXTRA_INFO) "Too long" else null)
-            if (follow) Entry(trigger, { trigger = it }, "Pause if the market price goes ${if (selling) "below" else "above"} (optional)", suffix = code, keyboard = KeyboardType.Decimal)
+            Entry(terms, { terms = it }, tr("Your terms (optional)"), lines = 3, hint = tr("{0} of {1}. Everyone can read this.", terms.length, OfferMath.MAX_EXTRA_INFO), error = if (terms.length > OfferMath.MAX_EXTRA_INFO) tr("Too long") else null)
+            if (follow) Entry(trigger, { trigger = it }, if (selling) tr("Pause if the market price goes below (optional)") else tr("Pause if the market price goes above (optional)"), suffix = code, keyboard = KeyboardType.Decimal)
             if (edit == null) {
-                Toggle("Private offer", "Only people with a passphrase can take it. You get the passphrase after creating it.", private) { private = it }
-                if (selling && private) Toggle("Buyer needs no deposit", "For people who have no XMR yet. You pay both fees and carry more risk.", noDeposit) { noDeposit = it }
+                Toggle(tr("Private offer"), tr("Only people with a passphrase can take it. You get the passphrase after creating it."), private) { private = it }
+                if (selling && private) Toggle(tr("Buyer needs no deposit"), tr("For people who have no XMR yet. You pay both fees and carry more risk."), noDeposit) { noDeposit = it }
             }
         }
 
         if (edit == null && funds != null && funds.total > 0) Panel {
-            if (selling) Fact("Amount for sale", xmr(funds.tradeAmount))
-            Fact("Deposit, returned after", xmr(funds.deposit)); Fact("Fee, only if taken", xmr(funds.fee)); Line()
-            Fact("Needed from your wallet", xmr(funds.total), strong = true, valueColor = if (short) palette.bad else palette.ink)
-            if (clone != null) Small("Shared with the offer you copied. When one is taken, the other is withdrawn.")
+            if (selling) Fact(tr("Amount for sale"), xmr(funds.tradeAmount))
+            Fact(tr("Deposit, returned after"), xmr(funds.deposit)); Fact(tr("Fee, only if taken"), xmr(funds.fee)); Line()
+            Fact(tr("Needed from your wallet"), xmr(funds.total), strong = true, valueColor = if (short) palette.bad else palette.ink)
+            if (clone != null) Small(tr("Shared with the offer you copied. When one is taken, the other is withdrawn."))
         }
     }
     when (picking) {
-        "account" -> Picker("Your account", accounts.value.orEmpty().map { Option(it.id, it.accountName, methodName(it.paymentMethod.id) + ", " + it.tradeCurrenciesList.joinToString(" ") { c -> c.code }.take(60)) } + Option("+", "Add another account"), accountId, { picking = null }) {
+        "account" -> Picker(tr("Your account"), accounts.value.orEmpty().map { Option(it.id, it.accountName, methodName(it.paymentMethod.id) + ", " + it.tradeCurrenciesList.joinToString(" ") { c -> c.code }.take(60)) } + Option("+", tr("Add another account")), accountId, { picking = null }) {
             if (it == "+") nav.navigate("newaccount") else accountId = it
         }
-        "currency" -> Picker("Currency", codes.map { Option(it, it) }, code, { picking = null }) { currency = it }
+        "currency" -> Picker(tr("Currency"), codes.map { Option(it, it) }, code, { picking = null }) { currency = it }
     }
     if (confirming) Confirm(
-        if (edit != null) "Save changes?" else "${if (selling) "Sell" else "Buy"} ${xmr(amount ?: 0)}?",
-        "${if (follow) "The price follows the market (${percent(distance ?: 0.0, true)}), now" else "The price is fixed at"} ${price?.let { Fiat.price(it) }} $code." +
-            (if (edit == null) "\n\n" + (if (private) "Only someone with the passphrase can take this offer. You get the passphrase after publishing." else "Anyone can take this offer while your node is online.") +
-                (if (privateNoDeposit) "\n\nThe buyer pays no deposit and no fee. You pay both fees, and a buyer who never pays loses nothing. Only give the passphrase to someone you trust." else "") +
-                "\n\nWhen it is taken you are bound to the trade, so be ready to ${if (selling) "check for the payment" else "pay"} within the trade period." else "") +
-            (if (bad) "\n\nAttention: this price is ${percent(abs(actualDistance!!))} worse for you than the market." else ""),
-        if (edit != null) "Save" else "Publish", { confirming = false },
+        if (edit != null) tr("Save changes?") else (if (selling) tr("Sell {0}", xmr(amount ?: 0)) else tr("Buy {0}", xmr(amount ?: 0))) + tr("?"),
+        "${price?.let { Fiat.price(it) }} $code".let { now -> if (follow) tr("The price follows the market ({0}), now {1}.", percent(distance ?: 0.0, true), now) else tr("The price is fixed at {0}.", now) } +
+            (if (edit == null) "\n\n" + (if (private) tr("Only someone with the passphrase can take this offer. You get the passphrase after publishing.") else tr("Anyone can take this offer while your node is online.")) +
+                (if (privateNoDeposit) tr("\n\nThe buyer pays no deposit and no fee. You pay both fees, and a buyer who never pays loses nothing. Only give the passphrase to someone you trust.") else "") +
+                (if (selling) tr("\n\nWhen it is taken you are bound to the trade, so be ready to check for the payment within the trade period.") else tr("\n\nWhen it is taken you are bound to the trade, so be ready to pay within the trade period.")) else "") +
+            (if (bad) tr("\n\nAttention: this price is {0} worse for you than the market.", percent(abs(actualDistance!!))) else ""),
+        if (edit != null) tr("Save") else tr("Publish"), { confirming = false },
     ) { submit() }
 }
 
@@ -246,14 +247,14 @@ private fun Published(passphrase: String, onDone: () -> Unit) {
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     BackHandler(onBack = onDone)
-    ScrollPage("Offer published", onDone, bottom = { MainButton("Done", onClick = onDone) }) {
+    ScrollPage(tr("Offer published"), onDone, bottom = { MainButton(tr("Done"), onClick = onDone) }) {
         Panel {
-            Text("Passphrase", style = MaterialTheme.typography.titleMedium)
+            Text(tr("Passphrase"), style = MaterialTheme.typography.titleMedium)
             SelectionContainer { Text(passphrase, style = MaterialTheme.typography.headlineSmall) }
-            SideButton(if (copied) "Copied" else "Copy", Modifier.fillMaxWidth()) { copyText(context, "Passphrase", passphrase); copied = true }
+            SideButton(if (copied) tr("Copied") else tr("Copy"), Modifier.fillMaxWidth()) { copyText(context, tr("Passphrase"), passphrase); copied = true }
         }
-        Body("These words are needed to take your offer. Send them privately to the person you want to trade with.")
-        Body("You can find them again on the offer's page, under Offers → Mine.", color = palette.soft)
+        Body(tr("These words are needed to take your offer. Send them privately to the person you want to trade with."))
+        Body(tr("You can find them again on the offer's page, under Offers → Mine."), color = palette.soft)
     }
 }
 

@@ -1,6 +1,7 @@
 package haveno.mobile.app.session
 
 import haveno.mobile.core.client.DaemonError
+import haveno.mobile.core.text.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,17 +48,16 @@ class Operations(private val scope: CoroutineScope, private val onError: (Daemon
     fun clear(key: String) = _all.update { if (it[key] is Op.Running) it else it - key }
 }
 
-const val HALTED = "The Haveno network has stopped trading for this version. Look for an update under More, Haveno version. Until then nobody can take or publish offers, " +
-    "and steps in running trades may be refused; what is locked in a trade stays locked until then. The rest of your Monero is not affected."
+val HALTED: String get() = tr("The Haveno network has stopped trading for this version. Look for an update under More, Haveno version. Until then nobody can take or publish offers, and steps in running trades may be refused; what is locked in a trade stays locked until then. The rest of your Monero is not affected.")
 
 fun DaemonError.friendly(changing: Boolean = false): String = if (tradingHalted) HALTED else when (kind) {
     DaemonError.Kind.Unreachable ->
-        if (changing) "The connection broke before an answer came. It may still have worked, so check before trying again." else "No connection to Haveno."
+        if (changing) tr("The connection broke before an answer came. It may still have worked, so check before trying again.") else tr("No connection to Haveno.")
     DaemonError.Kind.TimedOut ->
-        if (changing) "No answer yet. It may still be going on, so check before trying again." else "Haveno did not answer in time."
-    DaemonError.Kind.WrongPassword -> "The node refused the password."
-    DaemonError.Kind.NotReady -> "Haveno is still starting. Try again in a moment."
-    DaemonError.Kind.RateLimited -> "Too many requests. Try again in a moment."
-    DaemonError.Kind.Unsupported -> "This node runs a different Haveno version that cannot do this."
-    DaemonError.Kind.Rejected -> message.orEmpty().substringAfterLast("Exception: ").trim().replaceFirstChar { it.uppercase() }.ifEmpty { "Haveno refused this." }
+        if (changing) tr("No answer yet. It may still be going on, so check before trying again.") else tr("Haveno did not answer in time.")
+    DaemonError.Kind.WrongPassword -> tr("The node refused the password.")
+    DaemonError.Kind.NotReady -> tr("Haveno is still starting. Try again in a moment.")
+    DaemonError.Kind.RateLimited -> tr("Too many requests. Try again in a moment.")
+    DaemonError.Kind.Unsupported -> tr("This node runs a different Haveno version that cannot do this.")
+    DaemonError.Kind.Rejected -> message.orEmpty().substringAfterLast("Exception: ").trim().replaceFirstChar { it.uppercase() }.ifEmpty { tr("Haveno refused this.") }
 }

@@ -1,5 +1,6 @@
 package haveno.mobile.core.client
 
+import haveno.mobile.core.text.tr
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.security.MessageDigest
@@ -34,12 +35,12 @@ sealed interface Endpoint {
          */
         fun parseRemoteUrl(input: String): Result<HttpUrl> {
             val text = input.trim().trimEnd('/')
-            if (text.isEmpty()) return Result.failure(IllegalArgumentException("Enter the address of your node"))
+            if (text.isEmpty()) return Result.failure(IllegalArgumentException(tr("Enter the address of your node")))
             val url = (if ("://" in text) text else "http://$text").toHttpUrlOrNull()
-                ?: return Result.failure(IllegalArgumentException("That is not a valid address"))
+                ?: return Result.failure(IllegalArgumentException(tr("That is not a valid address")))
             val private = url.host.endsWith(".onion") || url.host == "127.0.0.1" || url.host == "localhost"
             if (!url.isHttps && !private) {
-                return Result.failure(IllegalArgumentException("Use the node's .onion address, or https:// for other addresses"))
+                return Result.failure(IllegalArgumentException(tr("Use the node's .onion address, or https:// for other addresses")))
             }
             return Result.success(url)
         }

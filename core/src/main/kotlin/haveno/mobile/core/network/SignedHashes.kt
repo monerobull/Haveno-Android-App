@@ -1,5 +1,6 @@
 package haveno.mobile.core.network
 
+import haveno.mobile.core.text.tr
 import java.io.IOException
 import org.bouncycastle.bcpg.HashAlgorithmTags
 import org.bouncycastle.openpgp.PGPPublicKeyRingCollection
@@ -15,7 +16,7 @@ class SignedHashes private constructor(
     /** When it was signed, in seconds. Part of what is signed, so an old list cannot pretend to be new. */
     val signed: Long, private val hashes: Map<String, String>,
 ) {
-    fun of(file: String): String = hashes[file] ?: throw BadLink("The signed list of this release does not have $file, or has it twice.")
+    fun of(file: String): String = hashes[file] ?: throw BadLink(tr("The signed list of this release does not have {0}, or has it twice.", file))
 
     companion object {
         private val STRONG = setOf(HashAlgorithmTags.SHA256, HashAlgorithmTags.SHA384, HashAlgorithmTags.SHA512)
@@ -24,14 +25,14 @@ class SignedHashes private constructor(
         fun verify(list: ByteArray, signature: ByteArray, key: String): SignedHashes {
             val good = try {
                 val made = (BcPGPObjectFactory(PGPUtil.getDecoderStream(signature.inputStream())).nextObject() as PGPSignatureList).single()
-                val signer = keys(key).getPublicKey(made.keyID) ?: throw BadLink("This release was signed with another key than the one of this network.")
+                val signer = keys(key).getPublicKey(made.keyID) ?: throw BadLink(tr("This release was signed with another key than the one of this network."))
                 // The dates of the key are not looked at: the network may extend them, and only their website would know. The key itself stays the same.
                 made.init(BcPGPContentVerifierBuilderProvider(), signer)
                 made.update(list)
                 made.takeIf { it.signatureType == PGPSignature.BINARY_DOCUMENT && it.hashAlgorithm in STRONG && it.verify() }
             } catch (e: BadLink) {
                 throw e
-            } catch (_: Exception) { null } ?: throw BadLink("The signature of this release is wrong. It may have been manipulated.")
+            } catch (_: Exception) { null } ?: throw BadLink(tr("The signature of this release is wrong. It may have been manipulated."))
             return SignedHashes(good.creationTime.time / 1000, parse(list.decodeToString()))
         }
 

@@ -14,7 +14,7 @@ No company in the middle, no account to register. Everything runs over Tor.
 
 <img src="docs/screenshots/offers.png" width="24%" alt="Offer book"> <img src="docs/screenshots/take-offer.png" width="24%" alt="Taking an offer"> <img src="docs/screenshots/trade.png" width="24%" alt="A running trade"> <img src="docs/screenshots/chat.png" width="24%" alt="Chat with the other trader">
 
-<img src="docs/screenshots/create-offer.png" width="24%" alt="Creating an offer"> <img src="docs/screenshots/passphrase.png" width="24%" alt="Passphrase of a private offer"> <img src="docs/screenshots/market.png" width="24%" alt="Market prices"> <img src="docs/screenshots/wallet.png" width="24%" alt="Wallet">
+<img src="docs/screenshots/create-offer.png" width="24%" alt="Creating an offer"> <img src="docs/screenshots/networks.png" width="24%" alt="Picking a Haveno network"> <img src="docs/screenshots/market.png" width="24%" alt="Market prices"> <img src="docs/screenshots/wallet.png" width="24%" alt="Wallet">
 
 </div>
 

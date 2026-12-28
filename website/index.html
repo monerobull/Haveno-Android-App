@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haveno Android App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A native Android app for Haveno, the decentralized Monero exchange. Buy and sell Monero directly with other people, from your phone.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f1482d">
+<meta property="og:title" content="Haveno Android App">
+<meta property="og:description" content="Buy and sell Monero directly with other people, from your phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://monerobull.github.io/Haveno-Android-App/">
+<meta property="og:image" content="https://monerobull.github.io/Haveno-Android-App/preview.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <nav class="wide" aria-label="Main">
+    <a class="name" href="#top"><span class="badge"><img src="icon.svg" alt="" width="30" height="30"></span>Haveno Android App</a>
+    <div class="links">
+      <a href="#trade">How a trade goes</a>
+      <a href="#networks">Networks</a>
+      <a href="#check">Check your download</a>
+      <a href="https://github.com/monerobull/Haveno-Android-App">GitHub</a>
+    </div>
+  </nav>
+  <div class="wide opening" id="top">
+    <div class="words">
+      <h1>Trade Monero directly with other people</h1>
+      <p class="lead">An Android app for <a href="https://github.com/haveno-dex/haveno">Haveno</a>, the decentralized Monero exchange. There is no company in the middle and no account to register. Your phone talks to other traders over Tor.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/monerobull/Haveno-Android-App/releases/latest">Download the app</a>
+        <a href="https://github.com/monerobull/Haveno-Android-App">See the source code</a>
+      </p>
+      <p class="needs">Free and open source, for Android 10 or newer on a 64-bit phone. Made for Haveno 1.15.0.</p>
+    </div>
+    <div class="phones">
+      <img class="stone" src="stone.svg" alt="">
+      <img class="phone back" src="screenshots/create-offer.png" width="540" height="1200" alt="The page for creating an offer, with amount and price">
+      <img class="phone front" src="screenshots/trade.png" width="540" height="1200" alt="A running trade. The app says to send 271 EUR by SEPA, shows the deadline and the payment details">
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="notice">
+  <div class="wide">
+    <h2>This is an early version</h2>
+    <p>Whole trades were tested on a private test network, but not yet over Tor with real waiting times. Do not trust it with money you cannot afford to lose.</p>
+  </div>
+</section>
+
+<section id="trade">
+  <div class="wide">
+    <h2>How buying Monero goes</h2>
+    <ol class="steps">
+      <li>
+        <img class="phone" src="screenshots/offers.png" width="540" height="1200" loading="lazy" alt="The list of offers with price, payment method and amount">
+        <h3>Pick an offer</h3>
+        <p>Each one shows its price, its distance from the market and how to pay. You can also create your own and wait for someone to take it.</p>
+      </li>
+      <li>
+        <img class="phone" src="screenshots/take-offer.png" width="540" height="1200" loading="lazy" alt="Taking an offer: what you pay, what you get, the deposit and the fee">
+        <h3>Lock the deposits</h3>
+        <p>You and the seller both lock a deposit, and the seller locks the Monero. You see every amount before you agree.</p>
+      </li>
+      <li>
+        <img class="phone" src="screenshots/chat.png" width="540" height="1200" loading="lazy" alt="An encrypted chat with the other trader">
+        <h3>Pay the seller</h3>
+        <p>You pay from your own account. The app shows the details and the deadline, and the chat with the seller is end-to-end encrypted.</p>
+      </li>
+      <li>
+        <img class="phone" src="screenshots/wallet.png" width="540" height="1200" loading="lazy" alt="The wallet with its balance and latest transactions">
+        <h3>Get your Monero</h3>
+        <p>Once the seller confirms the payment, the Monero goes to your wallet and both deposits come back, less the network fee.</p>
+      </li>
+    </ol>
+    <div class="facts">
+      <div><h3>Watch the deadlines</h3><p>Every trade has them, and missing one can cost you your deposit. The app notifies you when it is your turn.</p></div>
+      <div><h3>No Monero yet?</h3><p>Some sellers offer trades without a deposit from you. A filter shows them. You need a passphrase from the seller to take one.</p></div>
+      <div><h3>If something goes wrong</h3><p>You can open a dispute. An arbitrator of the network looks at both sides and decides who gets what.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="ways" id="ways">
+  <div class="wide">
+    <h2>Two ways to run it</h2>
+    <div class="pair">
+      <div>
+        <h3>Everything on your phone</h3>
+        <p>The app downloads Haveno, Tor and what they need, and runs them itself. Other traders can only reach you while it runs, so let it stay on in the background.</p>
+        <dl><div><dt>Download, once</dt><dd>396 MB</dd></div><div><dt>Storage</dt><dd>1.6 GB</dd></div></dl>
+      </div>
+      <div>
+        <h3>Your own node</h3>
+        <p>Connect to a Haveno node you run at home or on a server, over Tor with <a href="https://orbot.app">Orbot</a>. The node stays online for you, which is easy on battery and storage.</p>
+        <dl><div><dt>The app, and nothing else to load</dt><dd>15 MB</dd></div></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="networks">
+  <div class="wide split">
+    <img class="phone top" src="screenshots/networks.png" width="540" height="1200" loading="lazy" alt="The first page of the app, where you pick a Haveno network">
+    <div>
+      <h2>You choose the network</h2>
+      <p class="lead">Haveno is software. The trading happens on networks that others run, each with its own traders, fees and arbitrators.</p>
+      <ul class="list">
+        <li><strong>RetoSwap (Mainnet)</strong> trades real Monero.</li>
+        <li><strong>Haveno (Testnet)</strong> uses test money without value. Start here if you want to try things out.</li>
+        <li><strong>Your own choice</strong> by the link to its Haveno daemon. Only add networks you trust, because the daemon comes with the wallet code.</li>
+      </ul>
+      <p>Every network gets a separate wallet on your phone, and only one runs at a time. New versions of Haveno are offered inside the app once they are known to work with it.</p>
+      <p><strong>This app is not affiliated with any Haveno network.</strong></p>
+    </div>
+  </div>
+  <div class="wide safe">
+    <h2>How it looks after your money</h2>
+    <ul class="grid">
+      <li><h3>Trades do not vanish</h3><p>Every trade the app has seen is stored encrypted on your phone and stays visible while Haveno is off.</p></li>
+      <li><h3>Checked downloads</h3><p>For the networks on the list, Haveno is only used if its checksum matches. Updates for RetoSwap also need RetoSwap's signature.</p></li>
+      <li><h3>Kept from other eyes</h3><p>App lock with your fingerprint or screen lock, and no screenshots of sensitive pages.</p></li>
+      <li><h3>Backups are yours</h3><p>Android's cloud backup is off for this app. Write down the seed words and save a backup file, because nobody can restore them for you.</p></li>
+      <li><h3>Tor, with one exception</h3><p>While your wallet catches up, it may load the blockchain from Monero nodes without Tor. You can turn that off under More, Monero nodes. It gets slower.</p></li>
+      <li><h3>Open source</h3><p>The code is public under the AGPL, and the releases are <a href="https://github.com/monerobull/Haveno-Android-App/actions">built from it on GitHub</a>.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="check" id="check">
+  <div class="wide split even">
+    <div>
+      <h2>Get the app</h2>
+      <p class="lead">Open the <code>.apk</code> file on your phone and allow installing from that source. To update, stop Haveno in the app first, then install the new version over the old one.</p>
+      <p class="actions"><a class="button" href="https://github.com/monerobull/Haveno-Android-App/releases/latest">Download the app</a></p>
+    </div>
+    <div>
+      <h3>Check your download</h3>
+      <p>Every release is signed with the same certificate. This is its SHA-256 fingerprint:</p>
+      <p class="print"><code>9e6ed645c336630d f3c2136b261fdcbd 946a9acf73d2e72d ba8eb0c487a5d7fc</code></p>
+      <p>On a computer with the Android SDK, <code>apksigner verify --print-certs</code> and the name of the file shows it. Once the app is installed, Android itself refuses updates signed by anyone else.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wide split even">
+    <div>
+      <h3>Support development</h3>
+      <p>If the app is useful to you, you can send Monero to:</p>
+      <p class="print"><code>83wX6s6CfpwSBAWy7XGZsBamxuhECDmfretTdTjaYkgW7csz89gKpi7c1qQ7nFXLDked45Zc5UrwMLz8css8JnRFCegfTNy</code></p>
+    </div>
+    <div>
+      <h3>More</h3>
+      <ul class="plain">
+        <li><a href="https://github.com/monerobull/Haveno-Android-App/issues">Report a problem</a></li>
+        <li><a href="https://github.com/monerobull/Haveno-Android-App/blob/main/OPERATORS.md">For people who run a network</a></li>
+        <li><a href="https://github.com/monerobull/Haveno-Android-App#thanks-and-licenses">Thanks and licenses</a></li>
+        <li><a href="https://github.com/haveno-dex/haveno">The Haveno project</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="wide end">Not affiliated with any Haveno network and not endorsed by the Haveno developers. This page has no scripts, cookies or trackers. The screenshots show made-up offers and trades.</p>
+</footer>
+</body>
+</html>

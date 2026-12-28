@@ -7,6 +7,8 @@
 A native Android app for [Haveno](https://github.com/haveno-dex/haveno), the decentralized Monero exchange.
 No company in the middle, no account to register. Everything runs over Tor.
 
+**[Website](https://monerobull.github.io/Haveno-Android-App/)** · **[Download](https://github.com/monerobull/Haveno-Android-App/releases/latest)**
+
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3ddc84)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff)
 ![Haveno 1.15.0](https://img.shields.io/badge/Haveno-1.15.0-ff6600)

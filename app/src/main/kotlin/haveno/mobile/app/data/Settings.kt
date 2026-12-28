@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Base64
 import androidx.core.content.edit
 import java.security.SecureRandom
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -23,6 +24,8 @@ data class Prefs(
     val currency: String,
     /** Whether the user confirmed having written down the seed. */
     val seedSaved: Boolean,
+    /** Whether the user confirmed having written down the account password, without which a backup is worthless. */
+    val passwordSaved: Boolean,
     val sizeAccepted: Boolean,
     /** Local mode: reach Monero nodes only through Tor, also while the wallet catches up. Slower. */
     val moneroOverTor: Boolean,
@@ -45,6 +48,7 @@ class Settings(context: Context, file: String, private val vault: Vault) {
         keepRunning = prefs.getBoolean("keepRunning", true),
         currency = prefs.getString("currency", "")!!,
         seedSaved = prefs.getBoolean("seedSaved", false),
+        passwordSaved = prefs.getBoolean("passwordSaved", false),
         sizeAccepted = prefs.getBoolean("sizeAccepted", false),
         moneroOverTor = prefs.getBoolean("moneroOverTor", false),
         messageRead = prefs.getString("messageRead", "")!!,
@@ -62,24 +66,47 @@ class Settings(context: Context, file: String, private val vault: Vault) {
             putString("remoteUrl", new.remoteUrl); putString("proxy", new.proxy)
             putBoolean("keepRunning", new.keepRunning)
             putString("currency", new.currency); putBoolean("seedSaved", new.seedSaved)
+            putBoolean("passwordSaved", new.passwordSaved)
             putBoolean("sizeAccepted", new.sizeAccepted)
             putBoolean("moneroOverTor", new.moneroOverTor); putString("messageRead", new.messageRead)
         }
         _state.value = new
     }
 
-    private fun secret(name: String): String? =
+    /** What was read or stored since the app started, in case the phone loses its key meanwhile. See [Vault.decrypt]. */
+    private val seen = ConcurrentHashMap<String, String>()
+
+    private fun stored(name: String): String? =
         prefs.getString("secret.$name", null)?.let { vault.decrypt(Base64.decode(it, Base64.NO_WRAP)) }?.decodeToString()
 
-    private fun setSecret(name: String, value: String?) = prefs.edit(commit = true) {
-        if (value == null) remove("secret.$name")
-        else putString("secret.$name", Base64.encodeToString(vault.encrypt(value.toByteArray()), Base64.NO_WRAP))
+    @Synchronized
+    private fun secret(name: String): String? {
+        if (!prefs.contains("secret.$name")) return null
+        stored(name)?.let { seen[name] = it; return it }
+        return seen[name]?.also { runCatching { setSecret(name, it) } }
+    }
+
+    @Synchronized
+    private fun setSecret(name: String, value: String?) {
+        prefs.edit(commit = true) {
+            if (value == null) remove("secret.$name")
+            else putString("secret.$name", Base64.encodeToString(vault.encrypt(value.toByteArray()), Base64.NO_WRAP))
+        }
+        if (value == null) seen.remove(name) else seen[name] = value
     }
 
     /** Opens the Haveno account of the current mode. Generated unless the user chose one. */
     var accountPassword: String?
         get() = secret("account.${now.mode}")
-        set(value) = setSecret("account.${now.mode}", value)
+        set(value) {
+            val same = accountPassword == value
+            setSecret("account.${now.mode}", value)
+            if (!same) update { copy(passwordSaved = false) }
+        }
+
+    /** The node on this phone has an account, but its password cannot be read any more, so the account stays locked after the next start. */
+    val accountPasswordLost: Boolean
+        get() = now.mode == Mode.Local && prefs.contains("secret.account.${now.mode}") && run { accountPassword; stored("account.${now.mode}") == null }
 
     /** Stored before asking the daemon to change to it, so a lost answer cannot lock the user out. */
     var nextAccountPassword: String?

@@ -171,7 +171,7 @@ private fun BackupChoice(graph: Graph, onBack: () -> Unit, onDone: () -> Unit) {
                 }
             }
         }
-        Entry(password, { password = it }, tr("Account password"), hint = tr("Leave empty for backups from the older Haveno app."), keyboard = KeyboardType.Password)
+        Entry(password, { password = it }, tr("Account password"), hint = tr("Leave empty for backups from the older Haveno app, or if your node had no password."), keyboard = KeyboardType.Password)
         Notice(tr("Do not keep using the same account in another app or on another device. Two copies running at once can break open trades."), Mood.Warn)
     }
 }

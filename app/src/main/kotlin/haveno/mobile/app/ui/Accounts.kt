@@ -37,6 +37,7 @@ import protobuf.PaymentAccountFormField
 import protobuf.PaymentAccountFormField.Component
 import protobuf.PaymentAccountFormField.FieldId
 import protobuf.PaymentMethod
+import protobuf.TradeCurrency
 
 @Composable
 fun AccountsScreen() {
@@ -72,7 +73,7 @@ fun AccountScreen(id: String) {
             Fact(tr("Method"), methodName(account.paymentMethod.id))
             Fact(tr("Currencies"), account.tradeCurrenciesList.joinToString(", ") { it.code })
             if (account.paymentMethod.maxTradeLimit > 0) Fact(tr("Most per trade"), xmr(account.paymentMethod.maxTradeLimit))
-            if (account.paymentMethod.maxTradePeriod > 0) Fact(tr("Time to finish a trade"), (account.paymentMethod.maxTradePeriod / 3_600_000).let { if (it >= 48) tr("{0} days", it / 24) else tr("{0} hours", it) })
+            if (account.paymentMethod.maxTradePeriod > 0) Fact(tr("Time to finish a trade"), (account.paymentMethod.maxTradePeriod / 3_600_000).let { if (it >= 48) tr("{0} days", it / 24) else if (it == 1L) tr("1 hour") else tr("{0} hours", it) })
             Fact(tr("Added"), dateTime(account.creationDate))
         }
         Panel { Text(tr("What the other trader sees"), style = MaterialTheme.typography.titleMedium); PayloadFields.of(account.paymentAccountPayload).forEach { Fact(it.label, it.value, copy = true) } }
@@ -97,13 +98,18 @@ private fun MethodList(onPick: (String) -> Unit) {
     var methods by remember { mutableStateOf<List<PaymentMethod>?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    // unlike for other methods, the daemon only tells the coins together with the form
+    var coins by remember { mutableStateOf<List<TradeCurrency>>(emptyList()) }
+    LaunchedEffect(client) { client?.let { daemon -> runCatching { daemon.paymentAccountForm(CRYPTO) }.onSuccess { form -> coins = form.fieldsList.flatMap { it.supportedCurrenciesList } } } }
     LaunchedEffect(client) { client?.let { runCatching { it.paymentMethods() }.fold({ methods = it; problem = null }, { e -> problem = DaemonError.from(e).friendly() }) } }
     val shown = methods.orEmpty().map { it to methodName(it.id) }.filter { (method, name) -> query.isBlank() || name.contains(query.trim(), true) || method.id.replace('_', ' ').contains(query.trim(), true) || method.supportedAssetCodesList.any { it.equals(query.trim(), true) } }.sortedBy { it.second.lowercase() }
     ListPage(tr("Add account"), { nav.popBackStack() }) {
         item { Entry(query, { query = it }, tr("Search by name or currency")) }
         problem?.let { item { Notice(it, Mood.Bad) } }
         if (methods == null && problem == null) item { Empty(tr("Loading payment methods"), if (client == null) tr("Haveno is still connecting.") else tr("One moment.")) }
-        if (query.isBlank() && methods != null) item { Group { LinkRow(R.drawable.ic_link_outline, tr("Cryptocurrency"), tr("Bitcoin, Ethereum, USDT and others")) { onPick(CRYPTO) } } }
+        val crypto = tr("Cryptocurrency"); val examples = tr("Bitcoin, Ethereum, USDT and others")
+        val cryptoShown = methods != null && (listOf(crypto, examples, methodName(CRYPTO_INSTANT)) + coins.flatMap { listOf(it.code, it.name) }).any { it.contains(query.trim(), true) }
+        if (cryptoShown) item { Group { LinkRow(R.drawable.ic_link_outline, crypto, examples) { onPick(CRYPTO) } } }
         val rest = shown.filter { it.first.id != CRYPTO }
         if (rest.isNotEmpty()) item {
             Group { rest.forEachIndexed { i, (method, name) ->
@@ -111,7 +117,7 @@ private fun MethodList(onPick: (String) -> Unit) {
                 val codes = method.supportedAssetCodesList
                 LinkRow(R.drawable.ic_card_outline, name, if (codes.size > 6) tr("{0} and {1} more", codes.take(5).joinToString(" "), codes.size - 5) else codes.joinToString(" ")) { onPick(method.id) }
             } }
-        } else if (methods != null && query.isNotBlank()) item { Empty(tr("Nothing found"), tr("Try the name of the service or a currency such as EUR.")) }
+        } else if (methods != null && query.isNotBlank() && !cryptoShown) item { Empty(tr("Nothing found"), tr("Try the name of the service or a currency such as EUR.")) }
     }
 }
 
@@ -124,11 +130,14 @@ private fun AccountForm(methodId: String, currency: String?, onBack: (() -> Unit
     var form by remember { mutableStateOf<PaymentForm?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf<PaymentAccountFormField?>(null) }
+    // the daemon has no form for instant accounts, but they need the same details as normal crypto accounts
+    val crypto = methodId == CRYPTO || methodId == CRYPTO_INSTANT
+    var instant by rememberSaveable { mutableStateOf(methodId == CRYPTO_INSTANT) }
     val key = "newaccount/$methodId"; val op = operation(key)
     val busy = op is Op.Running
     OnDone(key) { nav.popBackStack() }
     LaunchedEffect(client) {
-        if (form == null) client?.let { runCatching { it.paymentAccountForm(methodId) }.fold({ template ->
+        if (form == null) client?.let { runCatching { it.paymentAccountForm(if (crypto) CRYPTO else methodId) }.fold({ template ->
             var fresh = PaymentForm.from(template)
             val currencies = template.fieldsList.firstOrNull { it.id == FieldId.TRADE_CURRENCIES }
             if (currency != null && currencies != null && currencies.supportedCurrenciesList.any { it.code == currency }) fresh = fresh.with(FieldId.TRADE_CURRENCIES, currency)
@@ -136,7 +145,7 @@ private fun AccountForm(methodId: String, currency: String?, onBack: (() -> Unit
         }, { e -> problem = DaemonError.from(e).friendly() }) }
     }
     val now = form
-    val name = methodName(methodId)
+    val name = methodName(if (instant) CRYPTO_INSTANT else methodId)
     fun check(field: PaymentAccountFormField) {
         val current = form ?: return
         val value = current.value(field.id)
@@ -151,13 +160,23 @@ private fun AccountForm(methodId: String, currency: String?, onBack: (() -> Unit
         val missing = now?.missing.orEmpty().filter { it.id != FieldId.ACCOUNT_NAME }
         if (now != null && missing.isNotEmpty() && now.values.any { it.value.isNotBlank() }) Small(tr("Still needed: ") + missing.joinToString { tr(it.label).ifEmpty { tr("more details") } })
         MainButton(tr("Save account"), enabled = connected() && now != null && missing.isEmpty() && now.errors.isEmpty(), busy = busy) {
-            session.operations.start(key, tr("Saving")) { (session.client.value ?: throw DaemonError(DaemonError.Kind.NotReady, "")).createPaymentAccount(now!!.named(name).toProto()) }
+            session.operations.start(key, tr("Saving")) {
+                val daemon = session.client.value ?: throw DaemonError(DaemonError.Kind.NotReady, "")
+                if (instant) daemon.createCryptoAccount(now!!.toInstantCrypto(name)) else daemon.createPaymentAccount(now!!.named(name).toProto())
+            }
         }
     }) {
         OpNotice(op) { session.operations.clear(key) }
         problem?.let { Notice(it, Mood.Bad) }
         if (now == null) { if (problem == null) Empty(tr("Loading"), if (client == null) tr("Haveno is still connecting.") else tr("One moment.")); return@ScrollPage }
-        Body(if (methodId == CRYPTO) tr("Double-check the address. Trades are paid to exactly this one.") else tr("Use an account in your own name and enter the details exactly as your bank or app shows them."), color = palette.soft)
+        Body(if (crypto) tr("Double-check the address. Trades are paid to exactly this one.") else tr("Use an account in your own name and enter the details exactly as your bank or app shows them."), color = palette.soft)
+        if (crypto && (instant || currency == null)) Panel {
+            val title = tr("Trade instantly (within 1 hour)")
+            val detail = tr("For instant offers only. Both traders have to be online to finish within the hour, so pause your offers while you are away.")
+            // an account added for an offer has to be of the same kind as the offer, so there is nothing to choose
+            if (currency == null) Toggle(title, detail, instant, enabled = !busy) { instant = it }
+            else { Text(title, style = MaterialTheme.typography.bodyLarge); Small(detail) }
+        }
         // the name is only for the user, so it comes last
         now.fields.sortedBy { it.id == FieldId.ACCOUNT_NAME }.forEach { field ->
             val label = (if (field.id == FieldId.ACCOUNT_NAME) tr("Name for this account, only for you") else tr(field.label)) + if (now.isRequired(field) && field.id != FieldId.ACCOUNT_NAME) "" else tr(" (optional)")
@@ -218,3 +237,4 @@ private fun MultiPicker(title: String, options: List<Option<String>>, selected: 
 }
 
 private const val CRYPTO = "BLOCK_CHAINS"
+private const val CRYPTO_INSTANT = "BLOCK_CHAINS_INSTANT"

@@ -125,7 +125,7 @@ The app is then in `app/build/outputs/apk/debug`.
 ### Publish a release
 
 1. Raise `versionName` in `app/build.gradle.kts` and `app.build` in `app.properties`, and describe the release in `docs/releases/VERSION.md`.
-2. Push that to `main`, then the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+2. Push that to `main`, then the tag: `git tag v0.2.1 && git push origin v0.2.1`.
 
 GitHub then tests, builds, signs and publishes the app. The key is in the environment `release` of the repository, as the secrets `RELEASE_KEYSTORE` (in base64) and
 `RELEASE_KEY_PASSWORD`, with the fingerprint of its certificate in the variable `RELEASE_CERTIFICATE`.

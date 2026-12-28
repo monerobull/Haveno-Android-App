@@ -94,6 +94,10 @@ class Session(
     /** Known only after the daemon refused something for that reason, and until it lists offers again: it hides all of them meanwhile. */
     val tradingHalted: StateFlow<Boolean> = _tradingHalted
 
+    private val _passwordLost = MutableStateFlow(false)
+    /** The account is open, but the app could not open it again. See [Settings.accountPasswordLost]. */
+    val passwordLost: StateFlow<Boolean> = _passwordLost
+
     val operations = Operations(scope, { if (it.tradingHalted) _tradingHalted.value = true }) { refreshAll() }
 
     private fun <T> feed(front: Duration, back: Duration = 5.minutes, read: suspend HavenoClient.() -> T) =
@@ -209,6 +213,7 @@ class Session(
                 _link.value = if (remote) Link.Working(say("Connecting to your node"), say("Over Tor this can take a minute.")) else Link.Working(say("Starting Haveno"), say("This takes a minute."))
                 greet(client, remote)
                 openAccount(client)
+                checkPassword()
                 _client.value = client
                 coroutineScope {
                     val syncing = launch { sync!!.run() }
@@ -311,6 +316,15 @@ class Session(
         }
     }
 
+    /** Finds out while the account is still open, because after a restart it is too late to write down the seed words. */
+    private suspend fun checkPassword() {
+        var lost = settings.accountPasswordLost
+        // the phone's key store sometimes only fails for a moment
+        if (lost) { delay(1.seconds); lost = settings.accountPasswordLost }
+        if (lost && !_passwordLost.value) { log.add("app", "The stored account password cannot be read"); notifier.showPasswordLost() }
+        _passwordLost.value = lost
+    }
+
     private fun passwordForNewAccount() = settings.accountPassword ?: Settings.randomPassword().also { settings.accountPassword = it }
 
     /** The API works long before the daemon takes part in trades. Say what it is doing meanwhile. */
@@ -356,6 +370,7 @@ class Session(
         var misses = 0
         while (true) {
             withTimeoutOrNull(if (remote || !foreground.value) 1.minutes else 15.seconds) { retry.receive() }
+            checkPassword()
             try {
                 client.version()
                 misses = 0

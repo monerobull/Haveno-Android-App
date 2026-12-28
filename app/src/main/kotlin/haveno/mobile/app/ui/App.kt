@@ -158,6 +158,7 @@ private fun Main(requested: MutableState<String?>) {
                     exitTransition = { if (isTabSwitch()) ExitTransition.None else fadeOut(tween(100)) }) { destinations(nav) }
             }
             if (tab != null) {
+                PasswordBar { nav.navigate("backup") }
                 LinkBar { nav.navigate("connection") }
                 Tabs(tab, nav)
             }
@@ -235,6 +236,19 @@ private fun Tabs(current: Tab, nav: NavController) {
                 colors = NavigationBarItemDefaults.colors(selectedTextColor = palette.accent, unselectedTextColor = palette.soft, indicatorColor = palette.accentWash),
             )
         }
+    }
+}
+
+/** Visible on every tab while the account is open but could not be opened again. */
+@Composable
+private fun PasswordBar(onClick: () -> Unit) {
+    val lost by LocalGraph.current.session.passwordLost.collectAsStateWithLifecycle()
+    if (lost) Row(Modifier.fillMaxWidth().background(Mood.Bad.wash).clickable(onClickLabel = tr("Show details"), onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(passwordLostTitle(), style = MaterialTheme.typography.labelLarge, color = Mood.Bad.ink)
+            Text(tr("After a restart your account would stay locked. Tap to see why."), style = MaterialTheme.typography.bodySmall, color = palette.ink)
+        }
+        Glyph(R.drawable.ic_chevron_forward, null, tint = Mood.Bad.ink, size = 16.dp)
     }
 }
 

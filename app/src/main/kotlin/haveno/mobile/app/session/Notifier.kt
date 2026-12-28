@@ -15,6 +15,8 @@ import haveno.mobile.app.MainActivity
 import haveno.mobile.app.R
 import haveno.mobile.app.ui.lostOffersText
 import haveno.mobile.app.ui.lostOffersTitle
+import haveno.mobile.app.ui.passwordLostText
+import haveno.mobile.app.ui.passwordLostTitle
 import haveno.mobile.core.text.tr
 import haveno.mobile.core.trade.ChatKind
 import haveno.mobile.core.trade.LedgerState
@@ -91,6 +93,10 @@ class Notifier(private val context: Context) {
         if (seen.getString("update.${network.id}", null) == version) return
         seen.edit().putString("update.${network.id}", version).apply()
         post(MESSAGES, "update", tr("Haveno {0} is available", version), tr("{0} has a new version. Your node runs {1}.", network.name, network.release), tr("A new Haveno version is available"))
+    }
+
+    fun showPasswordLost() {
+        if (allowed) post(MESSAGES, "backup", passwordLostTitle(), passwordLostText(), tr("Your wallet needs attention"))
     }
 
     /** Takes back all news, because their trades cannot be opened while another network is in use. */

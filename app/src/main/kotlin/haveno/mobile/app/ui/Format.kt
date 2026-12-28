@@ -62,6 +62,10 @@ fun OfferInfo.volumeText(): String =
 /** "Buying 0.5 XMR" */
 fun trading(buying: Boolean, amount: String) = if (buying) tr("Buying {0}", amount) else tr("Selling {0}", amount)
 
+fun passwordLostTitle() = tr("Write down your seed words now")
+
+fun passwordLostText() = tr("This phone can no longer read the saved password of your Haveno account. After a restart Haveno will ask for it, and without it your account stays locked. Unless you wrote the password down, save your seed words and finish open trades before you stop Haveno or restart the phone. The seed words bring back your money, but not payment accounts or what is locked in trades.")
+
 fun lostOffersTitle(count: Int) = if (count == 1) tr("Your offer is no longer online") else tr("{0} of your offers are no longer online", count)
 
 fun lostOffersText(offers: Collection<OfferInfo>): String =

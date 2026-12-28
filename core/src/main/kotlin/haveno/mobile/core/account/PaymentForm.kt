@@ -1,5 +1,6 @@
 package haveno.mobile.core.account
 
+import haveno.proto.grpc.CreateCryptoCurrencyPaymentAccountRequest
 import protobuf.PaymentAccountForm
 import protobuf.PaymentAccountFormField
 import protobuf.PaymentAccountFormField.Component
@@ -37,6 +38,16 @@ data class PaymentForm(val template: PaymentAccountForm, val values: Map<FieldId
     fun toProto(): PaymentAccountForm = template.toBuilder().apply {
         for (i in 0 until fieldsCount) values[getFields(i).id]?.let { getFieldsBuilder(i).value = it.trim() }
     }.build()
+
+    /**
+     * The filled-in form for normal crypto accounts as a request for an instant one. Here the daemon refuses a name that is taken, and
+     * coins can share an address, so a name made from [method] also has the coin in it.
+     */
+    fun toInstantCrypto(method: String): CreateCryptoCurrencyPaymentAccountRequest {
+        val coin = value(FieldId.TRADE_CURRENCIES).trim()
+        return CreateCryptoCurrencyPaymentAccountRequest.newBuilder().setAccountName(named("$method $coin").value(FieldId.ACCOUNT_NAME).trim())
+            .setCurrencyCode(coin).setAddress(value(FieldId.ADDRESS).trim()).setTradeInstant(true).build()
+    }
 
     companion object {
         private val alwaysRequired = setOf(FieldId.ACCOUNT_NAME, FieldId.TRADE_CURRENCIES)

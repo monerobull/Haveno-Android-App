@@ -496,6 +496,10 @@ msgid "{0} days"
 msgstr "{0} 天"
 
 #: Accounts.kt
+msgid "1 hour"
+msgstr "1 小时"
+
+#: Accounts.kt
 msgid "{0} hours"
 msgstr "{0} 小时"
 
@@ -586,6 +590,14 @@ msgstr "正在保存"
 #: Accounts.kt
 msgid "Loading"
 msgstr "正在加载"
+
+#: Accounts.kt
+msgid "Trade instantly (within 1 hour)"
+msgstr "即时交易（1 小时内完成）"
+
+#: Accounts.kt
+msgid "For instant offers only. Both traders have to be online to finish within the hour, so pause your offers while you are away."
+msgstr "仅用于即时报价。双方都必须在线才能在 1 小时内完成交易，因此您离开时请暂停您的报价。"
 
 #: Accounts.kt
 msgid "Double-check the address. Trades are paid to exactly this one."
@@ -1604,8 +1616,60 @@ msgid "Password"
 msgstr "密码"
 
 #: More.kt
-msgid "Not stored on this phone"
-msgstr "未存储在此手机上"
+msgid "The app makes one up when it creates your wallet."
+msgstr "应用创建钱包时会自动生成一个密码。"
+
+#: More.kt
+msgid "This is what the app saved for your node. If you unlock the node with another password, that one counts."
+msgstr "这是应用为您的节点保存的密码。如果您用其他密码解锁节点，则以那个密码为准。"
+
+#: More.kt
+msgid "It is the password you unlock your node with. The app never needed it, so it cannot show it. If your node has none, leave the field empty when you restore the backup."
+msgstr "这是您用来解锁节点的密码。应用从未用到它，因此无法显示。如果您的节点没有密码，恢复备份时请将该栏留空。"
+
+#: More.kt
+msgid "Choose where to save"
+msgstr "选择保存位置"
+
+#: More.kt
+msgid "You need this password to restore the backup, on this or another phone. It is not in the file, and nobody can recover it for you."
+msgstr "在此手机或其他手机上恢复备份时都需要这个密码。它不在备份文件中，也没有人能帮您找回。"
+
+#: More.kt
+msgid "This phone can no longer read the password. The backup only helps you if you wrote it down before."
+msgstr "此手机已无法读取该密码。只有您之前抄写过密码，这份备份才有用。"
+
+#: More.kt
+msgid "I wrote the password down and keep it apart from the backup file"
+msgstr "我已抄写密码，并与备份文件分开保管"
+
+#: More.kt
+msgid "I know the password, or my node has none"
+msgstr "我知道密码，或我的节点没有密码"
+
+#: More.kt
+msgid "I wrote the password down before"
+msgstr "我之前已抄写过密码"
+
+#: More.kt
+msgid "It is the password you wrote down when you made a backup. Without it only the seed words help: on a fresh installation they bring back your money, but not trades, payment accounts or what is locked in trades."
+msgstr "这是您制作备份时抄写的密码。没有它就只能依靠助记词：在全新安装的应用中，助记词可以恢复您的资金，但无法恢复交易、支付账户以及锁定在交易中的资金。"
+
+#: App.kt
+msgid "After a restart your account would stay locked. Tap to see why."
+msgstr "重启后您的账户将无法解锁。点击查看原因。"
+
+#: Format.kt
+msgid "Write down your seed words now"
+msgstr "请立即抄写您的助记词"
+
+#: Format.kt
+msgid "This phone can no longer read the saved password of your Haveno account. After a restart Haveno will ask for it, and without it your account stays locked. Unless you wrote the password down, save your seed words and finish open trades before you stop Haveno or restart the phone. The seed words bring back your money, but not payment accounts or what is locked in trades."
+msgstr "此手机已无法读取您 Haveno 账户的已存密码。重启后 Haveno 会要求输入该密码，没有它您的账户将一直锁定。除非您已抄写过密码，否则请在停止 Haveno 或重启手机之前保存助记词，并完成未结束的交易。助记词可以恢复您的资金，但无法恢复支付账户以及锁定在交易中的资金。"
+
+#: Notifier.kt
+msgid "Your wallet needs attention"
+msgstr "您的钱包需要处理"
 
 #: More.kt
 msgid "Hide"
@@ -2572,8 +2636,8 @@ msgid "Get the newer version"
 msgstr "获取较新的版本"
 
 #: Setup.kt
-msgid "Leave empty for backups from the older Haveno app."
-msgstr "旧版 Haveno 应用的备份请留空。"
+msgid "Leave empty for backups from the older Haveno app, or if your node had no password."
+msgstr "旧版 Haveno 应用的备份，或您的节点没有设置密码时，请留空。"
 
 #: Setup.kt
 msgid "Do not keep using the same account in another app or on another device. Two copies running at once can break open trades."

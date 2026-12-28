@@ -300,10 +300,9 @@ class HavenoClient(val endpoint: Endpoint, channel: Channel, private val onClose
         createPaymentAccount(CreatePaymentAccountRequest.newBuilder().setPaymentAccountForm(form).build()).paymentAccount
     }
 
-    suspend fun createCryptoAccount(name: String, currency: String, address: String): PaymentAccount = paymentAccounts.change {
-        createCryptoCurrencyPaymentAccount(CreateCryptoCurrencyPaymentAccountRequest.newBuilder()
-            .setAccountName(name).setCurrencyCode(currency).setAddress(address).setTradeInstant(false).build()).paymentAccount
-    }
+    /** The only way to get an account for instant trades: the daemon has no form for those. See [PaymentForm.toInstantCrypto]. */
+    suspend fun createCryptoAccount(request: CreateCryptoCurrencyPaymentAccountRequest): PaymentAccount =
+        paymentAccounts.change { createCryptoCurrencyPaymentAccount(request).paymentAccount }
 
     suspend fun deletePaymentAccount(id: String) {
         paymentAccounts.change { deletePaymentAccount(DeletePaymentAccountRequest.newBuilder().setPaymentAccountId(id).build()) }

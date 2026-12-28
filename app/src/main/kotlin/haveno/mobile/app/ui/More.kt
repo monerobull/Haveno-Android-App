@@ -2,6 +2,7 @@ package haveno.mobile.app.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
@@ -118,6 +119,7 @@ fun ConnectionScreen() {
         }
         if (now is Link.NeedsPassword) {
             var password by remember { mutableStateOf("") }
+            if (local) Body(tr("It is the password you wrote down when you made a backup. Without it only the seed words help: on a fresh installation they bring back your money, but not trades, payment accounts or what is locked in trades."), color = palette.soft)
             Entry(password, { password = it }, tr("Account password"), error = if (now.wrong) tr("That was not the right password") else null, keyboard = KeyboardType.Password)
             MainButton(tr("Unlock"), enabled = password.isNotEmpty()) { graph.session.submitPassword(password); password = "" }
         }
@@ -200,7 +202,12 @@ fun BackupScreen() {
     val context = LocalContext.current
     val activity = context as MainActivity
     val ledger by graph.session.ledgerState.collectAsStateWithLifecycle()
+    val prefs by graph.settings.state.collectAsStateWithLifecycle()
+    val lost by graph.session.passwordLost.collectAsStateWithLifecycle()
     var shown by remember { mutableStateOf(false) }
+    var copied by remember(shown) { mutableStateOf(false) }
+    // never saved, like everything that shows a secret
+    var confirming by remember { mutableStateOf(false) }
     var saved by rememberSaveable { mutableStateOf(false) }
     val key = "backup"; val op = operation(key)
     OnDone(key) { saved = true }
@@ -225,11 +232,18 @@ fun BackupScreen() {
             }
         }
     }
+    fun pickFile() { saved = false; create.launch("haveno-backup-${graph.network.name.filter(Char::isLetterOrDigit).lowercase()}-${LocalDate.now()}.zip") }
+    if (confirming) { PasswordStep({ confirming = false }) { confirming = false; pickFile() }; return }
+    val known = remember(prefs, lost) { graph.settings.accountPassword != null }
     if (shown) Secret()
     ScrollPage(tr("Backup"), { nav.popBackStack() }, bottom = {
-        MainButton((op as? Op.Running)?.label ?: tr("Save backup file"), enabled = connected(), busy = op is Op.Running) { saved = false; create.launch("haveno-backup-${graph.network.name.filter(Char::isLetterOrDigit).lowercase()}-${LocalDate.now()}.zip") }
+        MainButton((op as? Op.Running)?.label ?: tr("Save backup file"), enabled = connected(), busy = op is Op.Running) {
+            if (prefs.passwordSaved) pickFile()
+            else if (known && activity.canLock) activity.authenticate(tr("Show the account password")) { confirming = true } else confirming = true
+        }
     }) {
         OpNotice(op) { graph.session.operations.clear(key) }
+        if (lost) Notice(passwordLostText(), Mood.Bad, passwordLostTitle(), tr("Show seed words")) { nav.navigate("seed") }
         if (op is Op.Running) Notice(tr("Haveno first closes the wallet, which can take a few minutes. Leave the app installed and running; you can look at other screens."), Mood.Accent, tr("Making the backup"))
         if (saved) Notice(tr("Move the file somewhere outside this phone."), Mood.Good, tr("Backup saved"))
         Notice(tr("This backup covers only the currently selected network ({0}).", graph.network.name), Mood.Warn)
@@ -238,13 +252,56 @@ fun BackupScreen() {
         Panel {
             Text(tr("Account password"), style = MaterialTheme.typography.titleMedium)
             Body(tr("You need it to open the backup, on this or another phone. Write it down and keep it apart from the file."), color = palette.soft)
+            if (prefs.mode == Mode.Remote) Body(nodePasswordText(known), color = palette.soft)
+            else if (!known && !lost) Body(tr("The app makes one up when it creates your wallet."), color = palette.soft)
             val password = remember(shown) { if (shown) graph.settings.accountPassword else null }
-            if (shown) Fact(tr("Password"), password ?: tr("Not stored on this phone"), mono = true)
-            SideButton(if (shown) tr("Hide") else tr("Show password")) {
-                if (shown) shown = false else if (activity.canLock) activity.authenticate(tr("Show the account password")) { shown = true } else shown = true
+            password?.let { Fact(tr("Password"), it, mono = true) }
+            if (known) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SideButton(if (shown) tr("Hide") else tr("Show password")) {
+                    if (shown) shown = false else if (activity.canLock) activity.authenticate(tr("Show the account password")) { shown = true } else shown = true
+                }
+                password?.let { SideButton(if (copied) tr("Copied") else tr("Copy")) { copyText(context, tr("Account password"), it, secret = true); copied = true } }
             }
         }
         Small(tr("The account is locked for a moment while the backup is made. To restore one, install the app fresh, pick {0} and choose “Restore a backup file”.", graph.network.name))
+    }
+}
+
+private fun nodePasswordText(known: Boolean) =
+    if (known) tr("This is what the app saved for your node. If you unlock the node with another password, that one counts.")
+    else tr("It is the password you unlock your node with. The app never needed it, so it cannot show it. If your node has none, leave the field empty when you restore the backup.")
+
+/** Comes before the first backup, and again after the password was changed: without the password the file is worthless. */
+@Composable
+private fun PasswordStep(onBack: () -> Unit, onDone: () -> Unit) {
+    val graph = LocalGraph.current
+    val context = LocalContext.current
+    val remote = remember { graph.settings.now.mode == Mode.Remote }
+    val password = remember { graph.settings.accountPassword }
+    val label = tr("Account password")
+    var noted by remember { mutableStateOf(false) }
+    var copied by remember { mutableStateOf(false) }
+    BackHandler(onBack = onBack)
+    Secret()
+    ScrollPage(label, onBack, bottom = {
+        MainButton(tr("Choose where to save"), enabled = noted) {
+            if (copied) forgetCopied(context, label)
+            if (password != null || remote) graph.settings.update { copy(passwordSaved = true) }
+            onDone()
+        }
+    }) {
+        Body(tr("You need this password to restore the backup, on this or another phone. It is not in the file, and nobody can recover it for you."))
+        if (password != null) Panel {
+            Text(password, style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace))
+            SideButton(if (copied) tr("Copied") else tr("Copy"), Modifier.fillMaxWidth()) { copyText(context, label, password, secret = true); copied = true }
+        }
+        if (remote) Body(nodePasswordText(password != null), color = palette.soft)
+        else if (password == null) Notice(tr("This phone can no longer read the password. The backup only helps you if you wrote it down before."), Mood.Bad)
+        CheckRow(when {
+            password != null -> tr("I wrote the password down and keep it apart from the backup file")
+            remote -> tr("I know the password, or my node has none")
+            else -> tr("I wrote the password down before")
+        }, noted) { noted = it }
     }
 }
 

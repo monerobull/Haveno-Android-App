@@ -12,6 +12,9 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://monerobull.github.io/Haveno-Android-App/">
 <meta property="og:image" content="https://monerobull.github.io/Haveno-Android-App/preview.png">
+<link rel="alternate" hreflang="en" href="https://monerobull.github.io/Haveno-Android-App/">
+<link rel="alternate" hreflang="zh-Hans" href="https://monerobull.github.io/Haveno-Android-App/zh/">
+<link rel="alternate" hreflang="x-default" href="https://monerobull.github.io/Haveno-Android-App/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -26,6 +29,7 @@
       <a href="#networks">Networks</a>
       <a href="#check">Check your download</a>
       <a href="https://github.com/monerobull/Haveno-Android-App">GitHub</a>
+      <div class="toggle" role="group" aria-label="Language"><span aria-current="true">English</span><a href="zh/" hreflang="zh-Hans">Chinese</a></div>
     </div>
   </nav>
   <div class="wide opening" id="top">
@@ -130,6 +134,18 @@
       <li><h3>Tor, with one exception</h3><p>While your wallet catches up, it may load the blockchain from Monero nodes without Tor. You can turn that off under More, Monero nodes. It gets slower.</p></li>
       <li><h3>Open source</h3><p>The code is public under the AGPL, and the releases are <a href="https://github.com/monerobull/Haveno-Android-App/actions">built from it on GitHub</a>.</p></li>
     </ul>
+  </div>
+</section>
+
+<section class="chinese" id="chinese">
+  <div class="wide split">
+    <img class="phone" src="screenshots/zh/language.png" width="540" height="1200" loading="lazy" alt="The first page of the app in Chinese, with the choice between English and Simplified Chinese">
+    <div>
+      <h2>In English and Chinese</h2>
+      <p class="lead">The whole app is translated into Simplified Chinese: every page, notification and warning, down to the details of a payment account.</p>
+      <p>If your phone is set to Simplified Chinese, the app starts in it. You can switch on the first page or later under More, Language, and the change is instant. Only messages that come from Haveno itself or from other traders appear as they were written.</p>
+      <p>Found a mistake, or want to add your language? All translations are in <a href="https://github.com/monerobull/Haveno-Android-App/tree/main/core/src/main/resources/haveno/lang">plain text files</a> that anyone can improve.</p>
+    </div>
   </div>
 </section>
 

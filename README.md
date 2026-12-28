@@ -7,7 +7,7 @@
 A native Android app for [Haveno](https://github.com/haveno-dex/haveno), the decentralized Monero exchange.
 No company in the middle, no account to register. Everything runs over Tor.
 
-**[Website](https://monerobull.github.io/Haveno-Android-App/)** · **[Download](https://github.com/monerobull/Haveno-Android-App/releases/latest)**
+**[Website](https://monerobull.github.io/Haveno-Android-App/)** · **[中文网站](https://monerobull.github.io/Haveno-Android-App/zh/)** · **[Download](https://github.com/monerobull/Haveno-Android-App/releases/latest)**
 
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3ddc84)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff)
@@ -48,6 +48,11 @@ installs them when you say so. Daemons of RetoSwap are only accepted with RetoSw
 
 You need Android 10 or newer on a 64-bit phone.
 
+## Languages
+
+The app speaks English and Simplified Chinese. Pick one on the first page or under *More → Language*. The translations are in
+[`core/src/main/resources/haveno/lang`](core/src/main/resources/haveno/lang), in a format that programs like [Poedit](https://poedit.net) open. Corrections are welcome.
+
 ## What is new
 
 This app is a complete rewrite of [atsamd21/Haveno-app](https://github.com/atsamd21/Haveno-app). It adds and fixes the following.
@@ -71,6 +76,7 @@ This app is a complete rewrite of [atsamd21/Haveno-app](https://github.com/atsam
 - Price chart with the daily median, so single odd trades do not distort it
 
 **Safety and information**
+- In English and Simplified Chinese (简体中文), switchable at any time
 - App lock with fingerprint or screen lock
 - Screenshots are blocked on sensitive pages
 - Notifications say what happened in a trade and open the right page

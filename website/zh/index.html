@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>Haveno Android 应用</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="去中心化 Monero 交易平台 Haveno 的原生 Android 应用。用手机直接与他人买卖 Monero。">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f1482d">
+<meta property="og:title" content="Haveno Android 应用">
+<meta property="og:description" content="用手机直接与他人买卖 Monero。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://monerobull.github.io/Haveno-Android-App/zh/">
+<meta property="og:image" content="https://monerobull.github.io/Haveno-Android-App/preview.png">
+<link rel="alternate" hreflang="en" href="https://monerobull.github.io/Haveno-Android-App/">
+<link rel="alternate" hreflang="zh-Hans" href="https://monerobull.github.io/Haveno-Android-App/zh/">
+<link rel="alternate" hreflang="x-default" href="https://monerobull.github.io/Haveno-Android-App/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="hero">
+  <nav class="wide" aria-label="主导航">
+    <a class="name" href="#top"><span class="badge"><img src="../icon.svg" alt="" width="30" height="30"></span>Haveno Android 应用</a>
+    <div class="links">
+      <a href="#trade">交易流程</a>
+      <a href="#networks">网络</a>
+      <a href="#check">验证下载文件</a>
+      <a href="https://github.com/monerobull/Haveno-Android-App">GitHub</a>
+      <div class="toggle" role="group" aria-label="语言"><a href="../" lang="en" hreflang="en">English</a><span aria-current="true">中文</span></div>
+    </div>
+  </nav>
+  <div class="wide opening" id="top">
+    <div class="words">
+      <h1>与他人<span class="whole">直接交易</span> Monero</h1>
+      <p class="lead">去中心化 Monero 交易平台 <a href="https://github.com/haveno-dex/haveno">Haveno</a> 的 Android 应用。没有任何公司介入，也无需注册账户。您的手机通过 Tor 与其他交易者通信。</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/monerobull/Haveno-Android-App/releases/latest">下载应用</a>
+        <a href="https://github.com/monerobull/Haveno-Android-App">查看源代码</a>
+      </p>
+      <p class="needs">免费开源，适用于 Android 10 或更高版本的 64 位手机。支持 Haveno 1.15.0，提供完整的简体中文界面。</p>
+    </div>
+    <div class="phones">
+      <img class="stone" src="../stone.svg" alt="">
+      <img class="phone back" src="../screenshots/zh/create-offer.png" width="540" height="1200" alt="创建报价的页面，包含数量和价格">
+      <img class="phone front" src="../screenshots/zh/trade.png" width="540" height="1200" alt="一笔进行中的交易。应用提示通过 SEPA 支付 271 EUR，并显示期限和付款信息">
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="notice">
+  <div class="wide">
+    <h2>这是早期版本</h2>
+    <p>完整的交易流程已在私有测试网络上测试过，但尚未在 Tor 网络和真实的等待时间下测试。请不要用它处理您无法承受损失的资金。</p>
+  </div>
+</section>
+
+<section id="trade">
+  <div class="wide">
+    <h2>如何买入 Monero</h2>
+    <ol class="steps">
+      <li>
+        <img class="phone" src="../screenshots/zh/offers.png" width="540" height="1200" loading="lazy" alt="报价列表，显示价格、付款方式和数量">
+        <h3>选择报价</h3>
+        <p>每个报价都会显示价格、与市场价的差距以及付款方式。您也可以创建自己的报价，等待别人接受。</p>
+      </li>
+      <li>
+        <img class="phone" src="../screenshots/zh/take-offer.png" width="540" height="1200" loading="lazy" alt="接受报价：您支付的金额、得到的数量、保证金和手续费">
+        <h3>锁定保证金</h3>
+        <p>您和卖家各锁定一笔保证金，卖家还会锁定要出售的 Monero。同意之前，您可以看到每一项金额。</p>
+      </li>
+      <li>
+        <img class="phone" src="../screenshots/zh/chat.png" width="540" height="1200" loading="lazy" alt="与交易对方的加密聊天">
+        <h3>向卖家付款</h3>
+        <p>请使用您自己的账户付款。应用会显示付款信息和期限，您与卖家的聊天采用端到端加密。</p>
+      </li>
+      <li>
+        <img class="phone" src="../screenshots/zh/wallet.png" width="540" height="1200" loading="lazy" alt="钱包，显示余额和最近的转账">
+        <h3>收到 Monero</h3>
+        <p>卖家确认收款后，Monero 会转入您的钱包，双方的保证金在扣除网络手续费后退还。</p>
+      </li>
+    </ol>
+    <div class="facts">
+      <div><h3>请留意期限</h3><p>每笔交易都有期限，错过期限可能会让您失去保证金。轮到您操作时，应用会通知您。</p></div>
+      <div><h3>还没有 Monero？</h3><p>有些卖家提供无需您支付保证金的交易，可以用筛选器找到它们。接受这类报价需要卖家提供的口令。</p></div>
+      <div><h3>如果出现问题</h3><p>您可以发起纠纷。该网络的仲裁员会了解双方的情况，并决定资金归谁。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="ways" id="ways">
+  <div class="wide">
+    <h2>两种运行方式</h2>
+    <div class="pair">
+      <div>
+        <h3>全部在手机上运行</h3>
+        <p>应用会下载 Haveno、Tor 及其所需的组件，并自行运行。只有它运行时，其他交易者才能联系到您，因此请让它在后台保持运行。</p>
+        <dl><div><dt>只需下载一次</dt><dd>396 MB</dd></div><div><dt>存储空间</dt><dd>1.6 GB</dd></div></dl>
+      </div>
+      <div>
+        <h3>使用您自己的节点</h3>
+        <p>借助 <a href="https://orbot.app">Orbot</a>，通过 Tor 连接到您在家中或服务器上运行的 Haveno 节点。节点会替您保持在线，节省手机的电量和存储空间。</p>
+        <dl><div><dt>仅应用本身，无需下载其他内容</dt><dd>15 MB</dd></div></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="networks">
+  <div class="wide split">
+    <img class="phone top" src="../screenshots/zh/networks.png" width="540" height="1200" loading="lazy" alt="应用的第一个页面，在这里选择 Haveno 网络">
+    <div>
+      <h2>网络由您选择</h2>
+      <p class="lead">Haveno 是一款软件。交易在由他人运营的网络上进行，每个网络都有各自的交易者、手续费和仲裁员。</p>
+      <ul class="list">
+        <li><strong>RetoSwap（主网）</strong>交易真实的 Monero。</li>
+        <li><strong>Haveno（测试网）</strong>使用没有价值的测试币。如果您只是想试用，请从这里开始。</li>
+        <li><strong>自定义网络</strong>通过其 Haveno 守护进程的链接添加。请只添加您信任的网络，因为守护进程包含钱包代码。</li>
+      </ul>
+      <p>每个网络在您的手机上都有单独的钱包，并且一次只运行一个网络。Haveno 的新版本在确认与应用兼容后，会直接在应用内提供。</p>
+      <p><strong>此应用与任何 Haveno 网络均无关联。</strong></p>
+    </div>
+  </div>
+  <div class="wide safe">
+    <h2>如何保护您的资金</h2>
+    <ul class="grid">
+      <li><h3>交易不会消失</h3><p>应用见过的每笔交易都会加密保存在您的手机上，即使 Haveno 已关闭也能查看。</p></li>
+      <li><h3>下载内容经过校验</h3><p>对于列表中的网络，只有校验和匹配时才会使用下载的 Haveno。RetoSwap 的更新还必须带有 RetoSwap 的签名。</p></li>
+      <li><h3>防止他人窥视</h3><p>可用指纹或屏幕锁定来锁住应用，敏感页面禁止截图。</p></li>
+      <li><h3>备份由您掌握</h3><p>此应用不使用 Android 云备份。请抄写助记词并保存备份文件，因为没有人能替您恢复它们。</p></li>
+      <li><h3>使用 Tor，但有一个例外</h3><p>钱包同步期间，可能会不经过 Tor 从 Monero 节点加载区块链。您可以在“更多 → Monero 节点”中开启“始终使用 Tor”，但速度会变慢。</p></li>
+      <li><h3>开放源代码</h3><p>代码以 AGPL 许可证公开，发布版本<a href="https://github.com/monerobull/Haveno-Android-App/actions">在 GitHub 上由源代码构建</a>。</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="chinese" id="chinese">
+  <div class="wide split">
+    <img class="phone" src="../screenshots/zh/language.png" width="540" height="1200" loading="lazy" alt="应用的第一个页面，可选择 English 或简体中文">
+    <div>
+      <h2>完整的简体中文界面</h2>
+      <p class="lead">整个应用都已翻译成简体中文：每个页面、通知和警告，直到支付账户的各项信息。</p>
+      <p>如果您的手机语言是简体中文，应用会自动以中文启动。您可以在第一个页面切换语言，也可以稍后在“更多 → 语言”中更改，立即生效。只有来自 Haveno 本身或其他交易者的消息会按原文显示。</p>
+      <p>发现翻译有误？所有翻译都保存在<a href="https://github.com/monerobull/Haveno-Android-App/tree/main/core/src/main/resources/haveno/lang">纯文本文件</a>中，任何人都可以帮助改进。</p>
+    </div>
+  </div>
+</section>
+
+<section class="check" id="check">
+  <div class="wide split even">
+    <div>
+      <h2>获取应用</h2>
+      <p class="lead">在手机上打开 <code>.apk</code> 文件，并允许从该来源安装。更新时，请先在应用中停止 Haveno，然后将新版本直接安装到旧版本之上。</p>
+      <p class="actions"><a class="button" href="https://github.com/monerobull/Haveno-Android-App/releases/latest">下载应用</a></p>
+    </div>
+    <div>
+      <h3>验证下载文件</h3>
+      <p>每个发布版本都使用同一证书签名。其 SHA-256 指纹为：</p>
+      <p class="print"><code>9e6ed645c336630d f3c2136b261fdcbd 946a9acf73d2e72d ba8eb0c487a5d7fc</code></p>
+      <p>在装有 Android SDK 的电脑上，运行 <code>apksigner verify --print-certs</code> 并加上文件名即可查看。应用安装后，Android 会自动拒绝由其他人签名的更新。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wide split even">
+    <div>
+      <h3>支持开发</h3>
+      <p>如果此应用对您有帮助，您可以向以下地址发送 Monero：</p>
+      <p class="print"><code>83wX6s6CfpwSBAWy7XGZsBamxuhECDmfretTdTjaYkgW7csz89gKpi7c1qQ7nFXLDked45Zc5UrwMLz8css8JnRFCegfTNy</code></p>
+    </div>
+    <div>
+      <h3>更多</h3>
+      <ul class="plain">
+        <li><a href="https://github.com/monerobull/Haveno-Android-App/issues">报告问题</a></li>
+        <li><a href="https://github.com/monerobull/Haveno-Android-App/blob/main/OPERATORS.md">致网络运营者（英文）</a></li>
+        <li><a href="https://github.com/monerobull/Haveno-Android-App#thanks-and-licenses">致谢与许可证（英文）</a></li>
+        <li><a href="https://github.com/haveno-dex/haveno">Haveno 项目</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="wide end">与任何 Haveno 网络均无关联，也未获得 Haveno 开发者的认可。本页面没有脚本、Cookie 或跟踪器。截图中的报价和交易均为虚构。</p>
+</footer>
+</body>
+</html>

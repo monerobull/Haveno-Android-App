@@ -22,6 +22,11 @@ No company in the middle, no account to register. Everything runs over Tor.
 > **This is an early version.** Whole trades were tested on a private test network, but not
 > yet over Tor with real waiting times. Do not trust it with money you cannot afford to lose.
 
+## Get the app
+
+Download the `.apk` from the [latest release](https://github.com/monerobull/Haveno-Android-App/releases/latest) and open it on your phone. Version 0.1.0 is made for
+Haveno 1.15.0. Releases are built from this code by [GitHub Actions](.github/workflows/build.yml).
+
 ## Pick your network
 
 On the first start you pick a Haveno network: **RetoSwap (Mainnet)**, **Haveno (Testnet)**, or your own by the link to its daemon. The app opens that one from
@@ -107,6 +112,14 @@ cd Haveno-Android-App
 ```
 
 The app is then in `app/build/outputs/apk/debug`.
+
+### Publish a release
+
+1. Raise `versionName` in `app/build.gradle.kts` and `app.build` in `app.properties`, and describe the release in `docs/releases/VERSION.md`.
+2. Push that to `main`, then the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+
+GitHub then tests, builds, signs and publishes the app. The key is in the environment `release` of the repository, as the secrets `RELEASE_KEYSTORE` (in base64) and
+`RELEASE_KEY_PASSWORD`, with the fingerprint of its certificate in the variable `RELEASE_CERTIFICATE`.
 
 | Folder | What is in it |
 |---|---|

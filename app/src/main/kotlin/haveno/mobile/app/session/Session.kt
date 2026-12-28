@@ -86,6 +86,14 @@ class Session(
     private val _client = MutableStateFlow<HavenoClient?>(null)
     val client: StateFlow<HavenoClient?> = _client
 
+    private val _route = MutableStateFlow<Endpoint?>(null)
+    /** The daemon the app is connected to right now, which includes the proxy that leads there. */
+    val route: StateFlow<Endpoint?> = _route
+
+    private val _nodeVersion = MutableStateFlow<String?>(null)
+    /** What the user's own node said last. Null for the one on this phone, whose version the app chooses itself. */
+    val nodeVersion: StateFlow<String?> = _nodeVersion
+
     private val ledger = MutableStateFlow<TradeLedger?>(null)
     val ledgerState: StateFlow<LedgerState> = ledger.flatMapLatest { it?.state ?: flowOf(LedgerState()) }.stateIn(scope, SharingStarted.Eagerly, LedgerState())
     @Volatile private var sync: TradeSync? = null
@@ -132,6 +140,7 @@ class Session(
         scope.launch {
             settings.state.map { Triple(it.mode, it.remoteUrl, it.proxy) }.distinctUntilChanged().collectLatest { (mode, url, proxy) ->
                 _client.value = null
+                _nodeVersion.value = null
                 feeds.forEach { it.reset() }
                 _tradingHalted.value = false
                 ledger.value = null
@@ -219,6 +228,7 @@ class Session(
                     val syncing = launch { sync!!.run() }
                     awaitStarted(client)
                     _link.value = Link.Ready
+                    _route.value = endpoint
                     refreshAll()
                     log.add("app", "Ready")
                     watch(client, remote)
@@ -234,6 +244,7 @@ class Session(
                 })
             } finally {
                 _client.value = null
+                _route.value = null
                 client.close()
             }
             withTimeoutOrNull(if (foreground.value) 5.seconds else 1.minutes) { retry.receive() }
@@ -244,7 +255,9 @@ class Session(
         val patience = System.currentTimeMillis() + if (remote) 0 else 4 * 60_000
         while (true) {
             try {
-                log.add("app", "Daemon version ${client.version()}")
+                val version = client.version()
+                log.add("app", "Daemon version $version")
+                if (remote) _nodeVersion.value = version
                 return
             } catch (t: Throwable) {
                 val error = DaemonError.from(t)

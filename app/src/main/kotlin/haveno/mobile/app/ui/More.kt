@@ -61,7 +61,9 @@ fun MoreScreen() {
     val update by graph.updates.state.collectAsStateWithLifecycle()
     var language by remember { mutableStateOf(false) }
     if (language) LanguagePicker(graph.hub) { language = false }
+    val newApp by graph.appUpdates.found.collectAsStateWithLifecycle(null)
     ListPage(tr("More")) {
+        newApp?.let { version -> item { AppUpdateNotice(version, prefs.mode == Mode.Local) } }
         item {
             Group {
                 LinkRow(R.drawable.ic_card_outline, tr("Payment accounts"), tr("Where you pay from and get paid to")) { nav.navigate("accounts") }; Line()
@@ -105,6 +107,7 @@ fun ConnectionScreen() {
     var restoring by rememberSaveable { mutableStateOf(false) }
     var stopping by remember { mutableStateOf(false) }
     val local = prefs.mode == Mode.Local
+    val strange by graph.strangeNode.collectAsStateWithLifecycle(null)
     if (editing) { RemoteForm(graph, tr("Your node"), tr("Save and connect"), { editing = false }) { editing = false; graph.session.retryNow() }; return }
     if (restoring) { SeedForm(graph, tr("Restore from seed"), { restoring = false }) { restoring = false; graph.settings.update { copy(plan = Plan.Seed) } }; return }
     ScrollPage(tr("Connection"), { nav.popBackStack() }) {
@@ -116,6 +119,10 @@ fun ConnectionScreen() {
             if (now is Link.Working) Progress(now.progress, Modifier.padding(top = 6.dp))
             if (now is Link.Problem) SideButton(tr("Try now")) { graph.session.retryNow() }
             if (now is Link.Off) MainButton(tr("Start Haveno")) { graph.startNode() }
+        }
+        strange?.let {
+            val seen = it.version == prefs.versionAccepted
+            Notice(strangeNodeText(it), Mood.Warn, strangeNodeTitle(it), if (seen) null else tr("Show this only here")) { graph.settings.update { copy(versionAccepted = it.version) } }
         }
         if (now is Link.NeedsPassword) {
             var password by remember { mutableStateOf("") }
@@ -378,7 +385,11 @@ fun AboutScreen() {
     val client by graph.session.client.collectAsStateWithLifecycle()
     var version by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(client) { client?.let { version = runCatching { it.version() }.getOrNull() } }
+    val app by graph.hub.settings.state.collectAsStateWithLifecycle()
+    val prefs by graph.settings.state.collectAsStateWithLifecycle()
+    val newApp by graph.appUpdates.found.collectAsStateWithLifecycle(null)
     ScrollPage(tr("About"), { nav.popBackStack() }) {
+        newApp?.let { AppUpdateNotice(it, prefs.mode == Mode.Local) }
         Panel {
             Fact(tr("App"), BuildConfig.VERSION_NAME)
             Fact(tr("Haveno node"), version ?: tr("not connected"))
@@ -386,6 +397,8 @@ fun AboutScreen() {
         }
         Body(tr("Haveno is free software for trading Monero without a company in between. This app shows and controls a Haveno node; nobody operates it for you."), color = palette.soft)
         Group { LinkRow(R.drawable.ic_link_outline, tr("Project page"), BuildConfig.APP_LINK.substringAfter("://")) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.APP_LINK))) } } }
+        // for the node on this phone it is on the page of the Haveno version
+        if (prefs.mode == Mode.Remote) Panel { Toggle(tr("Check once a day"), tr("Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your node."), app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
         Notice(NOT_AFFILIATED)
         Small(tr("Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone."))
     }

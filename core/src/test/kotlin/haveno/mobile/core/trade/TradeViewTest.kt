@@ -45,6 +45,37 @@ class TradeViewTest {
         assertEquals(Need.Nothing, view(trade(phase = "PAYMENT_SENT", offer = iAmSeller) { disputeState = "DISPUTE_OPENED" }).need)
     }
 
+    @Test fun `payments can be confirmed while a dispute is open`() {
+        val open = listOf("DISPUTE_PREPARING", "DISPUTE_REQUESTED", "DISPUTE_OPENED", "ARBITRATOR_SENT_DISPUTE_CLOSED_MSG")
+        for (d in open) {
+            val pay = view(trade(phase = "DEPOSITS_UNLOCKED") { disputeState = d })
+            assertEquals(d, Need.SendPayment, pay.action); assertTrue(pay.explanation, "already sent the payment" in pay.explanation)
+            val release = view(trade(phase = "PAYMENT_SENT", offer = iAmSeller) { disputeState = d })
+            assertEquals(d, Need.ConfirmReceipt, release.action); assertTrue(release.explanation, "still release" in release.explanation)
+            // the arbitrator is at it, so the app does not press for it
+            assertEquals(Need.Nothing, pay.need); assertEquals(Need.Nothing, release.need)
+            assertEquals(Need.ResendPaymentSent, view(trade(phase = "PAYMENT_SENT", state = "BUYER_SEND_FAILED_PAYMENT_SENT_MSG") { disputeState = d }).action)
+            assertEquals(Need.ResendReceipt, view(trade(phase = "PAYMENT_RECEIVED", state = "SELLER_SEND_FAILED_PAYMENT_RECEIVED_MSG", offer = iAmSeller) { disputeState = d }).action)
+
+            // nothing the daemon would refuse
+            for (phase in listOf("DEPOSITS_PUBLISHED", "DEPOSITS_CONFIRMED", "PAYMENT_SENT", "PAYMENT_RECEIVED")) assertEquals(phase, Need.Nothing, view(trade(phase = phase) { disputeState = d }).action)
+            for (phase in listOf("DEPOSITS_CONFIRMED", "DEPOSITS_UNLOCKED", "PAYMENT_RECEIVED")) assertEquals(phase, Need.Nothing, view(trade(phase = phase, offer = iAmSeller) { disputeState = d }).action)
+            assertEquals(Need.Nothing, view(trade(phase = "DEPOSITS_UNLOCKED") { disputeState = d; hasValidDepositAmounts = false }).action)
+            assertEquals(Need.Nothing, view(trade(phase = "DEPOSITS_UNLOCKED") { disputeState = d; isCancelSigned = true }).action)
+            assertEquals(Need.Nothing, view(trade(phase = "DEPOSITS_UNLOCKED") { disputeState = d }, Bucket.Failed).action)
+            assertEquals(Need.Close, view(trade(phase = "PAYMENT_SENT", offer = iAmSeller) { disputeState = d; isPayoutPublished = true }).action)
+        }
+        assertEquals(Need.Nothing, view(trade(phase = "PAYMENT_SENT", offer = iAmSeller) { disputeState = "DISPUTE_CLOSED" }).action)
+        // without a dispute there is only what the trade needs
+        assertEquals(Need.Nothing, view(trade(phase = "DEPOSITS_UNLOCKED")).option)
+    }
+
+    @Test fun `tells who ended a dispute`() {
+        fun headline(phase: String, offer: haveno.proto.grpc.OfferInfo) = view(trade(phase = phase, offer = offer) { disputeState = "DISPUTE_CLOSED"; isPayoutPublished = true }).headline
+        assertEquals("Settled by the arbitrator", headline("PAYMENT_SENT", offer())); assertEquals("Settled by the arbitrator", headline("DEPOSITS_UNLOCKED", iAmSeller))
+        assertEquals("You received your XMR", headline("PAYMENT_RECEIVED", offer())); assertEquals("Trade completed", headline("PAYMENT_RECEIVED", iAmSeller))
+    }
+
     @Test fun `undelivered confirmations can be repeated`() {
         // the daemon reports is_payment_sent=false here although the buyer has paid
         val buyer = trade(phase = "PAYMENT_SENT", state = "BUYER_SEND_FAILED_PAYMENT_SENT_MSG") { isPaymentSent = false }

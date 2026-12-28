@@ -1,5 +1,6 @@
 package haveno.mobile.core.client
 
+import haveno.mobile.core.money.Xmr
 import io.grpc.Status
 import io.grpc.StatusException
 import io.grpc.StatusRuntimeException
@@ -30,7 +31,11 @@ class DaemonError(val kind: Kind, message: String, cause: Throwable? = null) : E
     /** The network's operators have switched off trading for this version of the daemon. */
     val tradingHalted: Boolean get() = kind == Kind.Rejected && haltPhrases.any { message.orEmpty().contains(it, ignoreCase = true) }
 
+    /** The highest amount the daemon allows, in atomic units, if it refused an offer or trade for being larger. Only its refusal tells: the limit depends on the account and on what was asked for. */
+    val amountLimit: Long? get() = if (kind != Kind.Rejected) null else limitPhrase.find(message.orEmpty())?.let { Xmr.parse(it.groupValues[1]) }
+
     companion object {
+        private val limitPhrase = Regex("(?:Amount must be below maximum amount|Trade amount exceeds trade limit) of ([0-9.]+) XMR")
         // the daemon has no call that tells; it only refuses, in the words of whichever part notices first
         private val haltPhrases = listOf("offer version number is too low", "not compatible for trading anymore", "mandatory update was released")
         private val notReadyPhrases = listOf(

@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** What holds for the whole app: which networks there are, which one is in use, the language and the app lock. Everything else is in [Settings], per network. */
 class AppSettings(private val context: Context) {
-    data class State(val selected: Network?, val builtIn: List<Network>, val custom: List<Network>, val appLock: Boolean, val checkUpdates: Boolean, val language: Language) {
+    data class State(val selected: Network?, val builtIn: List<Network>, val custom: List<Network>, val appLock: Boolean, val checkUpdates: Boolean, val language: Language,
+        /** Version of the latest release of this app, as far as known. */
+        val latestApp: String) {
         val networks get() = builtIn + custom
     }
 
@@ -34,7 +36,7 @@ class AppSettings(private val context: Context) {
             if (loaded != null && known.isOlderThan(loaded)) known.updated(loaded) else known
         }
         val selected = prefs.getString(SELECTED, null)
-        _state = MutableStateFlow(State((current + custom).firstOrNull { it.id == selected }, current, custom, prefs.getBoolean(LOCK, false), prefs.getBoolean(CHECK, true), Tongue.now))
+        _state = MutableStateFlow(State((current + custom).firstOrNull { it.id == selected }, current, custom, prefs.getBoolean(LOCK, false), prefs.getBoolean(CHECK, true), Tongue.now, prefs.getString(LATEST_APP, "")!!))
     }
 
     // all of this is written at once, so that after a crash the app opens the network whose node was running
@@ -75,6 +77,17 @@ class AppSettings(private val context: Context) {
     /** The last list of versions that work with this app. */
     val approvals: String get() = prefs.getString(APPROVALS, "")!!
     fun setApprovals(text: String) = prefs.edit { putString(APPROVALS, text) }
+
+    /** When to look for a new version of the app again. Survives a restart, because in the background the app is started often. */
+    var nextAppCheck: Long
+        get() = prefs.getLong(NEXT_CHECK, 0)
+        set(value) = prefs.edit { putLong(NEXT_CHECK, value) }
+
+    @Synchronized
+    fun setLatestApp(version: String) {
+        prefs.edit { putString(LATEST_APP, version) }
+        _state.value = now.copy(latestApp = version)
+    }
 
     /** Keeps the newer daemon of a network. */
     @Synchronized
@@ -120,5 +133,7 @@ class AppSettings(private val context: Context) {
         private const val CHECK = "checkUpdates"
         private const val UPDATE = "update"
         private const val APPROVALS = "approvals"
+        private const val LATEST_APP = "latestApp"
+        private const val NEXT_CHECK = "nextAppCheck"
     }
 }

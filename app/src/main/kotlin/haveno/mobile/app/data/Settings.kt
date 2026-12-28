@@ -31,6 +31,8 @@ data class Prefs(
     val moneroOverTor: Boolean,
     /** Signature of the last message from the network that the user has put away. */
     val messageRead: String,
+    /** Version of the user's own node for which the warning on every tab was put away. */
+    val versionAccepted: String,
 )
 
 /** Settings and passwords for one network. [file] belongs to that network alone. */
@@ -52,6 +54,7 @@ class Settings(context: Context, file: String, private val vault: Vault) {
         sizeAccepted = prefs.getBoolean("sizeAccepted", false),
         moneroOverTor = prefs.getBoolean("moneroOverTor", false),
         messageRead = prefs.getString("messageRead", "")!!,
+        versionAccepted = prefs.getString("versionAccepted", "")!!,
     )
 
     private inline fun <reified T : Enum<T>> enum(key: String, default: T): T =
@@ -69,6 +72,7 @@ class Settings(context: Context, file: String, private val vault: Vault) {
             putBoolean("passwordSaved", new.passwordSaved)
             putBoolean("sizeAccepted", new.sizeAccepted)
             putBoolean("moneroOverTor", new.moneroOverTor); putString("messageRead", new.messageRead)
+            putString("versionAccepted", new.versionAccepted)
         }
         _state.value = new
     }

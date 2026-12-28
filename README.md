@@ -41,6 +41,9 @@ then on. You can switch under *More → Network*: every network has its own Mone
 Networks release new versions of Haveno more often than this app changes. Under *More → Haveno version* the app offers them once they are known to work with it, and
 installs them when you say so. Daemons of RetoSwap are only accepted with RetoSwap's signature. There is no way back to an older version, so make a backup first.
 
+The app also tells you when there is a new version of itself, with a link to the download. It looks once a day, which you can switch off. With your own node it asks
+through the same Tor proxy that leads to the node.
+
 ## Two ways to use it
 
 - **Everything on your phone.** The app downloads Haveno, Tor and what they need (396 MB, once; 1.6 GB of storage) and runs them itself.
@@ -125,7 +128,7 @@ The app is then in `app/build/outputs/apk/debug`.
 ### Publish a release
 
 1. Raise `versionName` in `app/build.gradle.kts` and `app.build` in `app.properties`, and describe the release in `docs/releases/VERSION.md`.
-2. Push that to `main`, then the tag: `git tag v0.2.1 && git push origin v0.2.1`.
+2. Push that to `main`, then the tag: `git tag v0.2.2 && git push origin v0.2.2`.
 
 GitHub then tests, builds, signs and publishes the app. The key is in the environment `release` of the repository, as the secrets `RELEASE_KEYSTORE` (in base64) and
 `RELEASE_KEY_PASSWORD`, with the fingerprint of its certificate in the variable `RELEASE_CERTIFICATE`.

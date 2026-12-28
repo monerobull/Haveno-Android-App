@@ -72,7 +72,6 @@ fun AccountScreen(id: String) {
         Panel {
             Fact(tr("Method"), methodName(account.paymentMethod.id))
             Fact(tr("Currencies"), account.tradeCurrenciesList.joinToString(", ") { it.code })
-            if (account.paymentMethod.maxTradeLimit > 0) Fact(tr("Most per trade"), xmr(account.paymentMethod.maxTradeLimit))
             if (account.paymentMethod.maxTradePeriod > 0) Fact(tr("Time to finish a trade"), (account.paymentMethod.maxTradePeriod / 3_600_000).let { if (it >= 48) tr("{0} days", it / 24) else if (it == 1L) tr("1 hour") else tr("{0} hours", it) })
             Fact(tr("Added"), dateTime(account.creationDate))
         }

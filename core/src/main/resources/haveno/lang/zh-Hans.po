@@ -484,10 +484,6 @@ msgid "Currencies"
 msgstr "货币"
 
 #: Accounts.kt
-msgid "Most per trade"
-msgstr "每笔交易上限"
-
-#: Accounts.kt
 msgid "Time to finish a trade"
 msgstr "完成交易的期限"
 
@@ -926,10 +922,6 @@ msgstr "金额无效"
 #: MakeOffer.kt
 msgid "At least {0}"
 msgstr "至少 {0}"
-
-#: MakeOffer.kt
-msgid "At most {0} with this payment method"
-msgstr "使用此付款方式最多 {0}"
 
 #: MakeOffer.kt
 msgid "Not more than the full amount"
@@ -3296,8 +3288,8 @@ msgid "Check once a day"
 msgstr "每天检查一次"
 
 #: Update.kt
-msgid "Asks GitHub for new releases. It sees your internet address, like when Haveno was first loaded."
-msgstr "向 GitHub 查询新版本。它会看到您的 IP 地址，与首次下载 Haveno 时一样。"
+msgid "Asks GitHub for new releases of Haveno and of this app. It sees your internet address, like when Haveno was first loaded."
+msgstr "向 GitHub 查询 Haveno 和本应用的新版本。它会看到您的 IP 地址，与首次下载 Haveno 时一样。"
 
 #: Update.kt
 msgid "Update to {0}?"
@@ -3962,6 +3954,98 @@ msgstr "双方的保证金正在发送到区块链。"
 #: TradeView.kt
 msgid "Both sides and the arbitrator are setting up the shared wallet. Keep the app open; this takes a minute or two."
 msgstr "双方和仲裁员正在建立共享钱包。请保持应用打开，这需要一两分钟。"
+
+#: TradeView.kt
+msgid " If you have already sent the payment, you can still confirm it here."
+msgstr "如果您已经付款，仍可在此确认。"
+
+#: TradeView.kt
+msgid " Your message that you paid was not delivered yet. You can send it again."
+msgstr "您的付款通知尚未送达。您可以重新发送。"
+
+#: TradeView.kt
+msgid " If the money has arrived in your account, you can still release the XMR here. That ends the dispute."
+msgstr "如果款项已到达您的账户，您仍可在此放行 XMR。这会结束纠纷。"
+
+#: TradeView.kt
+msgid " Your confirmation was not delivered yet. You can send it again."
+msgstr "您的确认尚未送达。您可以重新发送。"
+
+#: TradeView.kt
+msgid " The payment is confirmed, so the dispute ends as soon as the XMR is paid out."
+msgstr "收款已确认，因此 XMR 支付完成后纠纷即告结束。"
+
+#: Trade.kt
+msgid "\n\nThis also ends the dispute: the buyer gets the XMR."
+msgstr "\n\n这也会结束纠纷：买家将获得 XMR。"
+
+#: Operations.kt
+msgid "The amount is too high. Haveno allows at most {0} with this payment account for such a trade."
+msgstr "金额过高。对于此类交易，Haveno 允许使用此付款账户的上限为 {0}。"
+
+#: MakeOffer.kt
+msgid "Reserve only what is needed"
+msgstr "仅预留所需资金"
+
+#: MakeOffer.kt
+msgid "Costs a mining fee, and about 20 minutes pass until the offer is online. Without it, more of your XMR may be locked while the offer is open."
+msgstr "需要支付矿工费，报价约 20 分钟后才会上线。如果关闭，报价有效期间可能会锁定您更多的 XMR。"
+
+#: MakeOffer.kt
+msgid "\n\nYour node first sets aside exactly what is needed. The offer goes online by itself after that, in about 20 minutes."
+msgstr "\n\n您的节点会先准确预留所需资金。之后报价会自动上线，大约需要 20 分钟。"
+
+#: Notifier.kt
+msgid "Version {0} of this app is out"
+msgstr "本应用的 {0} 版本已发布"
+
+#: Notifier.kt
+msgid "Tap to see where you get it."
+msgstr "点按查看获取方式。"
+
+#: Notifier.kt
+msgid "A new version of this app is out"
+msgstr "本应用有新版本"
+
+#: Update.kt
+msgid "You have {0}. Download the new version and install it over this one. Your wallet and trades stay."
+msgstr "您当前的版本是 {0}。请下载新版本并直接安装到此版本之上。您的钱包和交易会保留。"
+
+#: Update.kt
+msgid " Stop Haveno first, under More, Connection."
+msgstr "请先在“更多 → 连接”中停止 Haveno。"
+
+#: Update.kt
+msgid "Open the download page"
+msgstr "打开下载页面"
+
+#: Update.kt
+msgid "Your node runs Haveno {0}"
+msgstr "您的节点运行的是 Haveno {0}"
+
+#: Update.kt
+msgid "This app was made for Haveno {0}, and Haveno {1} needs a newer version of it. Until you update the app, some things may fail or be shown wrongly, also in trades."
+msgstr "本应用是为 Haveno {0} 制作的，而 Haveno {1} 需要更新版本的应用。在您更新应用之前，某些功能可能会失败或显示错误，交易中也不例外。"
+
+#: Update.kt
+msgid "This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your node before you trade."
+msgstr "本应用是为 Haveno {0} 制作的，已知 Haveno {1} 会导致问题。交易前请在您的节点上使用其他版本。"
+
+#: Update.kt
+msgid "This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of your node."
+msgstr "本应用是为 Haveno {0} 制作的。尚未有人检查过它能否与 Haveno {1} 配合使用。某些功能可能会失败或显示错误，交易中也不例外。请查看应用或您的节点是否有更新。"
+
+#: App.kt
+msgid "This app was made for Haveno {0}. Tap to see what that means."
+msgstr "本应用是为 Haveno {0} 制作的。点按了解这意味着什么。"
+
+#: More.kt
+msgid "Show this only here"
+msgstr "仅在此处显示"
+
+#: More.kt
+msgid "Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your node."
+msgstr "向 GitHub 查询本应用的新版本，以及哪些 Haveno 版本可与其配合使用。查询会通过与连接您的节点相同的代理进行。"
 
 #. Not in the code. Names of payment methods that the app makes from the ids of the node
 msgid "Advanced Cash"

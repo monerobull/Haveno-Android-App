@@ -70,6 +70,7 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
     var terms by rememberSaveable { mutableStateOf("") }
     var private by rememberSaveable { mutableStateOf(false) }
     var noDeposit by rememberSaveable { mutableStateOf(false) }
+    var exact by rememberSaveable { mutableStateOf(true) }
     var more by rememberSaveable { mutableStateOf(false) }
     var filled by rememberSaveable { mutableStateOf(false) }
     var picking by remember { mutableStateOf<String?>(null) }
@@ -109,12 +110,11 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
     val actualDistance = if (follow) distance else if (market != null && price != null) price.toDouble() / market - 1 else null
     val amount = Xmr.parse(amountText)
     val min = if (minText.isBlank()) amount else Xmr.parse(minText)
-    val limit = account?.paymentMethod?.maxTradeLimit?.takeIf { it > 0 }
+    // there is a highest amount too, but only the daemon knows it: the limit that comes with a payment method is not the one that counts
     val amountError = when {
         amountText.isBlank() -> null
         amount == null -> tr("Not a valid amount")
         amount < OfferMath.MIN_TRADE_AMOUNT -> tr("At least {0}", xmr(OfferMath.MIN_TRADE_AMOUNT))
-        limit != null && amount > limit -> tr("At most {0} with this payment method", xmr(limit))
         else -> null
     }
     val minError = when {
@@ -129,7 +129,9 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
         val (maker, _, makerForBoth) = if (crypto) LocalGraph.current.network.crypto else LocalGraph.current.network.traditional
         OfferMath.toMake(side, it, deposit / 100.0, if (privateNoDeposit) makerForBoth else maker)
     }
-    val short = clone == null && edit == null && funds != null && (balances.value?.availableBalance ?: Long.MAX_VALUE) < funds.total
+    // an offer can wait for money that is still locked, like the change of the last one
+    val usable = balances.value?.let { maxOf(it.availableBalance, it.unscheduledBalance) }
+    val short = clone == null && edit == null && funds != null && (usable ?: Long.MAX_VALUE) < funds.total
     val key = "make/${edit ?: clone ?: "new"}"
     val op = operation(key)
     val busy = op is Op.Running
@@ -151,7 +153,7 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
             .setAmount(amount!!).setMinAmount(min!!)
             .setUseMarketBasedPrice(follow).setMarketPriceMarginPct(if (follow) OfferMath.toMargin(direction, distance!!) else 0.0)
             .setPrice(if (follow) "" else price!!.toPlainString()).setTriggerPrice(if (follow) trigger.trim() else "")
-            .setSecurityDepositPct(deposit / 100.0)
+            .setSecurityDepositPct(deposit / 100.0).setReserveExactAmount(exact)
             .setExtraInfo(terms.trim()).setIsPrivateOffer(private).setBuyerAsTakerWithoutDeposit(privateNoDeposit).setSourceOfferId(clone.orEmpty()).build()).challenge.takeIf { it.isNotBlank() }
     }
 
@@ -160,7 +162,7 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
     val bad = actualDistance != null && (if (selling) -actualDistance else actualDistance) > 0.1
 
     ScrollPage(if (edit != null) tr("Change offer") else if (clone != null) tr("Copy offer") else tr("Create offer"), { nav.popBackStack() }, bottom = {
-        if (short) Small(tr("You need {0} available, but have {1}.", xmr(funds!!.total), xmr(balances.value?.availableBalance ?: 0)), color = palette.warn)
+        if (short) Small(tr("You need {0} available, but have {1}.", xmr(funds!!.total), xmr(usable ?: 0)), color = palette.warn)
         if (follow && code != null && prices.value != null && market == null) Small(tr("There is no market price for {0} right now. Use a fixed price.", code), color = palette.warn)
         MainButton(if (busy) (if (edit != null) tr("Saving…") else tr("Publishing…")) else if (edit != null) tr("Save changes") else tr("Review offer"), enabled = ready, busy = busy) { confirming = true }
     }) {
@@ -221,6 +223,7 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
             if (selling) Fact(tr("Amount for sale"), xmr(funds.tradeAmount))
             Fact(tr("Deposit, returned after"), xmr(funds.deposit)); Fact(tr("Fee, only if taken"), xmr(funds.fee)); Line()
             Fact(tr("Needed from your wallet"), xmr(funds.total), strong = true, valueColor = if (short) palette.bad else palette.ink)
+            if (clone == null) { Line(); Toggle(tr("Reserve only what is needed"), tr("Costs a mining fee, and about 20 minutes pass until the offer is online. Without it, more of your XMR may be locked while the offer is open."), exact) { exact = it } }
             if (clone != null) Small(tr("Shared with the offer you copied. When one is taken, the other is withdrawn."))
         }
     }
@@ -234,6 +237,7 @@ fun MakeOfferScreen(clone: String?, edit: String?, startSide: String?) {
         if (edit != null) tr("Save changes?") else (if (selling) tr("Sell {0}", xmr(amount ?: 0)) else tr("Buy {0}", xmr(amount ?: 0))) + tr("?"),
         "${price?.let { Fiat.price(it) }} $code".let { now -> if (follow) tr("The price follows the market ({0}), now {1}.", percent(distance ?: 0.0, true), now) else tr("The price is fixed at {0}.", now) } +
             (if (edit == null) "\n\n" + (if (private) tr("Only someone with the passphrase can take this offer. You get the passphrase after publishing.") else tr("Anyone can take this offer while your node is online.")) +
+                (if (clone == null && exact) tr("\n\nYour node first sets aside exactly what is needed. The offer goes online by itself after that, in about 20 minutes.") else "") +
                 (if (privateNoDeposit) tr("\n\nThe buyer pays no deposit and no fee. You pay both fees, and a buyer who never pays loses nothing. Only give the passphrase to someone you trust.") else "") +
                 (if (selling) tr("\n\nWhen it is taken you are bound to the trade, so be ready to check for the payment within the trade period.") else tr("\n\nWhen it is taken you are bound to the trade, so be ready to pay within the trade period.")) else "") +
             (if (bad) tr("\n\nAttention: this price is {0} worse for you than the market.", percent(abs(actualDistance!!))) else ""),

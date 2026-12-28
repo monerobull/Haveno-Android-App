@@ -100,7 +100,7 @@ fun TradeScreen(id: String) {
     suspend fun HavenoClient.recheck(expected: Need) {
         val fresh = trade(id)
         session.ledger()?.put(fresh)
-        if (TradeView.of(fresh, record.bucket).need != expected) throw DaemonError(DaemonError.Kind.Rejected, tr("The trade has changed meanwhile. Look at its state again."))
+        if (TradeView.of(fresh, record.bucket).action != expected) throw DaemonError(DaemonError.Kind.Rejected, tr("The trade has changed meanwhile. Look at its state again."))
     }
 
     ScrollPage(trading(view.side == Side.Buyer, xmr(info.amount)), { nav.popBackStack() }, scroll = scroll, bottom = mainAction(view, record, connected, busy, op) { need ->
@@ -168,7 +168,7 @@ fun TradeScreen(id: String) {
             listOf(tr("Your deposit transaction") to (if (view.isMaker) info.makerDepositTxId else info.takerDepositTxId), tr("Peer's deposit transaction") to (if (view.isMaker) info.takerDepositTxId else info.makerDepositTxId), tr("Payout transaction") to info.payoutTxId)
                 .filter { it.second.isNotBlank() }.forEach { (label, hash) -> Fact(label, hash.take(8) + "…" + hash.takeLast(6), mono = true) }
         }
-        if (peer != null && !(view.side == Side.Buyer && view.step == Step.Payment)) Panel {
+        if (peer != null && !(view.side == Side.Buyer && view.step == Step.Payment && view.dispute == DisputePhase.None)) Panel {
             Text(tr("The other trader's account"), style = MaterialTheme.typography.titleMedium)
             PayloadFields.of(peer).forEach { Fact(it.label, it.value, copy = true) }
         }
@@ -189,7 +189,8 @@ fun TradeScreen(id: String) {
             tr("Yes, it is sent"), { dialog = null }, check = if (peerName != null) tr("I sent {0} to {1} by {2}", money, peerName, info.offer.method()) else tr("I sent {0} by {1}", money, info.offer.method())) {
             run(tr("Telling the seller")) { recheck(Need.SendPayment); confirmPaymentSent(id) }
         }
-        "received" -> Confirm(tr("Release {0}?", xmr(info.amount)), tr("This cannot be undone. Verify that you have received the payment. Do not rely on messages, emails or screenshots."),
+        "received" -> Confirm(tr("Release {0}?", xmr(info.amount)), tr("This cannot be undone. Verify that you have received the payment. Do not rely on messages, emails or screenshots.") +
+            (if (view.dispute != DisputePhase.None) tr("\n\nThis also ends the dispute: the buyer gets the XMR.") else ""),
             tr("Release"), { dialog = null }, check = if (peerName != null) tr("{0} from {1} arrived in my account", money, peerName) else tr("{0} arrived in my account", money)) {
             run(tr("Releasing the XMR")) { recheck(Need.ConfirmReceipt); confirmPaymentReceived(id) }
         }
@@ -208,7 +209,7 @@ fun TradeScreen(id: String) {
 private fun mainAction(view: TradeView, record: TradeRecord, connected: Boolean, busy: Boolean, op: Op?, onAction: (Need) -> Unit): (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? {
     if (busy) return { MainButton((op as Op.Running).label + "…", busy = true) {} }
     if (record.missingSince != null) return null
-    val label = when (view.need) {
+    val label = when (view.action) {
         Need.Nothing -> return null
         Need.SendPayment -> tr("I sent the payment")
         Need.ConfirmReceipt -> tr("The money arrived")
@@ -218,7 +219,7 @@ private fun mainAction(view: TradeView, record: TradeRecord, connected: Boolean,
         Need.Close -> tr("Move to history")
     }
     return {
-        MainButton(label, enabled = connected) { onAction(view.need) }
+        MainButton(label, enabled = connected) { onAction(view.action) }
         if (view.need == Need.AnswerCancel) DeclineButton(record.id, connected)
     }
 }

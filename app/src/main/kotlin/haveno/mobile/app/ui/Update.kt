@@ -1,5 +1,7 @@
 package haveno.mobile.app.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -7,9 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import haveno.mobile.app.BuildConfig
 import haveno.mobile.app.R
 import haveno.mobile.app.session.Op
+import haveno.mobile.app.session.StrangeNode
+import haveno.mobile.core.network.Approvals
 import haveno.mobile.core.network.Fees
 import haveno.mobile.core.network.Update
 import haveno.mobile.core.text.tr
@@ -62,13 +68,31 @@ fun UpdateScreen() {
             }
             null -> {}
         }
-        Panel { Toggle(tr("Check once a day"), tr("Asks GitHub for new releases. It sees your internet address, like when Haveno was first loaded."), app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
+        Panel { Toggle(tr("Check once a day"), tr("Asks GitHub for new releases of Haveno and of this app. It sees your internet address, like when Haveno was first loaded."), app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
     }
     if (asking && ready != null) {
         val open = ledger.openTrades()
         Confirm(tr("Update to {0}?", ready.version), openTradesText(open) + tr("Haveno restarts and is offline for a few minutes. You cannot go back to {0} afterwards.", now.release), tr("Update"), { asking = false },
             check = if (ready.network.signed == null && now.custom) tr("I trust this network and the place it is loaded from") else null, danger = open > 0) { graph.install(ready.network) }
     }
+}
+
+/** The app does not update itself, so this only tells where the new one is. */
+@Composable
+fun AppUpdateNotice(version: String, local: Boolean) {
+    val context = LocalContext.current
+    Notice(tr("You have {0}. Download the new version and install it over this one. Your wallet and trades stay.", BuildConfig.VERSION_NAME) + if (local) tr(" Stop Haveno first, under More, Connection.") else "",
+        Mood.Accent, tr("Version {0} of this app is out", version), tr("Open the download page")) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.APP_LINK.trimEnd('/') + "/releases/latest"))) }
+    }
+}
+
+fun strangeNodeTitle(node: StrangeNode) = tr("Your node runs Haveno {0}", node.version)
+
+fun strangeNodeText(node: StrangeNode) = when (node.verdict) {
+    Approvals.Verdict.NeedsApp -> tr("This app was made for Haveno {0}, and Haveno {1} needs a newer version of it. Until you update the app, some things may fail or be shown wrongly, also in trades.", BuildConfig.DAEMON_SUPPORTED, node.version)
+    Approvals.Verdict.Blocked -> tr("This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your node before you trade.", BuildConfig.DAEMON_SUPPORTED, node.version)
+    else -> tr("This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of your node.", BuildConfig.DAEMON_SUPPORTED, node.version)
 }
 
 private fun unsigned(custom: Boolean) = if (custom) tr("This daemon is not signed, so the app cannot tell whether it really comes from the network. It comes with Monero wallet code, which could be manipulated.")

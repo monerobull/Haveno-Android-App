@@ -6,12 +6,16 @@ import haveno.mobile.app.data.Mode
 import haveno.mobile.app.data.Settings
 import haveno.mobile.app.runtime.Artifact
 import haveno.mobile.app.runtime.LogBook
+import haveno.mobile.core.client.Endpoint
+import haveno.mobile.core.network.AppRelease
 import haveno.mobile.core.network.Approvals
 import haveno.mobile.core.network.DaemonRelease
+import haveno.mobile.core.network.HavenoVersion
 import haveno.mobile.core.network.Network
 import haveno.mobile.core.network.Update
 import haveno.mobile.core.text.tr
 import java.io.IOException
+import java.net.Proxy
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -19,9 +23,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
@@ -33,22 +42,86 @@ import okhttp3.Request
 class Releases(private val settings: AppSettings) {
     private val http by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
 
-    private suspend fun load(): Approvals = runInterruptible(Dispatchers.IO) {
-        http.newCall(Request.Builder().url(BuildConfig.APPROVALS).build()).execute().use { answer ->
+    private val _approvals = MutableStateFlow(parse(settings.approvals) ?: parse("")!!)
+    /** The last list that was loaded, or what the app was made for. */
+    val approvals: StateFlow<Approvals> = _approvals
+
+    /** Over Tor everything takes longer. */
+    private fun through(proxy: Proxy) = if (proxy == Proxy.NO_PROXY) http else http.newBuilder().proxy(proxy).connectTimeout(60, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+
+    suspend fun load(proxy: Proxy = Proxy.NO_PROXY): Approvals = runInterruptible(Dispatchers.IO) {
+        through(proxy).newCall(Request.Builder().url(BuildConfig.APPROVALS).build()).execute().use { answer ->
             if (!answer.isSuccessful) throw IOException(tr("The list of versions that work with this app could not be loaded ({0}).", answer.code))
             val text = answer.body.string()
-            parse(text)?.also { settings.setApprovals(text) } ?: throw IOException(tr("The list of versions that work with this app could not be read."))
+            parse(text)?.also { settings.setApprovals(text); _approvals.value = it } ?: throw IOException(tr("The list of versions that work with this app could not be read."))
         }
     }
 
     /** The last list that was loaded is good enough to look at a new network, but not for an update: a version may have turned out to be bad since. */
-    private suspend fun loadOrLast(): Approvals = try { load() } catch (_: IOException) { parse(settings.approvals) ?: parse("")!! }
+    private suspend fun loadOrLast(): Approvals = try { load() } catch (_: IOException) { approvals.value }
 
     private fun parse(text: String) = Approvals.parse(text, BuildConfig.DAEMON_SUPPORTED, BuildConfig.INTERFACE)
     private fun reader(approvals: Approvals) = DaemonRelease(http, Artifact.abi ?: throw IOException(tr("Haveno needs a 64-bit phone.")), approvals)
 
     suspend fun look(link: String, id: String, key: String?): Network = reader(loadOrLast()).look(link, id, key)
     suspend fun update(network: Network): Update = reader(load()).update(network)
+    suspend fun latestApp(proxy: Proxy): HavenoVersion? = AppRelease.latest(through(proxy), BuildConfig.APP_LINK)
+}
+
+/** The user's own node runs a [version] of Haveno that is not known to work with this app. */
+data class StrangeNode(val version: String, val verdict: Approvals.Verdict)
+
+/** Whether there is a newer version of this app. Only tells; the user gets it. */
+class AppUpdates(
+    private val app: AppSettings, private val releases: Releases, private val settings: Settings, private val route: StateFlow<Endpoint?>,
+    private val scope: CoroutineScope, private val notifier: Notifier, private val foreground: StateFlow<Boolean>, private val log: LogBook,
+) {
+    /** The newer version, if there is one and the user wants to know. */
+    val found: Flow<String?> = app.state.map { it.latestApp.takeIf { latest -> it.checkUpdates && isNewer(latest) } }.distinctUntilChanged()
+
+    fun start() {
+        scope.launch {
+            // with another mode nothing may go on that was meant for the way of the old one
+            settings.state.map { it.mode }.distinctUntilChanged().collectLatest { mode -> if (mode != Mode.None) keepLooking(mode) }
+        }
+    }
+
+    private suspend fun keepLooking(mode: Mode) {
+        while (true) {
+            app.state.first { it.checkUpdates }
+            val wait = app.nextAppCheck - System.currentTimeMillis()
+            // much later than a day can only mean that the clock was changed
+            if (wait in 1..DAY) { delay(minOf(wait, 10 * 60_000L)); continue }
+            // Whoever hides behind Tor must not be seen by GitHub. So with an own node this takes the way that just led to the node, or none.
+            val proxy = if (mode == Mode.Remote) route.filterIsInstance<Endpoint.Remote>().first().javaProxy() else { delay(1.minutes); Proxy.NO_PROXY }
+            if (app.now.checkUpdates) look(proxy, mode)
+        }
+    }
+
+    private suspend fun look(proxy: Proxy, mode: Mode) {
+        try {
+            // which Haveno versions work may have changed since the app came out; for the node on this phone Updates loads it
+            if (mode == Mode.Remote) releases.load(proxy)
+            val latest = releases.latestApp(proxy)
+            log.add("app", "Latest release of the app: $latest")
+            app.nextAppCheck = System.currentTimeMillis() + DAY
+            if (latest == null) return
+            app.setLatestApp(latest.toString())
+            if (isNewer(latest.toString()) && !foreground.value) notifier.showAppUpdate(latest.toString())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.add("app", "Looking for a new version of the app: $e")
+            app.nextAppCheck = System.currentTimeMillis() + DAY / 24
+        }
+    }
+
+    private fun isNewer(latest: String): Boolean {
+        val (new, now) = HavenoVersion.parse(latest) to HavenoVersion.ofRelease(BuildConfig.VERSION_NAME)
+        return new != null && now != null && new > now
+    }
+
+    private companion object { const val DAY = 24 * 60 * 60_000L }
 }
 
 /** Whether there is a newer daemon for the network in use. Looks once a day while the node runs on this phone. */

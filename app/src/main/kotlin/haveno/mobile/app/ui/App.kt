@@ -57,6 +57,7 @@ import androidx.navigation.navArgument
 import haveno.mobile.app.Graph
 import haveno.mobile.app.Hub
 import haveno.mobile.app.MainActivity
+import haveno.mobile.app.BuildConfig
 import haveno.mobile.app.Place
 import haveno.mobile.app.R
 import haveno.mobile.app.data.Mode
@@ -159,6 +160,7 @@ private fun Main(requested: MutableState<String?>) {
             }
             if (tab != null) {
                 PasswordBar { nav.navigate("backup") }
+                VersionBar { nav.navigate("connection") }
                 LinkBar { nav.navigate("connection") }
                 Tabs(tab, nav)
             }
@@ -243,14 +245,27 @@ private fun Tabs(current: Tab, nav: NavController) {
 @Composable
 private fun PasswordBar(onClick: () -> Unit) {
     val lost by LocalGraph.current.session.passwordLost.collectAsStateWithLifecycle()
-    if (lost) Row(Modifier.fillMaxWidth().background(Mood.Bad.wash).clickable(onClickLabel = tr("Show details"), onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(passwordLostTitle(), style = MaterialTheme.typography.labelLarge, color = Mood.Bad.ink)
-            Text(tr("After a restart your account would stay locked. Tap to see why."), style = MaterialTheme.typography.bodySmall, color = palette.ink)
-        }
-        Glyph(R.drawable.ic_chevron_forward, null, tint = Mood.Bad.ink, size = 16.dp)
-    }
+    if (lost) Bar(Mood.Bad, passwordLostTitle(), tr("After a restart your account would stay locked. Tap to see why."), onClick)
 }
+
+/** Visible on every tab until the user has put it away. The page behind it keeps the warning. */
+@Composable
+private fun VersionBar(onClick: () -> Unit) {
+    val graph = LocalGraph.current
+    val prefs by graph.settings.state.collectAsStateWithLifecycle()
+    val strange = graph.strangeNode.collectAsStateWithLifecycle(null).value ?: return
+    if (strange.version != prefs.versionAccepted) Bar(Mood.Warn, strangeNodeTitle(strange), tr("This app was made for Haveno {0}. Tap to see what that means.", BuildConfig.DAEMON_SUPPORTED), onClick)
+}
+
+@Composable
+private fun Bar(mood: Mood, title: String, text: String, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().background(mood.wash).clickable(onClickLabel = tr("Show details"), onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = mood.ink)
+            Text(text, style = MaterialTheme.typography.bodySmall, color = palette.ink)
+        }
+        Glyph(R.drawable.ic_chevron_forward, null, tint = mood.ink, size = 16.dp)
+    }
 
 /** Visible on every tab until the node is ready: what it is doing and how far it is. */
 @Composable

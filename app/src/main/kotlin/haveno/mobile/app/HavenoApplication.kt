@@ -15,14 +15,18 @@ import haveno.mobile.app.runtime.BackendService
 import haveno.mobile.app.runtime.Installer
 import haveno.mobile.app.runtime.LocalBackend
 import haveno.mobile.app.runtime.LogBook
+import haveno.mobile.app.session.AppUpdates
 import haveno.mobile.app.session.Notifier
 import haveno.mobile.app.session.Op
 import haveno.mobile.app.session.Releases
 import haveno.mobile.app.session.Session
+import haveno.mobile.app.session.StrangeNode
 import haveno.mobile.app.session.SyncWorker
 import haveno.mobile.app.session.Updates
 import haveno.mobile.app.ui.UPDATE
 import haveno.mobile.core.client.DaemonError
+import haveno.mobile.core.network.Approvals
+import haveno.mobile.core.network.HavenoVersion
 import haveno.mobile.core.network.Network
 import haveno.mobile.core.text.tr
 import java.io.File
@@ -178,6 +182,14 @@ class Graph(val hub: Hub, val network: Network) {
 
     val updates = Updates(network, hub.releases, hub.settings, settings, scope, notifier, hub.foreground, log)
 
+    val appUpdates = AppUpdates(hub.settings, hub.releases, settings, session.route, scope, notifier, hub.foreground, log)
+
+    /** Set if the user's own node runs a version that is not known to work with this app. */
+    val strangeNode: Flow<StrangeNode?> = combine(session.nodeVersion, hub.releases.approvals) { version, approvals ->
+        // 1.15.0-SNAPSHOT is as good as 1.15.0
+        version?.let { StrangeNode(it, approvals.of(HavenoVersion.ofRelease(it)?.toString().orEmpty())) }?.takeIf { it.verdict != Approvals.Verdict.Works }
+    }.distinctUntilChanged()
+
     val wantsNode: Boolean get() = settings.now.mode == Mode.Local && settings.now.keepRunning
 
     /** What must be finished before the app may leave this network. Null if nothing. */
@@ -190,6 +202,7 @@ class Graph(val hub: Hub, val network: Network) {
         scope.launch { settings.state.map { it.mode == Mode.Remote }.distinctUntilChanged().collect { SyncWorker.schedule(app, it) } }
         session.start()
         updates.start()
+        appUpdates.start()
     }
 
     /** Loads the daemon of [new] while the old one keeps running, and then turns to it. */

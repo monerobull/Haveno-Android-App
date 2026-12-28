@@ -97,9 +97,46 @@ class UpdateTest {
     private val installed get() = Network("reto", "Reto", false, "chosen", Fees(0.001, 0.02, 0.021), Fees(0.001, 0.008, 0.009), "1.15.0",
         mapOf("arm64-v8a" to Download("$base/o/p/releases/download/v1.15.0/daemon-linux-aarch64.jar", 5, "00")), signed = 1000, key = signer.key, ownName = "Reto")
 
+    private val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
+    /** Where the project's page of the latest release leads to, or null if GitHub refuses. */
+    private var latest: String? = "/o/p/releases/tag/v0.3.0"
+
+    @Test fun `finds the latest version of the app`() = runBlocking {
+        suspend fun ask(http: OkHttpClient = OkHttpClient(), link: String = "$base/o/p") = AppRelease.latest(http, link, base)
+        assertEquals(HavenoVersion.parse("0.3.0"), ask()); assertEquals(HavenoVersion.parse("0.3.0"), ask(link = "$base/o/p/"))
+        assertTrue("$asked", asked.all { it.startsWith("HEAD ") }) // the page itself is large
+        latest = "/o/p/releases"; assertNull(ask())
+        latest = null; assertTrue(runCatching { ask() }.exceptionOrNull() is java.io.IOException)
+        asked.clear(); assertNull(ask(link = "https://example.org/o/p")); assertTrue(asked.isEmpty())
+    }
+
+    @Test fun `asks for the latest version only through the proxy`() = runBlocking {
+        // takes a SOCKS request and notes which name was asked for
+        java.net.ServerSocket(0, 5, java.net.InetAddress.getLoopbackAddress()).use { socks ->
+            var name: String? = null
+            val proxy = kotlin.concurrent.thread {
+                runCatching { socks.accept().use { client ->
+                    val from = java.io.DataInputStream(client.getInputStream()); val to = client.getOutputStream()
+                    from.readByte(); repeat(from.readUnsignedByte()) { from.readByte() }; to.write(byteArrayOf(5, 0)); to.flush()
+                    from.readByte(); from.readByte(); from.readByte()
+                    if (from.readByte().toInt() == 3) name = ByteArray(from.readUnsignedByte()).also(from::readFully).decodeToString()
+                    to.write(byteArrayOf(5, 1, 0, 1, 0, 0, 0, 0, 0, 0)); to.flush() // refused
+                } }
+            }
+            val http = OkHttpClient().newBuilder().proxy(java.net.Proxy(java.net.Proxy.Type.SOCKS, java.net.InetSocketAddress("127.0.0.1", socks.localPort))).build()
+            assertTrue(runCatching { AppRelease.latest(http, "https://github.com.invalid/o/p", "https://github.com.invalid") }.exceptionOrNull() is java.io.IOException)
+            proxy.join(5000)
+            // the proxy got the name, so the phone did not look it up itself
+            assertEquals("github.com.invalid", name)
+        }
+    }
+
     @Before fun start() {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
+                asked += "${request.method} ${request.url.encodedPath}"
+                if (request.url.encodedPath == "/o/p/releases/latest") return latest?.let { MockResponse.Builder().code(302).addHeader("Location", base + it).build() } ?: MockResponse(code = 429)
+                if (request.method == "HEAD" && request.url.encodedPath.startsWith("/o/p/releases")) return MockResponse()
                 if (request.url.encodedPath == "/api/repos/o/p/releases") return MockResponse(body = releases.joinToString(",", "[", "]"))
                 val bytes = files[request.url.encodedPath] ?: return MockResponse(code = 404)
                 val range = request.headers["Range"]?.removePrefix("bytes=")?.split('-')?.map { it.toInt() } ?: return MockResponse.Builder().body(Buffer().write(bytes)).build()

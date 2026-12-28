@@ -95,6 +95,15 @@ class Notifier(private val context: Context) {
         post(MESSAGES, "update", tr("Haveno {0} is available", version), tr("{0} has a new version. Your node runs {1}.", network.name, network.release), tr("A new Haveno version is available"))
     }
 
+    /** Once for every version. */
+    fun showAppUpdate(version: String) {
+        if (!allowed) return
+        val seen = context.getSharedPreferences("notifier", Context.MODE_PRIVATE)
+        if (seen.getString("appUpdate", null) == version) return
+        seen.edit().putString("appUpdate", version).apply()
+        post(MESSAGES, "about", tr("Version {0} of this app is out", version), tr("Tap to see where you get it."), tr("A new version of this app is out"))
+    }
+
     fun showPasswordLost() {
         if (allowed) post(MESSAGES, "backup", passwordLostTitle(), passwordLostText(), tr("Your wallet needs attention"))
     }

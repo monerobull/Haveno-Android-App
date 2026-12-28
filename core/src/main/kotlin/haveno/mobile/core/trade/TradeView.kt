@@ -40,6 +40,8 @@ data class TradeView(
     /** True once the current [step] has nothing left to do. Only possible for the last step. */
     val finished: Boolean,
     val need: Need,
+    /** What the user can still do while the arbitrator looks at the trade, although nothing waits for it. [Need.Nothing] without a dispute. */
+    val option: Need,
     val tone: Tone,
     private val title: Say,
     private val text: Say,
@@ -51,6 +53,8 @@ data class TradeView(
 ) {
     val headline: String get() = title.toString()
     val explanation: String get() = text.toString()
+    /** What the button of the trade does. */
+    val action: Need get() = if (need == Need.Nothing) option else need
 
     companion object {
         fun mySide(info: TradeInfo): Side {
@@ -86,6 +90,22 @@ data class TradeView(
             }
             var finished = false
             var need = Need.Nothing
+            // The daemon takes both confirmations during a dispute, and the payout then ends it.
+            val option = when {
+                info.isPayoutPublished || bucket != Bucket.Open || dispute != DisputePhase.Opening && dispute != DisputePhase.Open -> Need.Nothing
+                buyer && info.state == "BUYER_SEND_FAILED_PAYMENT_SENT_MSG" -> Need.ResendPaymentSent
+                buyer && !markedSent && info.isDepositsUnlocked && info.hasValidDepositAmounts && !info.isCancelSigned -> Need.SendPayment
+                !buyer && info.state == "SELLER_SEND_FAILED_PAYMENT_RECEIVED_MSG" -> Need.ResendReceipt
+                !buyer && markedSent && !markedReceived -> Need.ConfirmReceipt
+                else -> Need.Nothing
+            }
+            val optionText = when (option) {
+                Need.SendPayment -> say(" If you have already sent the payment, you can still confirm it here.")
+                Need.ResendPaymentSent -> say(" Your message that you paid was not delivered yet. You can send it again.")
+                Need.ConfirmReceipt -> say(" If the money has arrived in your account, you can still release the XMR here. That ends the dispute.")
+                Need.ResendReceipt -> say(" Your confirmation was not delivered yet. You can send it again.")
+                else -> if (markedReceived) say(" The payment is confirmed, so the dispute ends as soon as the XMR is paid out.") else Say("")
+            }
             var tone = Tone.Neutral
             val headline: Say
             val explanation: Say
@@ -107,8 +127,9 @@ data class TradeView(
                     }
                     when {
                         info.isCanceled -> { headline = say("Trade cancelled"); explanation = say("Both sides agreed to cancel and the deposits were returned. {0}", arriving) }
-                        dispute == DisputePhase.Decided -> { headline = say("Settled by the arbitrator"); explanation = say("The arbitrator's decision has been paid out. {0}", arriving) }
-                        dispute != DisputePhase.None -> { headline = say("Paid out"); explanation = arriving }
+                        // a seller who confirmed the payment paid it out without the arbitrator
+                        dispute == DisputePhase.Decided && !markedReceived -> { headline = say("Settled by the arbitrator"); explanation = say("The arbitrator's decision has been paid out. {0}", arriving) }
+                        dispute != DisputePhase.None && !markedReceived -> { headline = say("Paid out"); explanation = arriving }
                         buyer -> { headline = say("You received your XMR"); explanation = arriving }
                         else -> { headline = say("Trade completed"); explanation = say("You were paid and your deposit is returned. {0}", arriving) }
                     }
@@ -125,12 +146,12 @@ data class TradeView(
                 dispute == DisputePhase.Opening -> {
                     tone = Tone.Warning
                     headline = say("Contacting the arbitrator")
-                    explanation = say("Your request is being delivered. The trade is paused; do not send any payment now.")
+                    explanation = say("Your request is being delivered. The trade is paused; do not send any payment now.") + optionText
                 }
                 dispute == DisputePhase.Open -> {
                     tone = Tone.Warning
                     headline = say("With the arbitrator")
-                    explanation = say("An arbitrator is reviewing this trade and decides who gets the funds. Check the arbitrator chat and answer questions there.")
+                    explanation = say("An arbitrator is reviewing this trade and decides who gets the funds. Check the arbitrator chat and answer questions there.") + optionText
                 }
                 dispute == DisputePhase.Decided -> {
                     tone = Tone.Warning
@@ -238,6 +259,7 @@ data class TradeView(
                 step = step,
                 finished = finished,
                 need = need,
+                option = option,
                 tone = tone,
                 title = headline,
                 text = explanation,

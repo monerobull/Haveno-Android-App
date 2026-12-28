@@ -64,12 +64,16 @@ fun OffersScreen() {
     var book by rememberSaveable { mutableStateOf(Book.Buy) }
     var method by rememberSaveable { mutableStateOf<String?>(null) }
     var onlyFitting by rememberSaveable { mutableStateOf(false) }
+    var noDeposit by rememberSaveable { mutableStateOf(false) }
     var picking by remember { mutableStateOf<String?>(null) }
     val currency = prefs.currency.ifEmpty { null }
 
     // buying XMR means taking an offer from someone who sells
     val side = offers.value.orEmpty().filter { it.direction == if (book == Book.Buy) "SELL" else "BUY" }
-    val shown = side
+    // only a buyer who takes an offer can go without a deposit, so there are none of these to sell to
+    val onlyNoDeposit = noDeposit && book == Book.Buy
+    val wanted = if (onlyNoDeposit) side.filter(OfferMath::hasNoBuyerDeposit) else side
+    val shown = wanted
         .filter { currency == null || it.counterCurrencyCode == currency }
         .filter { method == null || it.paymentMethodId == method }
         .filter { offer -> !onlyFitting || accounts.value.orEmpty().any { fits(it, offer) } }
@@ -119,15 +123,16 @@ fun OffersScreen() {
                         Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                             Chip(currency ?: "Any currency", currency != null, arrow = true) { picking = "currency" }
                             Chip(method?.let { methodName(it) } ?: "Any payment", method != null, arrow = true) { picking = "method" }
+                            if (book == Book.Buy) Chip("No deposit", noDeposit) { noDeposit = !noDeposit }
                             if (!accounts.value.isNullOrEmpty()) Chip("I can take", onlyFitting) { onlyFitting = !onlyFitting }
                         }
                     }
                     item { Freshness(offers, connected, "Offers") }
                     items(shown, { it.id }) { OfferRow(it, prices.value?.get(it.counterCurrencyCode)) { nav.navigate("offer/${it.id}") } }
                     if (offers.value != null && shown.isEmpty()) item {
-                        val filtered = currency != null || method != null || onlyFitting
+                        val filtered = currency != null || method != null || onlyFitting || onlyNoDeposit
                         if (filtered && side.isNotEmpty()) Empty("No matching offers", "${side.size} ${if (side.size == 1) "offer does" else "offers do"} not match your filters.", "Clear filters") {
-                            method = null; onlyFitting = false; graph.settings.update { copy(currency = "") }
+                            method = null; onlyFitting = false; noDeposit = false; graph.settings.update { copy(currency = "") }
                         } else if (!ready) Empty("Offers will appear here", "Your node is still collecting them.")
                         else if (halted) Empty("No offers", "They come back when trading is allowed again.")
                         else if (offers.value.isNullOrEmpty()) Empty("No offers at all", "If this stays so, the network may have stopped trading for this version. Look for an update of the app.")
@@ -139,14 +144,14 @@ fun OffersScreen() {
     }
     when (picking) {
         "currency" -> {
-            val counts = side.groupingBy { it.counterCurrencyCode }.eachCount()
+            val counts = wanted.groupingBy { it.counterCurrencyCode }.eachCount()
             val codes = (counts.keys + listOfNotNull(currency)).sortedByDescending { counts[it] ?: 0 }
             Picker("Currency", listOf(Option<String?>(null, "Any currency")) + codes.map { Option(it, it, "${counts[it] ?: 0} offers") }, currency, { picking = null }) { picked ->
                 graph.settings.update { copy(currency = picked.orEmpty()) }
             }
         }
         "method" -> {
-            val counts = side.filter { currency == null || it.counterCurrencyCode == currency }.groupingBy { it.paymentMethodId }.eachCount()
+            val counts = wanted.filter { currency == null || it.counterCurrencyCode == currency }.groupingBy { it.paymentMethodId }.eachCount()
             Picker("Payment method", listOf(Option<String?>(null, "Any payment")) + (counts.keys + listOfNotNull(method)).sortedByDescending { counts[it] ?: 0 }.map { Option(it, methodName(it), "${counts[it] ?: 0} offers") }, method, { picking = null }) { method = it }
         }
     }

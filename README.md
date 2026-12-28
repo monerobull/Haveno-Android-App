@@ -24,7 +24,7 @@ No company in the middle, no account to register. Everything runs over Tor.
 
 ## Get the app
 
-Download the `.apk` from the [latest release](https://github.com/monerobull/Haveno-Android-App/releases/latest) and open it on your phone. Version 0.1.0 is made for
+Download the `.apk` from the [latest release](https://github.com/monerobull/Haveno-Android-App/releases/latest) and open it on your phone. The current version is made for
 Haveno 1.15.0. Releases are built from this code by [GitHub Actions](.github/workflows/build.yml).
 
 ## Pick your network
@@ -58,6 +58,7 @@ This app is a complete rewrite of [atsamd21/Haveno-app](https://github.com/atsam
 - Send pictures and files in chats
 - Attach the trade chat to a dispute, because the arbitrator does not get it otherwise
 - Any offer can be private, with or without a buyer deposit
+- Show only the offers that need no deposit
 - The passphrase of a private offer is shown right after publishing, with a copy button
 - Copy an offer, for example for a second payment method backed by the same funds
 - One-tap price steps: more for you, or taken faster

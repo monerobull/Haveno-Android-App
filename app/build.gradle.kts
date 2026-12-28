@@ -34,7 +34,7 @@ android {
         // proot runs the daemon out of the app's data directory; higher targets are untested with that
         targetSdk = 35
         versionCode = app("app.build").toInt()
-        versionName = "0.1.0"
+        versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resValue("string", "app_name", app("app.name"))
         buildConfigField("String", "APP_LINK", quoted(app("app.link")))

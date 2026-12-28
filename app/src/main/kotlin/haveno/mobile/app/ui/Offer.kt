@@ -209,7 +209,8 @@ private fun MyOffer(offer: OfferInfo) {
             val (text, mood) = offerState(offer); Tag(((op as? Op.Running) ?: (withdrawal as? Op.Running))?.label ?: text, mood)
             Text(trading(buying, offer.amountText()), style = MaterialTheme.typography.titleLarge.figures())
             when (offer.state) {
-                "PENDING" -> Body(tr("Your funds are being set aside. The offer goes online by itself once they are confirmed, up to 20 minutes."), color = palette.soft)
+                "PENDING" -> Body(if (offer.splitOutputTxHash.isBlank()) tr("Waiting until your XMR is free. It is still locked, for example by your last offer. The offer goes online by itself after that, which can take an hour or longer.")
+                    else tr("Your funds are being set aside. The offer goes online by itself once they are confirmed, in about 20 minutes."), color = palette.soft)
                 "DEACTIVATED" -> Body(if (offer.triggerPrice.isNotBlank() && offer.triggerPrice != "0") tr("Paused, possibly because the market reached your limit. Nobody can take it.") else tr("Nobody can see or take it until you resume it."), color = palette.soft)
                 "AVAILABLE" -> Body(tr("Others can take it while your node is online."), color = palette.soft)
             }

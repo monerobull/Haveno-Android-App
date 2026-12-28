@@ -56,6 +56,10 @@ If your daemon is on another web server, the app looks whether the file behind t
    Without them you cannot update the app for the people who have it. Git ignores both files.
 3. `./gradlew :app:assembleRelease` builds `app/build/outputs/apk/release/app-release.apk`, signed and ready to publish.
 
+Once a day the app looks for a new version of itself at `app.link` + `/releases/latest` and tells people about it. That works if `app.link` is a project on GitHub
+whose latest release has the version in its tag, like `v0.3.0`, and it is compared with `versionName` in `app/build.gradle.kts`. With another link the app never says
+anything about new versions.
+
 If only the app changed and not a daemon, raise `app.build` by one yourself. `-Papp.file=other.properties` builds a second app from the same code; that file
 only needs the lines that differ from `app.properties`.
 

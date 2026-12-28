@@ -72,6 +72,10 @@ This app is a complete rewrite of [atsamd21/Haveno-app](https://github.com/atsam
 - The passphrase of a private offer is shown right after publishing, with a copy button
 - Copy an offer, for example for a second payment method backed by the same funds
 - One-tap price steps: more for you, or taken faster
+- Accounts for instant crypto trades, which finish within an hour
+- An offer sets aside only the XMR it needs, so the rest stays free
+- Confirm that the payment was sent or received also while a dispute is open
+- If an amount is too high, the app names the limit that Haveno really applies
 
 **Wallet and market**
 - Scan a QR code to send Monero; an amount in the code is filled in too
@@ -81,10 +85,13 @@ This app is a complete rewrite of [atsamd21/Haveno-app](https://github.com/atsam
 **Safety and information**
 - In English and Simplified Chinese (简体中文), switchable at any time
 - App lock with fingerprint or screen lock
+- The app shows your account password before the first backup, because a backup cannot be restored without it, and warns you if the phone can no longer read it
 - Screenshots are blocked on sensitive pages
 - Notifications say what happened in a trade and open the right page
 - Messages from the network arrive as notifications
 - A trading halt is explained in plain words instead of a technical error
+- Tells you when a new version of the app is out
+- Warns you if your own node runs a version of Haveno that is not known to work with the app
 
 ### Fixes
 
@@ -110,7 +117,7 @@ See **[OPERATORS.md](OPERATORS.md)**.
 
 ### Not there yet
 
-- English only
+- Languages other than English and Simplified Chinese
 - No 32-bit phones
 
 ## Build it
@@ -140,7 +147,7 @@ GitHub then tests, builds, signs and publishes the app. The key is in the enviro
 | `proto` | Haveno's interface, copied unchanged from the daemon |
 | `networks` | The networks on the list; which of them the app has is in `app.properties` |
 | `tools/network.py` | Setup for network operators |
-| `approved-versions.txt` | The Haveno versions that work with the app; every installed app reads it before it offers an update |
+| `approved-versions.txt` | The Haveno versions that work with the app; every installed app reads it before it offers an update, and to know whether your own node fits |
 
 ## Thanks and licenses
 

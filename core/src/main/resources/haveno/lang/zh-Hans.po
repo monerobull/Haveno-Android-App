@@ -2164,8 +2164,8 @@ msgid "Your offer"
 msgstr "您的报价"
 
 #: Offer.kt
-msgid "Your funds are being set aside. The offer goes online by itself once they are confirmed, up to 20 minutes."
-msgstr "正在预留您的资金。资金确认后报价会自动上线，最多需要 20 分钟。"
+msgid "Your funds are being set aside. The offer goes online by itself once they are confirmed, in about 20 minutes."
+msgstr "正在预留您的资金。确认后报价会自动上线，大约需要 20 分钟。"
 
 #: Offer.kt
 msgid "Paused, possibly because the market reached your limit. Nobody can take it."
@@ -4046,6 +4046,22 @@ msgstr "仅在此处显示"
 #: More.kt
 msgid "Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your node."
 msgstr "向 GitHub 查询本应用的新版本，以及哪些 Haveno 版本可与其配合使用。查询会通过与连接您的节点相同的代理进行。"
+
+#: MakeOffer.kt
+msgid "\n\nYour XMR is still locked, for example by your last offer. Your node waits until it is free and then sets aside exactly what is needed. The offer goes online by itself after that, which can take an hour or longer."
+msgstr "\n\n您的 XMR 仍处于锁定状态，例如因为您的上一个报价。您的节点会等待其解锁，然后准确预留所需资金。之后报价会自动上线，可能需要一小时或更久。"
+
+#: MakeOffer.kt
+msgid "\n\nYour XMR is still locked, for example by your last offer. The offer goes online by itself once it is free, in about 20 minutes."
+msgstr "\n\n您的 XMR 仍处于锁定状态，例如因为您的上一个报价。解锁后报价会自动上线，大约需要 20 分钟。"
+
+#: Offer.kt
+msgid "Waiting until your XMR is free. It is still locked, for example by your last offer. The offer goes online by itself after that, which can take an hour or longer."
+msgstr "正在等待您的 XMR 解锁。它仍处于锁定状态，例如因为您的上一个报价。之后报价会自动上线，可能需要一小时或更久。"
+
+#: MakeOffer.kt
+msgid "Your XMR is still locked, for example by your last offer. Try again in a few minutes. It takes longer if other offers are waiting too."
+msgstr "您的 XMR 仍处于锁定状态，例如因为您的上一个报价。请几分钟后再试。如果还有其他报价也在等待，则需要更长时间。"
 
 #. Not in the code. Names of payment methods that the app makes from the ids of the node
 msgid "Advanced Cash"

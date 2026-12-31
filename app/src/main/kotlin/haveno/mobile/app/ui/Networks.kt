@@ -126,6 +126,7 @@ fun NetworkScreen() {
         val open = ledger.openTrades()
         Confirm(tr("Switch to {0}?", network.title), openTradesText(open) + if (prefs.mode == Mode.Local)
             tr("The app first saves everything, which can take a minute or two. After that {0} is offline until you switch back: your offers there cannot be taken, and trades there do not move on while their deadlines keep running.", graph.network.title)
+            else if (prefs.desktop) tr("The app no longer looks for news from {0} on your computer until you switch back.", graph.network.title)
             else tr("The app no longer looks for news from your {0} node until you switch back.", graph.network.title),
             tr("Switch"), { next = null }, danger = open > 0) { hub.choose(network) }
     }

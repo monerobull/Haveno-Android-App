@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import protobuf.Attachment
 import protobuf.ChatMessage
@@ -96,6 +97,17 @@ class HavenoClient(val endpoint: Endpoint, channel: Channel, private val onClose
     // Lifecycle
 
     suspend fun version(): String = version.read(10.seconds) { getVersion(GetVersionRequest.getDefaultInstance()).version }
+
+    /**
+     * Whether this is the desktop client, or null if no answer came. It has no call that tells, but refuses the ones that are its user's own
+     * business. This one does no harm where it is allowed.
+     */
+    suspend fun isDesktop(): Boolean? = try {
+        checkMoneroNode()
+        false
+    } catch (e: DaemonError) {
+        if (e.kind == DaemonError.Kind.OnlyOnComputer) true else if (e.outcomeUnknown) null else false
+    }
 
     /** Asks the daemon to save everything and exit. Returns once it has done so. */
     suspend fun stop(timeout: Duration = 2.minutes) {
@@ -390,6 +402,8 @@ class HavenoClient(val endpoint: Endpoint, channel: Channel, private val onClose
                     .connectTimeout(60, TimeUnit.SECONDS) // building an onion circuit can take this long
                     .readTimeout(0, TimeUnit.SECONDS) // the notification stream is silent for hours; calls carry deadlines
                     .retryOnConnectionFailure(false) // a repeated request could act twice
+                    // the desktop client drops idle connections after 30 seconds, and a request sent at that moment would be lost
+                    .connectionPool(ConnectionPool(5, 20, TimeUnit.SECONDS))
                     .build()
                 HavenoClient(endpoint, GrpcWebChannel(endpoint.url, http)) {
                     http.dispatcher.cancelAll()

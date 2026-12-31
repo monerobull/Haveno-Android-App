@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -68,21 +69,39 @@ class Releases(private val settings: AppSettings) {
     suspend fun latestApp(proxy: Proxy): HavenoVersion? = AppRelease.latest(through(proxy), BuildConfig.APP_LINK)
 }
 
-/** The user's own node runs a [version] of Haveno that is not known to work with this app. */
+/** The user's computer runs a [version] of Haveno that is not known to work with this app. */
 data class StrangeNode(val version: String, val verdict: Approvals.Verdict)
+
+private fun problemOf(e: Exception) = if (e is java.net.UnknownHostException) tr("No internet connection.") else e.message ?: tr("No answer")
 
 /** Whether there is a newer version of this app. Only tells; the user gets it. */
 class AppUpdates(
     private val app: AppSettings, private val releases: Releases, private val settings: Settings, private val route: StateFlow<Endpoint?>,
     private val scope: CoroutineScope, private val notifier: Notifier, private val foreground: StateFlow<Boolean>, private val log: LogBook,
 ) {
-    /** The newer version, if there is one and the user wants to know. */
-    val found: Flow<String?> = app.state.map { it.latestApp.takeIf { latest -> it.checkUpdates && isNewer(latest) } }.distinctUntilChanged()
+    /** How the last check went that the user asked for. [done] is false until one got an answer. */
+    data class State(val checking: Boolean = false, val done: Boolean = false, val problem: String? = null)
+
+    private val _state = MutableStateFlow(State())
+    val state: StateFlow<State> = _state
+
+    /** The newer version, if there is one and the user wants to know: by the daily check, or by having asked just now. */
+    val found: Flow<String?> = combine(app.state, _state) { it, asked -> it.latestApp.takeIf { latest -> (it.checkUpdates || asked.done) && isNewer(latest) } }.distinctUntilChanged()
 
     fun start() {
         scope.launch {
             // with another mode nothing may go on that was meant for the way of the old one
             settings.state.map { it.mode }.distinctUntilChanged().collectLatest { mode -> if (mode != Mode.None) keepLooking(mode) }
+        }
+    }
+
+    /** Looks right now, also if the daily check is off. Only for Haveno on this phone: the question does not go through a proxy. */
+    fun check() {
+        if (settings.now.mode != Mode.Local || _state.value.checking) return
+        _state.value = State(checking = true)
+        scope.launch {
+            val problem = look(Proxy.NO_PROXY, Mode.Local)
+            _state.value = State(done = problem == null, problem = problem)
         }
     }
 
@@ -92,27 +111,30 @@ class AppUpdates(
             val wait = app.nextAppCheck - System.currentTimeMillis()
             // much later than a day can only mean that the clock was changed
             if (wait in 1..DAY) { delay(minOf(wait, 10 * 60_000L)); continue }
-            // Whoever hides behind Tor must not be seen by GitHub. So with an own node this takes the way that just led to the node, or none.
+            // Whoever hides behind Tor must not be seen by GitHub. So with Haveno on a computer this takes the way that just led there, or none.
             val proxy = if (mode == Mode.Remote) route.filterIsInstance<Endpoint.Remote>().first().javaProxy() else { delay(1.minutes); Proxy.NO_PROXY }
             if (app.now.checkUpdates) look(proxy, mode)
         }
     }
 
-    private suspend fun look(proxy: Proxy, mode: Mode) {
+    /** Returns what went wrong. */
+    private suspend fun look(proxy: Proxy, mode: Mode): String? {
         try {
             // which Haveno versions work may have changed since the app came out; for the node on this phone Updates loads it
             if (mode == Mode.Remote) releases.load(proxy)
             val latest = releases.latestApp(proxy)
             log.add("app", "Latest release of the app: $latest")
             app.nextAppCheck = System.currentTimeMillis() + DAY
-            if (latest == null) return
+            if (latest == null) return null
             app.setLatestApp(latest.toString())
             if (isNewer(latest.toString()) && !foreground.value) notifier.showAppUpdate(latest.toString())
+            return null
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             log.add("app", "Looking for a new version of the app: $e")
             app.nextAppCheck = System.currentTimeMillis() + DAY / 24
+            return problemOf(e)
         }
     }
 
@@ -163,7 +185,7 @@ class Updates(
         } catch (e: Exception) {
             log.add("app", "Looking for an update: $e")
             // what was found before may no longer be right, for example if a version was withdrawn
-            _state.value = State(problem = if (e is java.net.UnknownHostException) tr("No internet connection.") else e.message ?: tr("No answer"))
+            _state.value = State(problem = problemOf(e))
         } finally { checking.unlock() }
     }
 }

@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -91,8 +92,14 @@ class Session(
     val route: StateFlow<Endpoint?> = _route
 
     private val _nodeVersion = MutableStateFlow<String?>(null)
-    /** What the user's own node said last. Null for the one on this phone, whose version the app chooses itself. */
+    /** What Haveno on the user's computer said last. Null for the one on this phone, whose version the app chooses itself. */
     val nodeVersion: StateFlow<String?> = _nodeVersion
+
+    /**
+     * The other side is Haveno on the user's computer, which keeps the account, its password, backups and the Monero nodes to itself.
+     * The user says so when connecting, and the answer of the other side corrects it.
+     */
+    val desktop: StateFlow<Boolean> = settings.state.map { it.mode == Mode.Remote && it.desktop }.stateIn(scope, SharingStarted.Eagerly, settings.now.run { mode == Mode.Remote && desktop })
 
     private val ledger = MutableStateFlow<TradeLedger?>(null)
     val ledgerState: StateFlow<LedgerState> = ledger.flatMapLatest { it?.state ?: flowOf(LedgerState()) }.stateIn(scope, SharingStarted.Eagerly, LedgerState())
@@ -133,12 +140,14 @@ class Session(
 
     private val retry = Channel<Unit>(Channel.CONFLATED)
     private val passwords = Channel<String>(Channel.CONFLATED)
+    /** Counts up when the user has paired again, because a new password alone does not show in the settings. */
+    private val pairings = MutableStateFlow(0)
 
     fun start() {
         // read even when no screen shows them, because the ledger watches for offers that disappear
         scope.launch { myOffers.state.collect { } }
         scope.launch {
-            settings.state.map { Triple(it.mode, it.remoteUrl, it.proxy) }.distinctUntilChanged().collectLatest { (mode, url, proxy) ->
+            combine(settings.state.map { Triple(it.mode, it.remoteUrl, it.proxy) }.distinctUntilChanged(), pairings) { way, _ -> way }.collectLatest { (mode, url, proxy) ->
                 _client.value = null
                 _nodeVersion.value = null
                 feeds.forEach { it.reset() }
@@ -209,7 +218,7 @@ class Session(
     private suspend fun runRemote(url: String, proxy: String) {
         val endpoint = Endpoint.parseRemoteUrl(url).map { parsed ->
             Endpoint.Remote(parsed, settings.remotePassword.orEmpty(), proxyAddress(proxy))
-        }.getOrElse { _link.value = Link.Problem(say("Check the node address"), Say(it.message.orEmpty())); return }
+        }.getOrElse { _link.value = Link.Problem(if (settings.now.desktop) say("Check the address of your computer") else say("Check the node address"), Say(it.message.orEmpty())); return }
         openLedger(endpoint.id)
         stayConnected(endpoint)
     }
@@ -217,15 +226,17 @@ class Session(
     private suspend fun stayConnected(endpoint: Endpoint) {
         val remote = endpoint is Endpoint.Remote
         while (true) {
+            var refused = false
             val client = HavenoClient.connect(endpoint)
             try {
-                _link.value = if (remote) Link.Working(say("Connecting to your node"), say("Over Tor this can take a minute.")) else Link.Working(say("Starting Haveno"), say("This takes a minute."))
+                _link.value = if (remote) Link.Working(if (settings.now.desktop) say("Connecting to your computer") else say("Connecting to your node"), say("Over Tor this can take a minute.")) else Link.Working(say("Starting Haveno"), say("This takes a minute."))
                 greet(client, remote)
                 openAccount(client)
                 checkPassword()
                 _client.value = client
                 coroutineScope {
                     val syncing = launch { sync!!.run() }
+                    if (remote) launch { client.isDesktop()?.let { if (it != settings.now.desktop) settings.update { copy(desktop = it) } } }
                     awaitStarted(client)
                     _link.value = Link.Ready
                     _route.value = endpoint
@@ -237,9 +248,12 @@ class Session(
             } catch (t: Throwable) {
                 val error = DaemonError.from(t)
                 log.add("app", "Connection: ${error.kind} ${error.message}")
-                _link.value = Link.Problem(if (remote) say("Cannot reach your node") else say("Haveno does not answer"), when {
-                    error.kind == DaemonError.Kind.WrongPassword -> say("The node refused the password. Check it under More, Connection.")
-                    remote && error.outcomeUnknown -> say("Is the node running, and Orbot connected? The app keeps trying.")
+                refused = error.kind == DaemonError.Kind.WrongPassword
+                _link.value = Link.Problem(if (!remote) say("Haveno does not answer") else if (settings.now.desktop) say("Cannot reach your computer") else say("Cannot reach your node"), when {
+                    remote && !settings.now.desktop && error.kind == DaemonError.Kind.WrongPassword -> say("The node refused the password. Check it under More, Connection.")
+                    remote && !settings.now.desktop && error.outcomeUnknown -> say("Is the node running, and Orbot connected? The app keeps trying.")
+                    error.kind == DaemonError.Kind.WrongPassword -> say("Your computer refused the password. Scan the code again under More, Connection.")
+                    remote && error.outcomeUnknown -> say("Is Haveno running there with mobile access on, and is Orbot connected? If you made a new code, scan it under More, Connection. If the code has an authorization key, Orbot needs it too. The app keeps trying.")
                     else -> Say(error.friendly())
                 })
             } finally {
@@ -247,7 +261,8 @@ class Session(
                 _route.value = null
                 client.close()
             }
-            withTimeoutOrNull(if (foreground.value) 5.seconds else 1.minutes) { retry.receive() }
+            // after five wrong passwords in a minute Haveno refuses the right one too
+            withTimeoutOrNull(if (foreground.value && !refused) 5.seconds else 1.minutes) { retry.receive() }
         }
     }
 
@@ -366,6 +381,7 @@ class Session(
                 quiet && (now == 0L || target == 0L || now < target - 1) ->
                     Link.Working(say("Waiting for a Monero node"),
                         if (local && settings.now.moneroOverTor) say("Over Tor this is slow. If it does not end, turn off \"Always use Tor\" under Monero nodes and restart Haveno.")
+                        else if (desktop.value) say("The current one does not answer. Haveno tries others by itself, or choose one on your computer.")
                         else say("The current one does not answer. Haveno tries others by itself, or choose one under Monero nodes."))
                 now == 0L || target == 0L -> Link.Working(say("Connecting to the network"), say("Finding other Haveno nodes and a Monero node."))
                 now < target - 1 -> {
@@ -399,6 +415,9 @@ class Session(
 
     /** Try again now instead of waiting. */
     fun retryNow() { retry.trySend(Unit); if (settings.now.mode == Mode.Local) scope.launch { backend.start() } }
+
+    /** Connects anew after the address or the password was changed. */
+    fun pairedAgain() = pairings.update { it + 1 }
 
     fun submitPassword(password: String) { passwords.trySend(password) }
 

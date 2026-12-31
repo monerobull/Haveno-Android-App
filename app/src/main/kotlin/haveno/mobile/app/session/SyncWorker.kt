@@ -13,7 +13,7 @@ import haveno.mobile.app.data.Mode
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.minutes
 
-/** With a remote node nothing of ours runs in the background, so look for news every quarter of an hour. */
+/** With Haveno on a computer nothing of ours runs in the background, so look for news every quarter of an hour. */
 class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val graph = (applicationContext as HavenoApplication).hub.graph ?: return Result.success()

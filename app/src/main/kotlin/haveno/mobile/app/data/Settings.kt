@@ -17,7 +17,9 @@ data class Prefs(
     val mode: Mode,
     val plan: Plan,
     val remoteUrl: String,
-    /** host:port of the Tor SOCKS proxy for a remote node, or empty for a direct connection. */
+    /** Remote mode: whether [remoteUrl] is the desktop client. If not, it is a daemon without a user interface, like everything that 0.2.2 and older saved. */
+    val desktop: Boolean,
+    /** host:port of the Tor SOCKS proxy that leads to the computer, or empty for a direct connection. */
     val proxy: String,
     /** Local mode: whether the node should be running, also after a reboot. */
     val keepRunning: Boolean,
@@ -31,7 +33,7 @@ data class Prefs(
     val moneroOverTor: Boolean,
     /** Signature of the last message from the network that the user has put away. */
     val messageRead: String,
-    /** Version of the user's own node for which the warning on every tab was put away. */
+    /** Version of Haveno on the user's computer for which the warning on every tab was put away. */
     val versionAccepted: String,
 )
 
@@ -46,6 +48,7 @@ class Settings(context: Context, file: String, private val vault: Vault) {
         mode = enum("mode", Mode.None),
         plan = enum("plan", Plan.None),
         remoteUrl = prefs.getString("remoteUrl", "")!!,
+        desktop = prefs.getBoolean("desktop", false),
         proxy = prefs.getString("proxy", DEFAULT_PROXY)!!,
         keepRunning = prefs.getBoolean("keepRunning", true),
         currency = prefs.getString("currency", "")!!,
@@ -66,7 +69,7 @@ class Settings(context: Context, file: String, private val vault: Vault) {
         // written at once: a lost "plan" or "mode" after a crash would leave the app and the daemon disagreeing
         prefs.edit(commit = true) {
             putString("mode", new.mode.name); putString("plan", new.plan.name)
-            putString("remoteUrl", new.remoteUrl); putString("proxy", new.proxy)
+            putString("remoteUrl", new.remoteUrl); putBoolean("desktop", new.desktop); putString("proxy", new.proxy)
             putBoolean("keepRunning", new.keepRunning)
             putString("currency", new.currency); putBoolean("seedSaved", new.seedSaved)
             putBoolean("passwordSaved", new.passwordSaved)

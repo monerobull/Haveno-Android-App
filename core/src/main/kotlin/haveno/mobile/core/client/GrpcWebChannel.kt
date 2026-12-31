@@ -25,7 +25,7 @@ import okio.Buffer
 import okio.BufferedSource
 
 /**
- * Speaks gRPC-Web (binary) over HTTP/1.1, which is what the Haveno remote node proxy publishes as an onion service.
+ * Speaks gRPC-Web (binary) over HTTP/1.1, which is what the desktop client publishes as an onion service for phones.
  * Supports unary and server-streaming calls; the daemon API has no client streams.
  */
 class GrpcWebChannel(

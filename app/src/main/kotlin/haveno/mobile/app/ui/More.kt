@@ -59,6 +59,7 @@ fun MoreScreen() {
     val link by graph.session.link.collectAsStateWithLifecycle()
     val prefs by graph.settings.state.collectAsStateWithLifecycle()
     val update by graph.updates.state.collectAsStateWithLifecycle()
+    val desktop = onDesktop()
     var language by remember { mutableStateOf(false) }
     if (language) LanguagePicker(graph.hub) { language = false }
     val newApp by graph.appUpdates.found.collectAsStateWithLifecycle(null)
@@ -72,15 +73,15 @@ fun MoreScreen() {
         }
         item {
             Group {
-                LinkRow(R.drawable.ic_cloud_download_outline, tr("Backup"), tr("Save trades, accounts and wallet to a file")) { nav.navigate("backup") }; Line()
-                LinkRow(R.drawable.ic_key_outline, tr("Seed words"), if (prefs.seedSaved) null else tr("Not written down yet"), badge = if (prefs.seedSaved) null else tr("To do")) { nav.navigate("seed") }; Line()
-                LinkRow(R.drawable.ic_lock_closed_outline, tr("Security"), tr("App lock and account password")) { nav.navigate("security") }
+                LinkRow(R.drawable.ic_cloud_download_outline, tr("Backup"), if (desktop) tr("Made in Haveno on your computer") else tr("Save trades, accounts and wallet to a file")) { nav.navigate("backup") }; Line()
+                LinkRow(R.drawable.ic_key_outline, tr("Seed words"), if (desktop) tr("Shown in Haveno on your computer") else if (prefs.seedSaved) null else tr("Not written down yet"), badge = if (prefs.seedSaved || desktop) null else tr("To do")) { nav.navigate("seed") }; Line()
+                LinkRow(R.drawable.ic_lock_closed_outline, tr("Security"), if (desktop) tr("App lock") else tr("App lock and account password")) { nav.navigate("security") }
             }
         }
         item {
             Group {
-                LinkRow(R.drawable.ic_people_outline, tr("Network"), graph.network.title) { nav.navigate("network") }; Line()
                 LinkRow(if (prefs.mode == Mode.Remote) R.drawable.ic_link_outline else R.drawable.ic_phone_portrait_outline, tr("Connection"), link.title) { nav.navigate("connection") }; Line()
+                LinkRow(R.drawable.ic_people_outline, tr("Network"), graph.network.title) { nav.navigate("network") }; Line()
                 if (prefs.mode == Mode.Local) {
                     val new = update.found as? Update.Ready
                     LinkRow(R.drawable.ic_refresh, tr("Haveno version"), if (new != null) tr("{0} is available", new.version) else graph.network.release, badge = if (new != null) tr("New") else null) { nav.navigate("update") }; Line()
@@ -103,12 +104,18 @@ fun ConnectionScreen() {
     val link by graph.session.link.collectAsStateWithLifecycle()
     val ledger by graph.session.ledgerState.collectAsStateWithLifecycle()
     val prefs by graph.settings.state.collectAsStateWithLifecycle()
-    var editing by rememberSaveable { mutableStateOf(false) }
+    // true for the desktop client, false for a daemon
+    var editing by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var restoring by rememberSaveable { mutableStateOf(false) }
     var stopping by remember { mutableStateOf(false) }
     val local = prefs.mode == Mode.Local
     val strange by graph.strangeNode.collectAsStateWithLifecycle(null)
-    if (editing) { RemoteForm(graph, tr("Your node"), tr("Save and connect"), { editing = false }) { editing = false; graph.session.retryNow() }; return }
+    val desktop = onDesktop()
+    when (editing) {
+        true -> { DesktopForm(graph, if (desktop) tr("Pair again") else tr("Pair with your computer"), tr("Save and connect"), { editing = null }) { editing = null; graph.session.pairedAgain() }; return }
+        false -> { NodeForm(graph, tr("Your node"), tr("Save and connect"), { editing = null }) { editing = null; graph.session.pairedAgain() }; return }
+        null -> {}
+    }
     if (restoring) { SeedForm(graph, tr("Restore from seed"), { restoring = false }) { restoring = false; graph.settings.update { copy(plan = Plan.Seed) } }; return }
     ScrollPage(tr("Connection"), { nav.popBackStack() }) {
         val now = link
@@ -122,7 +129,7 @@ fun ConnectionScreen() {
         }
         strange?.let {
             val seen = it.version == prefs.versionAccepted
-            Notice(strangeNodeText(it), Mood.Warn, strangeNodeTitle(it), if (seen) null else tr("Show this only here")) { graph.settings.update { copy(versionAccepted = it.version) } }
+            Notice(strangeNodeText(it, desktop), Mood.Warn, strangeNodeTitle(it, desktop), if (seen) null else tr("Show this only here")) { graph.settings.update { copy(versionAccepted = it.version) } }
         }
         if (now is Link.NeedsPassword) {
             var password by remember { mutableStateOf("") }
@@ -139,10 +146,14 @@ fun ConnectionScreen() {
             if (now !is Link.Off) Group { LinkRow(R.drawable.ic_power_outline, tr("Stop Haveno"), tr("Saves everything and goes offline until you start it again"), mood = Mood.Bad) { stopping = true } }
             Small(tr("Haveno {0} runs on this phone. It starts again after a reboot unless you stop it.", graph.network.release))
         } else Group {
-            LinkRow(R.drawable.ic_create_outline, tr("Change address or password"), prefs.remoteUrl) { editing = true }
+            if (desktop) LinkRow(R.drawable.ic_qr_code_outline, tr("Scan a new code"), prefs.remoteUrl) { editing = true }
+            else {
+                LinkRow(R.drawable.ic_create_outline, tr("Change address or password"), prefs.remoteUrl) { editing = false }; Line()
+                LinkRow(R.drawable.ic_qr_code_outline, tr("Connect to my desktop client")) { editing = true }
+            }
         }
         Group {
-            LinkRow(R.drawable.ic_server_outline, tr("Monero nodes"), tr("Choose another one if the wallet does not catch up")) { nav.navigate("nodes") }; Line()
+            LinkRow(R.drawable.ic_server_outline, tr("Monero nodes"), if (desktop) tr("Chosen in Haveno on your computer") else tr("Choose another one if the wallet does not catch up")) { nav.navigate("nodes") }; Line()
             LinkRow(R.drawable.ic_document_text_outline, tr("Show log")) { nav.navigate("logs") }
         }
     }
@@ -163,6 +174,7 @@ fun NodesScreen() {
     var selected by remember { mutableStateOf<UrlConnection?>(null) }
     val key = "nodes"; val op = operation(key); val busy = op is Op.Running
     val connected = connected()
+    val desktop = onDesktop()
     fun run(label: String, block: suspend HavenoClient.() -> Unit) = session.operations.start(key, label) { session.need().block() }
     if (adding) {
         var url by rememberSaveable { mutableStateOf("") }; var user by rememberSaveable { mutableStateOf("") }; var password by remember { mutableStateOf("") }
@@ -174,8 +186,9 @@ fun NodesScreen() {
         }
         return
     }
-    ListPage(tr("Monero nodes"), { nav.popBackStack() }, bottom = { MainButton(tr("Add node"), enabled = connected) { adding = true } }) {
+    ListPage(tr("Monero nodes"), { nav.popBackStack() }, bottom = if (desktop) null else ({ MainButton(tr("Add node"), enabled = connected) { adding = true } })) {
         item { Body(tr("A node sends your wallet the blockchain. It cannot see your balance, but it can be slow or offline."), color = palette.soft) }
+        if (desktop) item { Notice(tr("You choose the node in Haveno on your computer. Here you see which one it uses.")) }
         item { OpNotice(op) { session.operations.clear(key) } }
         if (prefs.mode == Mode.Local) item {
             Panel {
@@ -184,12 +197,12 @@ fun NodesScreen() {
         }
         item { Freshness(nodes, connected, tr("Nodes")) }
         nodes.value?.let { now ->
-            item { Panel { Toggle(tr("Switch automatically"), tr("Use the best available node"), now.autoSwitch, enabled = connected && !busy) { on -> run(tr("Saving")) { setAutoSwitch(on) } } } }
+            item { Panel { Toggle(tr("Switch automatically"), tr("Use the best available node"), now.autoSwitch, enabled = connected && !busy && !desktop) { on -> run(tr("Saving")) { setAutoSwitch(on) } } } }
             item {
                 Group { now.all.sortedBy { it.url != now.current }.forEachIndexed { i, node ->
                     if (i > 0) Line()
                     val state = when (node.onlineStatus) { UrlConnection.OnlineStatus.ONLINE -> tr("Online"); UrlConnection.OnlineStatus.OFFLINE -> tr("Offline"); else -> tr("Not checked") }
-                    LinkRow(R.drawable.ic_server_outline, node.url.substringAfter("://"), state, badge = if (node.url == now.current) tr("In use") else null) { if (connected && !busy) selected = node }
+                    LinkRow(R.drawable.ic_server_outline, node.url.substringAfter("://"), state, badge = if (node.url == now.current) tr("In use") else null) { if (connected && !busy && !desktop) selected = node }
                 } }
             }
         }
@@ -206,6 +219,12 @@ fun NodesScreen() {
 fun BackupScreen() {
     val graph = LocalGraph.current
     val nav = LocalNav.current
+    if (onDesktop()) {
+        ScrollPage(tr("Backup"), { nav.popBackStack() }) {
+            Body(tr("Your trades, payment accounts and wallet are on your computer, so you make backups there: in Haveno, under Account, Backup."))
+        }
+        return
+    }
     val context = LocalContext.current
     val activity = context as MainActivity
     val ledger by graph.session.ledgerState.collectAsStateWithLifecycle()
@@ -330,6 +349,14 @@ fun SecurityScreen() {
             }
             problem?.let { Small(it, color = palette.bad) }
         }
+        if (onDesktop()) {
+            Panel {
+                Text(tr("Account password"), style = MaterialTheme.typography.titleMedium)
+                Body(tr("You change it in Haveno on your computer, under Account."), color = palette.soft)
+            }
+            Notice(tr("Open Haveno on your computer, go to Account, Mobile and choose “New code”. After that the lost phone can no longer reach your wallet."), title = tr("If you lose this phone"))
+            return@ScrollPage
+        }
         OpNotice(op) { graph.session.operations.clear(key) }
         if (changed) Notice(tr("Backups made before still open with the old password."), Mood.Good, tr("Password changed"))
         Panel {
@@ -398,7 +425,7 @@ fun AboutScreen() {
         Body(tr("Haveno is free software for trading Monero without a company in between. This app shows and controls a Haveno node; nobody operates it for you."), color = palette.soft)
         Group { LinkRow(R.drawable.ic_link_outline, tr("Project page"), BuildConfig.APP_LINK.substringAfter("://")) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.APP_LINK))) } } }
         // for the node on this phone it is on the page of the Haveno version
-        if (prefs.mode == Mode.Remote) Panel { Toggle(tr("Check once a day"), tr("Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your node."), app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
+        if (prefs.mode == Mode.Remote) Panel { Toggle(tr("Check once a day"), if (prefs.desktop) tr("Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your computer.") else tr("Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your node."), app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
         Notice(NOT_AFFILIATED)
         Small(tr("Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone."))
     }

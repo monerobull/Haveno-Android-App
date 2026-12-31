@@ -21,6 +21,8 @@ class DaemonError(val kind: Kind, message: String, cause: Throwable? = null) : E
         RateLimited,
         /** The daemon refused the request and said why. */
         Rejected,
+        /** The desktop client keeps this to itself, like the account, its password, backups and the Monero node. */
+        OnlyOnComputer,
         /** The daemon does not know this call: app and daemon versions do not match. */
         Unsupported,
     }
@@ -59,7 +61,8 @@ class DaemonError(val kind: Kind, message: String, cause: Throwable? = null) : E
                 Status.Code.RESOURCE_EXHAUSTED -> Kind.RateLimited
                 Status.Code.PERMISSION_DENIED -> if (text.contains("calls", ignoreCase = true)) Kind.RateLimited else Kind.Rejected
                 Status.Code.UNIMPLEMENTED -> Kind.Unsupported
-                else -> if (notReadyPhrases.any { text.contains(it, ignoreCase = true) }) Kind.NotReady else Kind.Rejected
+                else -> if (status.code == Status.Code.FAILED_PRECONDITION && text.contains("desktop application", ignoreCase = true)) Kind.OnlyOnComputer
+                    else if (notReadyPhrases.any { text.contains(it, ignoreCase = true) }) Kind.NotReady else Kind.Rejected
             }
             return DaemonError(kind, text.ifBlank { status.code.name.lowercase().replace('_', ' ') }, t)
         }

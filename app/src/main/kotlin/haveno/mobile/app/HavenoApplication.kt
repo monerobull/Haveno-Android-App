@@ -184,7 +184,7 @@ class Graph(val hub: Hub, val network: Network) {
 
     val appUpdates = AppUpdates(hub.settings, hub.releases, settings, session.route, scope, notifier, hub.foreground, log)
 
-    /** Set if the user's own node runs a version that is not known to work with this app. */
+    /** Set if Haveno on the user's computer is a version that is not known to work with this app. */
     val strangeNode: Flow<StrangeNode?> = combine(session.nodeVersion, hub.releases.approvals) { version, approvals ->
         // 1.15.0-SNAPSHOT is as good as 1.15.0
         version?.let { StrangeNode(it, approvals.of(HavenoVersion.ofRelease(it)?.toString().orEmpty())) }?.takeIf { it.verdict != Approvals.Verdict.Works }

@@ -8,11 +8,18 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +32,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import haveno.mobile.app.Graph
@@ -36,6 +48,7 @@ import haveno.mobile.app.data.Settings
 import haveno.mobile.app.runtime.Artifact
 import haveno.mobile.app.session.Session
 import haveno.mobile.core.client.Endpoint
+import haveno.mobile.core.client.Pairing
 import haveno.mobile.core.network.HavenoVersion
 import haveno.mobile.core.network.Network
 import haveno.mobile.core.network.Update
@@ -48,25 +61,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class SetupStep { Welcome, Remote, Wallet, Seed, Backup, Ready }
+private enum class SetupStep { Welcome, Desktop, Node, Wallet, Seed, Backup, Ready }
 
 @Composable
 fun Setup() {
     val graph = LocalGraph.current
     var step by rememberSaveable { mutableStateOf(if (KeptBackup.isFor(graph)) SetupStep.Backup else SetupStep.Welcome) }
     var remote by rememberSaveable { mutableStateOf(false) }
+    var advanced by rememberSaveable { mutableStateOf(false) }
     var plan by rememberSaveable { mutableStateOf(if (KeptBackup.isFor(graph)) Plan.Backup else Plan.Create) }
     fun back() {
         step = when (step) {
-            SetupStep.Remote, SetupStep.Wallet, SetupStep.Welcome -> SetupStep.Welcome
+            SetupStep.Desktop, SetupStep.Node, SetupStep.Wallet, SetupStep.Welcome -> SetupStep.Welcome
             SetupStep.Seed, SetupStep.Backup -> SetupStep.Wallet
-            SetupStep.Ready -> if (remote) SetupStep.Remote else SetupStep.Wallet
+            SetupStep.Ready -> if (!remote) SetupStep.Wallet else if (graph.settings.now.desktop) SetupStep.Desktop else SetupStep.Node
         }
     }
     BackHandler { if (step == SetupStep.Welcome) graph.hub.choose(null) else back() }
     when (step) {
-        SetupStep.Welcome -> Welcome({ graph.hub.choose(null) }, { remote = false; step = SetupStep.Wallet }, { remote = true; step = SetupStep.Remote })
-        SetupStep.Remote -> RemoteForm(graph, tr("Connect to your node"), tr("Continue"), ::back) { step = SetupStep.Ready }
+        SetupStep.Welcome -> Welcome({ graph.hub.choose(null) }, { remote = false; step = SetupStep.Wallet }, { remote = true; step = SetupStep.Desktop }, advanced, { advanced = it }) { remote = true; step = SetupStep.Node }
+        SetupStep.Desktop -> DesktopForm(graph, tr("Pair with your computer"), tr("Continue"), ::back) { step = SetupStep.Ready }
+        SetupStep.Node -> NodeForm(graph, tr("Connect to your node"), tr("Continue"), ::back) { step = SetupStep.Ready }
         SetupStep.Wallet -> WalletChoice(::back) { plan = it; BackupPassword.value = null; step = when (it) { Plan.Seed -> SetupStep.Seed; Plan.Backup -> SetupStep.Backup; else -> SetupStep.Ready } }
         SetupStep.Seed -> SeedForm(graph, tr("Restore from seed"), ::back) { step = SetupStep.Ready }
         SetupStep.Backup -> BackupChoice(graph, ::back) { step = SetupStep.Ready }
@@ -82,7 +97,7 @@ fun Setup() {
 }
 
 @Composable
-private fun Welcome(onBack: () -> Unit, onLocal: () -> Unit, onRemote: () -> Unit) = ScrollPage(LocalGraph.current.network.title, onBack) {
+private fun Welcome(onBack: () -> Unit, onLocal: () -> Unit, onDesktop: () -> Unit, advanced: Boolean, onAdvanced: (Boolean) -> Unit, onNode: () -> Unit) = ScrollPage(LocalGraph.current.network.title, onBack) {
     val installer = LocalGraph.current.backend.installer
     val (megabytes, first) = remember { installer.downloadBytes / 1_000_000 to installer.first }
     Logo(LocalGraph.current.network, 72.dp)
@@ -94,9 +109,24 @@ private fun Welcome(onBack: () -> Unit, onLocal: () -> Unit, onRemote: () -> Uni
         Body(tr("Everything stays on your phone. Downloads {0} MB once and needs {1} of storage. Works best if the phone may keep it running.", megabytes, Artifact.spaceText(first)), color = palette.soft)
         if (!Artifact.supported) Tag(tr("Needs a 64-bit phone"), Mood.Warn)
     }
-    Panel(onClick = onRemote) {
-        Text(tr("Connect to my own node"), style = MaterialTheme.typography.titleMedium)
-        Body(tr("For people who already run a Haveno node at home or on a server. Light on battery and storage."), color = palette.soft)
+    Panel(onClick = onDesktop) {
+        Text(tr("Connect to my desktop client"), style = MaterialTheme.typography.titleMedium)
+        Body(tr("Use the account you already have in Haveno on your computer. It has to stay on. Light on battery and storage."), color = palette.soft)
+    }
+    Row(Modifier.clip(RoundedCornerShape(10.dp)).clickable { onAdvanced(!advanced) }
+        .semantics { if (advanced) collapse { onAdvanced(false); true } else expand { onAdvanced(true); true } }.heightIn(min = 48.dp).padding(horizontal = 16.dp),
+        Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Text(tr("Advanced"), style = MaterialTheme.typography.titleMedium, color = palette.soft)
+        Glyph(R.drawable.ic_chevron_down, null, Modifier.rotate(if (advanced) 180f else 0f), palette.soft, 14.dp)
+    }
+    if (advanced) {
+        // may open below the edge of a small screen
+        val shown = remember { BringIntoViewRequester() }
+        LaunchedEffect(Unit) { shown.bringIntoView() }
+        Panel(Modifier.bringIntoViewRequester(shown), onClick = onNode) {
+            Text(tr("Connect to my own node"), style = MaterialTheme.typography.titleMedium)
+            Body(tr("For people who already run a Haveno node at home or on a server. Light on battery and storage."), color = palette.soft)
+        }
     }
 }
 
@@ -223,35 +253,98 @@ private fun wrongNetwork(backup: File, network: Network): String? {
     else tr("This backup is not from a mainnet, so it does not fit {0}. Go back and pick the network it was made on.", network.title)
 }
 
+/** A code with a key only works once Orbot has the key. Orbot does not let other apps hand it over, so the user has to copy it. */
 @Composable
-fun RemoteForm(graph: Graph, title: String, action: String, onBack: () -> Unit, onDone: () -> Unit) {
-    var address by rememberSaveable { mutableStateOf(graph.settings.now.remoteUrl) }
+private fun KeyStep(address: String, key: String, onBack: () -> Unit, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val addressLabel = tr("Address"); val keyLabel = tr("Authorization key")
+    var copied by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(onBack = onBack)
+    ScrollPage(tr("Add the key to Orbot"), onBack, bottom = {
+        MainButton(tr("Orbot has the key")) { copied?.let { forgetCopied(context, it) }; onDone() }
+    }) {
+        Body(tr("Your computer only answers phones that have its authorization key. Orbot makes the connection, so the key has to go there."))
+        Panel {
+            Body(tr("1. In Orbot, open More, Client Authorization and tap the plus."))
+            Body(tr("2. Copy the address and the key from here into the two fields, then save."))
+            for ((label, value) in listOf(addressLabel to address, keyLabel to key))
+                SideButton(if (copied == label) tr("{0} copied", label) else tr("Copy {0}", label), Modifier.fillMaxWidth()) { copyText(context, label, value, secret = true); copied = label }
+            Body(tr("3. Turn Orbot off and on again."))
+        }
+        Small(tr("Did you make a new code? It has a new address and a new key, so you can delete the old entry in Orbot."))
+    }
+}
+
+/** Pairs this phone with Haveno on the user's computer, by scanning its code or by typing it in. */
+@Composable
+fun DesktopForm(graph: Graph, title: String, action: String, onBack: () -> Unit, onDone: () -> Unit) = RemoteForm(graph, true, title, action, onBack, onDone)
+
+/** Connects to a daemon without a user interface, which a proxy makes reachable as gRPC-Web. */
+@Composable
+fun NodeForm(graph: Graph, title: String, action: String, onBack: () -> Unit, onDone: () -> Unit) = RemoteForm(graph, false, title, action, onBack, onDone)
+
+@Composable
+private fun RemoteForm(graph: Graph, desktop: Boolean, title: String, action: String, onBack: () -> Unit, onDone: () -> Unit) {
+    val known = remember { graph.settings.now.desktop == desktop }
+    var address by rememberSaveable { mutableStateOf(if (known) graph.settings.now.remoteUrl else "") }
     var password by rememberSaveable { mutableStateOf("") }
     var proxy by rememberSaveable { mutableStateOf(graph.settings.now.proxy) }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
-    val hasPassword = graph.settings.remotePassword != null
+    var proxyProblem by rememberSaveable { mutableStateOf<String?>(null) }
+    var scanning by rememberSaveable { mutableStateOf(false) }
+    var key by rememberSaveable { mutableStateOf<String?>(null) }
+    var showKey by rememberSaveable { mutableStateOf(false) }
+    val hasPassword = known && graph.settings.remotePassword != null
     fun onAddress(text: String) {
         problem = null
-        // the node prints "address;password" for pasting in one go
-        if (';' in text) { address = text.substringBefore(';').trim(); password = text.substringAfter(';').trim() } else address = text
+        // everything can be pasted in one go, the way the code has it
+        val code = Pairing.parse(text)
+        address = code?.address ?: text; key = code?.key
+        if (code != null) password = code.password
     }
-    ScrollPage(title, onBack, bottom = {
-        MainButton(action, enabled = address.isNotBlank() && (password.isNotEmpty() || hasPassword)) {
-            val url = Endpoint.parseRemoteUrl(address)
-            problem = url.exceptionOrNull()?.message
-                ?: tr("Write the proxy as host:port").takeIf { proxy.isNotBlank() && Session.proxyAddress(proxy) == null }
-            if (problem == null) {
-                if (password.isNotEmpty()) graph.settings.remotePassword = password
-                graph.settings.update { copy(remoteUrl = url.getOrThrow().toString(), proxy = proxy.trim()) }
-                onDone()
+    fun submit() {
+        val url = Endpoint.parseRemoteUrl(address)
+        problem = url.exceptionOrNull()?.message
+        proxyProblem = tr("Write the proxy as host:port").takeIf { proxy.isNotBlank() && Session.proxyAddress(proxy) == null }
+        if (problem != null || proxyProblem != null) return
+        if (key != null && !showKey) { showKey = true; return }
+        if (password.isNotEmpty()) graph.settings.remotePassword = password
+        graph.settings.update { copy(remoteUrl = url.getOrThrow().toString(), desktop = desktop, proxy = proxy.trim()) }
+        onDone()
+    }
+    Secret()
+    if (scanning) {
+        ScanScreen(if (desktop) tr("Point the camera at the code on your computer.") else tr("Point the camera at the code of your node."),
+            if (desktop) tr("This is not the code from Account, Mobile.") else tr("This is not the code of a Haveno node."), Pairing::parse, { scanning = false }) { code ->
+            address = code.address; password = code.password; key = code.key; scanning = false
+            submit()
+        }
+        return
+    }
+    key?.let { if (showKey) { KeyStep(address, it, { showKey = false }) { submit() }; return } }
+    ScrollPage(title, onBack, bottom = if (address.isBlank()) null else ({
+        MainButton(action, enabled = password.isNotEmpty() || hasPassword) { submit() }
+    })) {
+        Panel {
+            Body(tr("1. Install Orbot on this phone and turn it on. The connection goes over Tor."))
+            if (desktop) {
+                Body(tr("2. Open the desktop client of {0} on your computer and go to Account, Mobile.", graph.network.title))
+                Body(tr("3. Choose “Enable mobile access”, then “Show code”."))
+                Body(tr("4. Scan the code."))
+                Small(tr("If there is no Mobile page, your desktop client is too old for this."))
+            } else {
+                Body(tr("2. Start your node. It shows a QR code with its address and password."))
+                Body(tr("3. Scan the code."))
             }
         }
-    }) {
-        Body(tr("Your node shows its address and password when it starts. You can paste both at once."), color = palette.soft)
+        // with an address the button below is the main one
+        if (address.isBlank()) MainButton(tr("Scan code")) { scanning = true } else SideButton(tr("Scan code"), Modifier.fillMaxWidth()) { scanning = true }
+        Notice(if (!desktop) tr("Anyone with this code can spend your money, so never show it to anyone.") else tr("Anyone with this code can spend your money, so never show it to anyone. Your computer has to stay on with Haveno running, or offers go offline and trades do not move on."), Mood.Warn)
+        Heading(tr("Or type it in"))
         Entry(address, ::onAddress, tr("Address"), error = problem, keyboard = KeyboardType.Uri, hint = tr("For example abc…xyz.onion"))
         Entry(password, { password = it }, tr("Password"), keyboard = KeyboardType.Password, hint = if (hasPassword) tr("Leave empty to keep the saved one") else null)
-        Entry(proxy, { proxy = it }, tr("Tor proxy"), hint = tr("Orbot listens on {0}. Leave empty only for an https address.", Settings.DEFAULT_PROXY))
-        Notice(tr("To reach an .onion address, install Orbot and turn it on first."), Mood.Plain)
+        if (desktop) Small(tr("If your computer also shows an authorization key, add it in Orbot under More, Client Authorization."))
+        Entry(proxy, { proxy = it; proxyProblem = null }, tr("Tor proxy"), error = proxyProblem, hint = tr("Orbot listens on {0}. Leave empty only for an https address.", Settings.DEFAULT_PROXY))
     }
 }
 

@@ -1,6 +1,7 @@
 package haveno.mobile.core.client
 
 import haveno.mobile.core.trade
+import haveno.proto.grpc.CheckConnectionReply
 import haveno.proto.grpc.GetTradesReply
 import haveno.proto.grpc.GetTradesRequest.Category
 import haveno.proto.grpc.NotificationMessage
@@ -56,6 +57,55 @@ class GrpcWebChannelTest {
         server.enqueue(reply(GetTradesReply.getDefaultInstance().toByteArray(), cut = true))
         val error = kindOf { client().confirmPaymentSent("a-1") }
         assertTrue(error.outcomeUnknown)
+    }
+
+    @Test fun `tells the desktop client from a daemon`() = runBlocking {
+        val refusal = "grpc-status: 9\r\ngrpc-message: Not available while the desktop application is running\r\n"
+        server.enqueue(reply(trailers = refusal))
+        assertEquals(true, client().isDesktop())
+        assertEquals("/io.haveno.protobuffer.XmrConnections/CheckConnection", server.takeRequest().url.encodedPath)
+        server.enqueue(reply(CheckConnectionReply.getDefaultInstance().toByteArray()))
+        assertEquals(false, client().isDesktop())
+        server.enqueue(MockResponse.Builder().code(502).build())
+        assertNull(client().isDesktop())
+        server.enqueue(reply(trailers = refusal))
+        val error = kindOf { client().changePassword("old", "new") }
+        assertEquals(DaemonError.Kind.OnlyOnComputer, error.kind)
+        assertFalse(error.outcomeUnknown)
+        server.enqueue(reply(trailers = "grpc-status: 9\r\ngrpc-message: something else\r\n"))
+        assertEquals(DaemonError.Kind.Rejected, kindOf { client().trades(Category.OPEN) }.kind)
+    }
+
+    @Test fun `the code of the desktop client`() {
+        val onion = "a".repeat(56) + ".onion"
+        val code = Pairing.parse("$onion;0123456789abcdef")!!
+        assertEquals(onion, code.address)
+        assertEquals("0123456789abcdef", code.password)
+        assertEquals("http://$onion:2134/", Endpoint.parseRemoteUrl(code.address).getOrThrow().toString())
+        assertNull(code.key)
+        // the remote node makes a UUID its password
+        assertEquals("0f8fad5b-d9cb-469f-a165-70867728950e", Pairing.parse("$onion;0f8fad5b-d9cb-469f-a165-70867728950e")!!.password)
+        for (other in listOf("", onion, "$onion;", ";secret", "node.example;secret", "monero:44AFFq5kSiGBoZ4NMDwYtN18", "havenohavenohaveno")) assertNull(other, Pairing.parse(other))
+    }
+
+    @Test fun `the code of the desktop client with a key for Tor`() {
+        val onion = "a".repeat(56) + ".onion"; val key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".repeat(2).take(52)
+        val code = Pairing.parse("$onion;0123456789abcdef;$key")!!
+        assertEquals(listOf(onion, "0123456789abcdef", key), listOf(code.address, code.password, code.key))
+        // half a key must not end up in the password
+        for (bad in listOf("", key.dropLast(1), key.lowercase(), "$key;x")) assertNull(bad, Pairing.parse("$onion;0123456789abcdef;$bad"))
+    }
+
+    @Test fun `only a bare onion address gets the port for phones`() {
+        val onion = "a".repeat(56) + ".onion"
+        fun read(text: String) = Endpoint.parseRemoteUrl(text).getOrThrow().toString()
+        assertEquals("http://$onion:2134/", read(onion))
+        assertEquals("http://$onion:2134/", read("$onion/"))
+        assertEquals("http://$onion/", read("$onion:80"))
+        assertEquals("http://$onion:9999/", read("$onion:9999"))
+        // what was saved means the same when it is read again
+        for (saved in listOf("http://$onion/", "http://$onion:2134/", "https://node.example/", "http://127.0.0.1:3201/")) assertEquals(saved, read(saved))
+        assertEquals("http://127.0.0.1/", read("127.0.0.1"))
     }
 
     @Test fun `address rules`() {

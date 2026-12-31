@@ -59,6 +59,7 @@ fun DaemonError.friendly(changing: Boolean = false): String = if (tradingHalted)
     DaemonError.Kind.WrongPassword -> tr("The node refused the password.")
     DaemonError.Kind.NotReady -> tr("Haveno is still starting. Try again in a moment.")
     DaemonError.Kind.RateLimited -> tr("Too many requests. Try again in a moment.")
+    DaemonError.Kind.OnlyOnComputer -> tr("This can only be done in Haveno on your computer.")
     DaemonError.Kind.Unsupported -> tr("This node runs a different Haveno version that cannot do this.")
     DaemonError.Kind.Rejected -> amountLimit?.let { tr("The amount is too high. Haveno allows at most {0} with this payment account for such a trade.", xmr(it)) } ?: message.orEmpty().substringAfterLast("Exception: ").trim().replaceFirstChar { it.uppercase() }.ifEmpty { tr("Haveno refused this.") }
 }

@@ -64,6 +64,7 @@ private val XmrTx.status: Pair<String, Mood> get() = when {
 @Composable
 fun WalletScreen() {
     val graph = LocalGraph.current
+    val desktop = onDesktop()
     val nav = LocalNav.current
     val balances by graph.session.balances.state.collectAsStateWithLifecycle()
     val txs by graph.session.transactions.state.collectAsStateWithLifecycle()
@@ -87,7 +88,7 @@ fun WalletScreen() {
                     }
                 }
             }
-            if (connected && !prefs.seedSaved) item {
+            if (connected && !prefs.seedSaved && !desktop) item {
                 Notice(tr("If this phone breaks or gets lost, only your seed words and a backup file bring your money and trades back."), Mood.Warn, tr("Secure your wallet"), tr("Write down seed words")) { nav.navigate("seed") }
             }
             val list = txs.value
@@ -201,7 +202,7 @@ fun SendScreen() {
         return
     }
     if (scanning) {
-        ScanScreen({ scanning = false }) { request ->
+        ScanScreen(tr("Point the camera at the QR code of a Monero address."), tr("This QR code is not a Monero address."), MoneroRequest::parse, { scanning = false }) { request ->
             address = request.address
             request.amount?.let { amountText = Xmr.plain(it); all = false }
             scanning = false
@@ -240,6 +241,13 @@ fun SendScreen() {
 fun SeedScreen() {
     val graph = LocalGraph.current
     val nav = LocalNav.current
+    if (onDesktop()) {
+        ScrollPage(tr("Seed words"), { nav.popBackStack() }) {
+            Body(tr("Your wallet is on your computer, and its seed words are only shown there: in Haveno, under Account, Wallet seed."))
+            Notice(tr("Anyone who has these words can take your money. No arbitrator, trader or developer will ever ask for them."), Mood.Warn)
+        }
+        return
+    }
     val activity = LocalContext.current as MainActivity
     val client by graph.session.client.collectAsStateWithLifecycle()
     // never saved: turning the phone asks again

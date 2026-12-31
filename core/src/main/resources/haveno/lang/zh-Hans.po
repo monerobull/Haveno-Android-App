@@ -244,6 +244,10 @@ msgid "The node refused the password."
 msgstr "节点拒绝了该密码。"
 
 #: Operations.kt
+msgid "This can only be done in Haveno on your computer."
+msgstr "此操作只能在您电脑上的 Haveno 中进行。"
+
+#: Operations.kt
 msgid "Haveno is still starting. Try again in a moment."
 msgstr "Haveno 仍在启动。请稍后再试。"
 
@@ -328,10 +332,16 @@ msgid "Haveno could not start"
 msgstr "Haveno 无法启动"
 
 #: Session.kt
+msgid "Check the address of your computer"
+msgstr "请检查您电脑的地址"
+
 msgid "Check the node address"
 msgstr "请检查节点地址"
 
 #: Session.kt
+msgid "Connecting to your computer"
+msgstr "正在连接您的电脑"
+
 msgid "Connecting to your node"
 msgstr "正在连接您的节点"
 
@@ -348,6 +358,9 @@ msgid "This takes a minute."
 msgstr "这需要一分钟。"
 
 #: Session.kt
+msgid "Cannot reach your computer"
+msgstr "无法连接到您的电脑"
+
 msgid "Cannot reach your node"
 msgstr "无法连接到您的节点"
 
@@ -356,10 +369,16 @@ msgid "Haveno does not answer"
 msgstr "Haveno 没有响应"
 
 #: Session.kt
+msgid "Your computer refused the password. Scan the code again under More, Connection."
+msgstr "您的电脑拒绝了该密码。请在“更多 → 连接”中重新扫描配对码。"
+
 msgid "The node refused the password. Check it under More, Connection."
 msgstr "节点拒绝了该密码。请在“更多 → 连接”中检查。"
 
 #: Session.kt
+msgid "Is Haveno running there with mobile access on, and is Orbot connected? If you made a new code, scan it under More, Connection. If the code has an authorization key, Orbot needs it too. The app keeps trying."
+msgstr "电脑上的 Haveno 是否正在运行并已开启手机访问？Orbot 是否已连接？如果您生成了新配对码，请在“更多 → 连接”中扫描。如果配对码包含授权密钥，也需要将其添加到 Orbot。应用会继续尝试。"
+
 msgid "Is the node running, and Orbot connected? The app keeps trying."
 msgstr "节点在运行吗？Orbot 已连接吗？应用会继续尝试。"
 
@@ -402,6 +421,10 @@ msgstr "通过 Tor 会很慢。如果一直没有结束，请在“Monero 节点
 #: Session.kt
 msgid "The current one does not answer. Haveno tries others by itself, or choose one under Monero nodes."
 msgstr "当前节点没有响应。Haveno 会自动尝试其他节点，您也可以在“Monero 节点”中自行选择。"
+
+#: Session.kt
+msgid "The current one does not answer. Haveno tries others by itself, or choose one on your computer."
+msgstr "当前节点没有响应。Haveno 会自动尝试其他节点，您也可以在电脑上自行选择。"
 
 #: Session.kt
 msgid "Connecting to the network"
@@ -1380,6 +1403,9 @@ msgid "About"
 msgstr "关于"
 
 #: More.kt
+msgid "Pair again"
+msgstr "重新配对"
+
 msgid "Your node"
 msgstr "您的节点"
 
@@ -1428,8 +1454,46 @@ msgid "Haveno {0} runs on this phone. It starts again after a reboot unless you 
 msgstr "Haveno {0} 正在此手机上运行。除非您将其停止，否则重启手机后会自动启动。"
 
 #: More.kt
+msgid "Scan a new code"
+msgstr "扫描新配对码"
+
 msgid "Change address or password"
 msgstr "更改地址或密码"
+
+#: More.kt
+msgid "Shown in Haveno on your computer"
+msgstr "在电脑上的 Haveno 中显示"
+
+msgid "Made in Haveno on your computer"
+msgstr "在电脑上的 Haveno 中创建"
+
+#: More.kt
+msgid "App lock"
+msgstr "应用锁"
+
+#: More.kt
+msgid "Chosen in Haveno on your computer"
+msgstr "在电脑上的 Haveno 中选择"
+
+#: More.kt
+msgid "You choose the node in Haveno on your computer. Here you see which one it uses."
+msgstr "请在电脑上的 Haveno 中选择节点。此处显示它正在使用哪一个。"
+
+#: More.kt
+msgid "Your trades, payment accounts and wallet are on your computer, so you make backups there: in Haveno, under Account, Backup."
+msgstr "您的交易、支付账户和钱包都在电脑上，因此请在电脑上备份：在 Haveno 中进入“账户 → 备份”。"
+
+#: More.kt
+msgid "You change it in Haveno on your computer, under Account."
+msgstr "请在电脑上的 Haveno 中，在“账户”下更改。"
+
+#: More.kt
+msgid "If you lose this phone"
+msgstr "如果您丢失了此手机"
+
+#: More.kt
+msgid "Open Haveno on your computer, go to Account, Mobile and choose “New code”. After that the lost phone can no longer reach your wallet."
+msgstr "请在电脑上打开 Haveno，进入“账户 → 手机”，选择“新配对码”。此后，丢失的手机将无法再访问您的钱包。"
 
 #: More.kt
 msgid "Choose another one if the wallet does not catch up"
@@ -1800,6 +1864,9 @@ msgid "The app first saves everything, which can take a minute or two. After tha
 msgstr "应用会先保存所有数据，这可能需要一两分钟。之后 {0} 将离线，直到您切换回来：您在那里的报价无法被接受，交易也不会推进，但期限仍在计时。"
 
 #: Networks.kt
+msgid "The app no longer looks for news from {0} on your computer until you switch back."
+msgstr "在您切换回来之前，应用不再查看您电脑上 {0} 的新消息。"
+
 msgid "The app no longer looks for news from your {0} node until you switch back."
 msgstr "在您切换回来之前，应用不会再查看您的 {0} 节点的动态。"
 
@@ -2508,8 +2575,93 @@ msgid "Point the camera at the QR code of a Monero address."
 msgstr "请将相机对准 Monero 地址的二维码。"
 
 #: Setup.kt
+msgid "Pair with your computer"
+msgstr "与您的电脑配对"
+
 msgid "Connect to your node"
 msgstr "连接到您的节点"
+
+#: Setup.kt
+msgid "Point the camera at the code on your computer."
+msgstr "请将摄像头对准电脑上的配对码。"
+
+#: Setup.kt
+msgid "This is not the code from Account, Mobile."
+msgstr "这不是“账户 → 手机”中的配对码。"
+
+#: Setup.kt
+msgid "1. Install Orbot on this phone and turn it on. The connection goes over Tor."
+msgstr "1. 在此手机上安装并开启 Orbot。连接会通过 Tor 进行。"
+
+#: Setup.kt
+msgid "2. Open the desktop client of {0} on your computer and go to Account, Mobile."
+msgstr "2. 在电脑上打开 {0} 的桌面客户端，进入“账户 → 手机”。"
+
+#: Setup.kt
+msgid "3. Choose “Enable mobile access”, then “Show code”."
+msgstr "3. 选择“启用手机访问”，然后选择“显示配对码”。"
+
+#: Setup.kt
+msgid "4. Scan the code."
+msgstr "4. 扫描配对码。"
+
+#: Setup.kt
+msgid "If there is no Mobile page, your desktop client is too old for this."
+msgstr "如果没有“手机”页面，说明您的桌面客户端版本过旧，不支持此功能。"
+
+#: Setup.kt
+msgid "Scan code"
+msgstr "扫描配对码"
+
+#: Setup.kt
+msgid "Anyone with this code can spend your money, so never show it to anyone. Your computer has to stay on with Haveno running, or offers go offline and trades do not move on."
+msgstr "任何持有此配对码的人都可以花费您的资金，切勿向任何人展示。您的电脑必须保持开机并运行 Haveno，否则报价会下线，交易也不会继续。"
+
+#: Setup.kt
+msgid "If your computer also shows an authorization key, add it in Orbot under More, Client Authorization."
+msgstr "如果电脑上还显示了授权密钥，请在 Orbot 的 More → Client Authorization 中添加。"
+
+msgid "Authorization key"
+msgstr "授权密钥"
+
+msgid "Add the key to Orbot"
+msgstr "将密钥添加到 Orbot"
+
+msgid "Orbot has the key"
+msgstr "已添加到 Orbot"
+
+msgid "Your computer only answers phones that have its authorization key. Orbot makes the connection, so the key has to go there."
+msgstr "您的电脑只响应持有授权密钥的手机。连接由 Orbot 建立，因此需要将密钥添加到 Orbot。"
+
+msgid "1. In Orbot, open More, Client Authorization and tap the plus."
+msgstr "1. 在 Orbot 中打开 More → Client Authorization，然后点按加号。"
+
+msgid "2. Copy the address and the key from here into the two fields, then save."
+msgstr "2. 将此处的地址和密钥分别复制到两个输入框中，然后保存。"
+
+msgid "3. Turn Orbot off and on again."
+msgstr "3. 关闭 Orbot，然后重新开启。"
+
+msgid "Did you make a new code? It has a new address and a new key, so you can delete the old entry in Orbot."
+msgstr "生成了新配对码？它使用新的地址和密钥，因此您可以在 Orbot 中删除旧条目。"
+
+msgid "Point the camera at the code of your node."
+msgstr "将相机对准您节点的配对码。"
+
+msgid "This is not the code of a Haveno node."
+msgstr "这不是 Haveno 节点的配对码。"
+
+msgid "2. Start your node. It shows a QR code with its address and password."
+msgstr "2. 启动您的节点。它会显示包含地址和密码的二维码。"
+
+msgid "3. Scan the code."
+msgstr "3. 扫描二维码。"
+
+msgid "Anyone with this code can spend your money, so never show it to anyone."
+msgstr "任何持有此配对码的人都可以花费您的资金，切勿向任何人展示。"
+
+msgid "Or type it in"
+msgstr "或手动输入"
 
 #: Setup.kt
 msgid "Continue"
@@ -2536,10 +2688,19 @@ msgid "Needs a 64-bit phone"
 msgstr "需要 64 位手机"
 
 #: Setup.kt
+msgid "Connect to my desktop client"
+msgstr "连接到我的桌面客户端"
+
+msgid "Advanced"
+msgstr "高级"
+
 msgid "Connect to my own node"
 msgstr "连接到我自己的节点"
 
 #: Setup.kt
+msgid "Use the account you already have in Haveno on your computer. It has to stay on. Light on battery and storage."
+msgstr "使用您电脑上 Haveno 中已有的账户。电脑需要保持开机。节省手机的电量和存储空间。"
+
 msgid "For people who already run a Haveno node at home or on a server. Light on battery and storage."
 msgstr "适合已在家中或服务器上运行 Haveno 节点的人。节省电量和存储空间。"
 
@@ -2676,10 +2837,6 @@ msgid "Write the proxy as host:port"
 msgstr "请按 主机:端口 的格式填写代理"
 
 #: Setup.kt
-msgid "Your node shows its address and password when it starts. You can paste both at once."
-msgstr "您的节点启动时会显示地址和密码。您可以将两者一次性粘贴。"
-
-#: Setup.kt
 msgid "For example abc…xyz.onion"
 msgstr "例如 abc…xyz.onion"
 
@@ -2694,10 +2851,6 @@ msgstr "Tor 代理"
 #: Setup.kt
 msgid "Orbot listens on {0}. Leave empty only for an https address."
 msgstr "Orbot 在 {0} 上监听。仅在使用 https 地址时才可留空。"
-
-#: Setup.kt
-msgid "To reach an .onion address, install Orbot and turn it on first."
-msgstr "要访问 .onion 地址，请先安装并开启 Orbot。"
 
 #: Setup.kt
 msgid "Almost done"
@@ -3216,10 +3369,6 @@ msgid "{0}. You can update when this is done."
 msgstr "{0}。完成后即可更新。"
 
 #: Update.kt
-msgid "Installed"
-msgstr "已安装"
-
-#: Update.kt
 msgid "Last checked"
 msgstr "上次检查"
 
@@ -3228,8 +3377,16 @@ msgid "Could not check for updates"
 msgstr "无法检查更新"
 
 #: Update.kt
-msgid "You have the newest version that works with this app."
-msgstr "您使用的已是与此应用兼容的最新版本。"
+msgid "Could not check for a new version of the app"
+msgstr "无法检查应用的新版本"
+
+#: Update.kt
+msgid "Haveno and this app are up to date."
+msgstr "Haveno 和本应用均为最新版本。"
+
+#: Update.kt
+msgid "You have the newest Haveno that works with this app."
+msgstr "您使用的已是与此应用兼容的最新版 Haveno。"
 
 #: Update.kt
 msgid "{0} has released version {1}. It was not yet checked with this app, so the app does not offer it. Your version keeps working until then, unless {0} stops trading for it."
@@ -3488,6 +3645,9 @@ msgid "Compare the first and last characters with the address you were given. Se
 msgstr "请将开头和结尾的字符与对方提供的地址进行核对。已发送的 Monero 无法追回。"
 
 #: Wallet.kt
+msgid "Your wallet is on your computer, and its seed words are only shown there: in Haveno, under Account, Wallet seed."
+msgstr "您的钱包在电脑上，助记词也只在电脑上显示：在 Haveno 中进入“账户 → 钱包密钥”。"
+
 msgid "Show seed words"
 msgstr "显示助记词"
 
@@ -3580,16 +3740,16 @@ msgid "UPI address"
 msgstr "UPI 地址"
 
 #: Endpoint.kt
-msgid "Enter the address of your node"
-msgstr "请输入您的节点地址"
+msgid "Enter the address"
+msgstr "请输入地址"
 
 #: Endpoint.kt
 msgid "That is not a valid address"
 msgstr "这不是有效的地址"
 
 #: Endpoint.kt
-msgid "Use the node's .onion address, or https:// for other addresses"
-msgstr "请使用节点的 .onion 地址；其他地址请使用 https://"
+msgid "Use the .onion address, or https:// for other addresses"
+msgstr "请使用 .onion 地址；其他地址请使用 https://"
 
 #: HavenoClient.kt
 msgid "The backup file is shorter than expected"
@@ -4020,6 +4180,15 @@ msgid "Open the download page"
 msgstr "打开下载页面"
 
 #: Update.kt
+msgid "Your computer runs Haveno {0}"
+msgstr "您的电脑运行的是 Haveno {0}"
+
+msgid "This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of your node."
+msgstr "本应用是为 Haveno {0} 制作的。尚未有人检查过它能否与 Haveno {1} 配合使用。某些功能可能会失败或显示错误，交易中也不例外。请查看应用或您的节点是否有更新。"
+
+msgid "This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your node before you trade."
+msgstr "本应用是为 Haveno {0} 制作的，已知 Haveno {1} 会导致问题。交易前请在您的节点上使用其他版本。"
+
 msgid "Your node runs Haveno {0}"
 msgstr "您的节点运行的是 Haveno {0}"
 
@@ -4028,12 +4197,12 @@ msgid "This app was made for Haveno {0}, and Haveno {1} needs a newer version of
 msgstr "本应用是为 Haveno {0} 制作的，而 Haveno {1} 需要更新版本的应用。在您更新应用之前，某些功能可能会失败或显示错误，交易中也不例外。"
 
 #: Update.kt
-msgid "This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your node before you trade."
-msgstr "本应用是为 Haveno {0} 制作的，已知 Haveno {1} 会导致问题。交易前请在您的节点上使用其他版本。"
+msgid "This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your computer before you trade."
+msgstr "本应用是为 Haveno {0} 制作的，已知 Haveno {1} 会导致问题。交易前请在您的电脑上使用其他版本。"
 
 #: Update.kt
-msgid "This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of your node."
-msgstr "本应用是为 Haveno {0} 制作的。尚未有人检查过它能否与 Haveno {1} 配合使用。某些功能可能会失败或显示错误，交易中也不例外。请查看应用或您的节点是否有更新。"
+msgid "This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of Haveno on your computer."
+msgstr "本应用是为 Haveno {0} 制作的。尚未有人检查过它能否与 Haveno {1} 配合使用。某些功能可能会失败或显示错误，交易中也不例外。请查看应用或您电脑上的 Haveno 是否有更新。"
 
 #: App.kt
 msgid "This app was made for Haveno {0}. Tap to see what that means."
@@ -4044,6 +4213,9 @@ msgid "Show this only here"
 msgstr "仅在此处显示"
 
 #: More.kt
+msgid "Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your computer."
+msgstr "向 GitHub 查询本应用的新版本，以及哪些 Haveno 版本可与其配合使用。查询会通过与连接您的电脑相同的代理进行。"
+
 msgid "Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your node."
 msgstr "向 GitHub 查询本应用的新版本，以及哪些 Haveno 版本可与其配合使用。查询会通过与连接您的节点相同的代理进行。"
 

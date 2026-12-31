@@ -254,7 +254,7 @@ private fun VersionBar(onClick: () -> Unit) {
     val graph = LocalGraph.current
     val prefs by graph.settings.state.collectAsStateWithLifecycle()
     val strange = graph.strangeNode.collectAsStateWithLifecycle(null).value ?: return
-    if (strange.version != prefs.versionAccepted) Bar(Mood.Warn, strangeNodeTitle(strange), tr("This app was made for Haveno {0}. Tap to see what that means.", BuildConfig.DAEMON_SUPPORTED), onClick)
+    if (strange.version != prefs.versionAccepted) Bar(Mood.Warn, strangeNodeTitle(strange, prefs.desktop), tr("This app was made for Haveno {0}. Tap to see what that means.", BuildConfig.DAEMON_SUPPORTED), onClick)
 }
 
 @Composable
@@ -290,6 +290,10 @@ private fun LinkBar(onClick: () -> Unit) {
 
 @Composable
 fun connected(): Boolean = LocalGraph.current.session.client.collectAsStateWithLifecycle().value != null
+
+/** Whether the account, its password, backups and the Monero nodes are looked after on the user's computer. See [haveno.mobile.app.session.Session.desktop]. */
+@Composable
+fun onDesktop(): Boolean = LocalGraph.current.session.desktop.collectAsStateWithLifecycle().value
 
 @Composable
 fun operation(key: String): Op? = LocalGraph.current.session.operations.all.collectAsStateWithLifecycle().value[key]

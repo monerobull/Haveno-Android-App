@@ -30,24 +30,31 @@ fun UpdateScreen() {
     val app by graph.hub.settings.state.collectAsStateWithLifecycle()
     val ledger by graph.session.ledgerState.collectAsStateWithLifecycle()
     val busy by graph.busy.collectAsStateWithLifecycle(null)
+    val appCheck by graph.appUpdates.state.collectAsStateWithLifecycle()
+    val checking = state.checking || appCheck.checking
+    val newApp by graph.appUpdates.found.collectAsStateWithLifecycle(null)
     val op = operation(UPDATE)
     var asking by remember { mutableStateOf(false) }
     val now = graph.network
     val ready = state.found as? Update.Ready
     ScrollPage(tr("Haveno version"), { nav.popBackStack() }, bottom = {
         if (ready != null) MainButton((op as? Op.Running)?.label ?: tr("Update to {0}", ready.version), enabled = busy == null, busy = op is Op.Running) { asking = true }
-        else MainButton(if (state.checking) tr("Checking") else tr("Check now"), busy = state.checking) { graph.updates.check() }
+        else MainButton(if (checking) tr("Checking") else tr("Check now"), busy = checking) { graph.updates.check(); graph.appUpdates.check() }
     }) {
         OpNotice(op) { graph.session.operations.clear(UPDATE) }
+        newApp?.let { AppUpdateNotice(it, local = true) }
         if (op !is Op.Running) busy?.let { Notice(tr("{0}. You can update when this is done.", it), Mood.Accent) }
         Panel {
-            Fact(tr("Installed"), now.release)
+            Fact(tr("Haveno"), now.release)
+            Fact(tr("App"), BuildConfig.VERSION_NAME)
             Fact(tr("Network"), now.title)
             state.checkedAt?.let { Fact(tr("Last checked"), dateTime(it)) }
         }
         state.problem?.let { Notice(it, Mood.Warn, tr("Could not check for updates")) }
+        // without a connection both fail for the same reason
+        appCheck.problem?.takeIf { it != state.problem }?.let { Notice(it, Mood.Warn, tr("Could not check for a new version of the app")) }
         when (val found = state.found) {
-            Update.None -> Notice(tr("You have the newest version that works with this app."), Mood.Good)
+            Update.None -> if (appCheck.done && newApp == null) Notice(tr("Haveno and this app are up to date."), Mood.Good) else Notice(tr("You have the newest Haveno that works with this app."), Mood.Good)
             is Update.Unchecked -> Notice(tr("{0} has released version {1}. It was not yet checked with this app, so the app does not offer it. Your version keeps working until then, unless {0} stops trading for it.", now.name, found.version), Mood.Accent, tr("Version {0} is out", found.version))
             is Update.NeedsApp -> Notice(tr("{0} has released version {1}, but it needs a newer version of this app. You find it on the project page under About.", now.name, found.version), Mood.Warn, tr("Update the app first"))
             is Update.Ready -> {
@@ -87,12 +94,14 @@ fun AppUpdateNotice(version: String, local: Boolean) {
     }
 }
 
-fun strangeNodeTitle(node: StrangeNode) = tr("Your node runs Haveno {0}", node.version)
+fun strangeNodeTitle(node: StrangeNode, desktop: Boolean) = if (!desktop) tr("Your node runs Haveno {0}", node.version) else tr("Your computer runs Haveno {0}", node.version)
 
-fun strangeNodeText(node: StrangeNode) = when (node.verdict) {
+fun strangeNodeText(node: StrangeNode, desktop: Boolean) = when (node.verdict) {
     Approvals.Verdict.NeedsApp -> tr("This app was made for Haveno {0}, and Haveno {1} needs a newer version of it. Until you update the app, some things may fail or be shown wrongly, also in trades.", BuildConfig.DAEMON_SUPPORTED, node.version)
-    Approvals.Verdict.Blocked -> tr("This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your node before you trade.", BuildConfig.DAEMON_SUPPORTED, node.version)
-    else -> tr("This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of your node.", BuildConfig.DAEMON_SUPPORTED, node.version)
+    Approvals.Verdict.Blocked -> if (!desktop) tr("This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your node before you trade.", BuildConfig.DAEMON_SUPPORTED, node.version)
+        else tr("This app was made for Haveno {0}, and Haveno {1} is known to cause problems with it. Use another version on your computer before you trade.", BuildConfig.DAEMON_SUPPORTED, node.version)
+    else -> if (!desktop) tr("This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of your node.", BuildConfig.DAEMON_SUPPORTED, node.version)
+        else tr("This app was made for Haveno {0}. Nobody has checked yet whether it works with Haveno {1}. Some things may fail or be shown wrongly, also in trades. Look for an update of the app or of Haveno on your computer.", BuildConfig.DAEMON_SUPPORTED, node.version)
 }
 
 private fun unsigned(custom: Boolean) = if (custom) tr("This daemon is not signed, so the app cannot tell whether it really comes from the network. It comes with Monero wallet code, which could be manipulated.")

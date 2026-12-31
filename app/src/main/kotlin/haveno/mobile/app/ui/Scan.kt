@@ -45,13 +45,15 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.HybridBinarizer
-import haveno.mobile.core.money.MoneroRequest
 import haveno.mobile.core.text.tr
 import java.util.concurrent.Executors
 
-/** Reads a Monero QR code with the camera. The pictures are only looked at on the phone and never kept. */
+/**
+ * Reads a QR code with the camera, until [parse] recognizes one. [hint] says what to look for, [wrong] that a code was something else.
+ * The pictures are only looked at on the phone and never kept.
+ */
 @Composable
-fun ScanScreen(onBack: () -> Unit, onFound: (MoneroRequest) -> Unit) {
+fun <T : Any> ScanScreen(hint: String, wrong: String, parse: (String) -> T?, onBack: () -> Unit, onFound: (T) -> Unit) {
     val context = LocalContext.current
     fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var allowed by remember { mutableStateOf(granted()) }
@@ -63,7 +65,7 @@ fun ScanScreen(onBack: () -> Unit, onFound: (MoneroRequest) -> Unit) {
     BackHandler(onBack = onBack)
     Page(tr("Scan QR code"), onBack) { inner ->
         Column(Modifier.padding(inner).padding(16.dp), Arrangement.spacedBy(12.dp)) {
-            if (allowed) Camera(onFound)
+            if (allowed) Camera(hint, wrong, parse, onFound)
             else if (refused) Notice(tr("Haveno needs the camera to read a QR code. You can also paste the address."), Mood.Warn, tr("No access to the camera"), tr("Open settings")) {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
             }
@@ -72,7 +74,7 @@ fun ScanScreen(onBack: () -> Unit, onFound: (MoneroRequest) -> Unit) {
 }
 
 @Composable
-private fun Camera(onFound: (MoneroRequest) -> Unit) {
+private fun <T : Any> Camera(hint: String, wrong: String, parse: (String) -> T?, onFound: (T) -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val found by rememberUpdatedState(onFound)
@@ -92,15 +94,15 @@ private fun Camera(onFound: (MoneroRequest) -> Unit) {
                 val bytes = ByteArray(plane.rowStride * it.height).also { all -> plane.buffer.get(all, 0, minOf(all.size, plane.buffer.remaining())) }
                 readQr(bytes, plane.rowStride, it.width, it.height)
             } ?: return@setImageAnalysisAnalyzer
-            val request = MoneroRequest.parse(text)
-            main.execute { if (!done) { if (request == null) other = true else { done = true; found(request) } } }
+            val content = parse(text)
+            main.execute { if (!done) { if (content == null) other = true else { done = true; found(content) } } }
         }
         controller.bindToLifecycle(owner)
         onDispose { done = true; controller.unbind(); worker.shutdown() }
     }
     AndroidView({ PreviewView(it).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; this.controller = controller } },
         Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)))
-    if (other) Small(tr("This QR code is not a Monero address."), color = palette.warn) else Small(tr("Point the camera at the QR code of a Monero address."))
+    if (other) Small(wrong, color = palette.warn) else Small(hint)
 }
 
 /** The text of the QR code in a greyscale picture, or null. Also reads light codes on a dark ground, as dark apps show them. */

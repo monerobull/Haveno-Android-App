@@ -27,9 +27,13 @@ class WordsTest {
     /** Finds English in the code that nobody marked for translation. Lines that only write to the log are fine, and so are the texts in [notForUsers]. */
     @Test fun `no English text is left without tr`() {
         val notForUsers = setOf(
-            "English", "Hant", "Haveno", "Range", "Unexpected path in archive: ", "[warn] Problem bootstrapping", "Restarting after restoring the backup",
+            "English", "Hant", "Haveno", "Range", "Unexpected path in archive: ", "[warn] Problem bootstrapping", "Restarting after restoring the backup", "Orbot",
             // thrown together with a kind that has its own text for the user
             "Not connected",
+            // the answer of the daemon, only compared with
+            "Incorrect password",
+            // only for the log
+            "Tor opened no port", "Tor cannot be started", "Tor did not start", "Tor does not answer",
         )
         val english = Regex("[A-Za-z]{2,}[,.?!:]? +[A-Za-z]{2,}|^[A-Z][a-z]{2,}[.?!…]?$")
         val found = File("../app/src/main/kotlin").walk().filter { it.extension == "kt" }.flatMap { file ->

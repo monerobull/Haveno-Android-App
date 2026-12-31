@@ -45,6 +45,15 @@
                 android:value="Runs the user's own Haveno peer-to-peer node, which has to stay online while trades and offers are open"/>
         </service>
 
+        <service
+            android:name=".runtime.OnlineService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the Tor connection to the user's own Haveno on another computer while a trade is open or an instant offer waits, because both have short deadlines, or always if the user turns that on"/>
+        </service>
+
         <receiver android:name=".runtime.BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

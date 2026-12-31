@@ -18,8 +18,8 @@ import haveno.mobile.app.R
 import haveno.mobile.app.data.Mode
 import haveno.mobile.app.session.Link
 import haveno.mobile.app.session.Notifier
+import haveno.mobile.app.ui.openTrades
 import haveno.mobile.core.text.tr
-import haveno.mobile.core.trade.Bucket
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,23 +44,19 @@ class BackendService : Service() {
     override fun onCreate() {
         super.onCreate()
         val hub = (application as HavenoApplication).hub
-        show(tr("Starting"), quiet = true)
+        show(tr("Starting"))
         // while the app leaves a network, its node is still there and needs us until it has saved everything
         if ((hub.place.value as? Place.With)?.graph?.settings?.now?.mode != Mode.Local) { stopSelf(); return }
         wakeLock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "haveno:node").apply { setReferenceCounted(false) }
 
         scope.launch {
             hub.place.filterIsInstance<Place.With>().map { it.graph }.distinctUntilChanged().flatMapLatest { graph -> combine(graph.session.link, graph.session.ledgerState, graph.session.activeOffers, hub.settings.state.map { it.language }.distinctUntilChanged()) { link, ledger, offers, _ ->
-                val trades = ledger.trades.values.count { it.bucket == Bucket.Open && it.missingSince == null && !it.view.finished }
-                val busy = listOfNotNull(
-                    (if (trades == 1) tr("1 open trade") else tr("{0} open trades", trades)).takeIf { trades > 0 },
-                    (if (offers == 1) tr("1 active offer") else tr("{0} active offers", offers)).takeIf { offers > 0 },
-                ).joinToString(", ")
-                val text = if (link is Link.Ready) busy.ifEmpty { tr("Running") } else link.title
+                val trades = ledger.openTrades()
+                val text = if (link is Link.Ready) busyText(trades, offers).ifEmpty { tr("Running") } else link.title
                 // the peer and the arbitrator need answers from us; with nothing going on the phone may sleep
                 text to (link !is Link.Ready || trades > 0 || offers > 0)
             } }.distinctUntilChanged().collectLatest { (text, awake) ->
-                show(text, quiet = true)
+                show(text)
                 if (!awake) wakeLock?.release()
                 // renewed in time, because a trade can go on for days without any change here
                 while (awake) { wakeLock?.acquire(WAKE_LIMIT_MS); delay(WAKE_LIMIT_MS / 2) }
@@ -76,15 +72,7 @@ class BackendService : Service() {
         return START_STICKY
     }
 
-    private fun show(text: String, quiet: Boolean) {
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(this, Notifier.SERVICE)
-            .setSmallIcon(R.drawable.ic_notification).setContentTitle(getString(R.string.app_name)).setContentText(text)
-            .setContentIntent(open).setOngoing(true).setSilent(quiet).setShowWhen(false)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
-        val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
-    }
+    private fun show(text: String) = showForeground(NOTIFICATION_ID, Notifier.SERVICE, text)
 
     override fun onDestroy() {
         scope.cancel()
@@ -101,9 +89,26 @@ class BackendService : Service() {
     }
 }
 
+/** The notification that lets the app go on in the background. */
+fun Service.showForeground(id: Int, channel: String, text: String) {
+    val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    val notification = NotificationCompat.Builder(this, channel)
+        .setSmallIcon(R.drawable.ic_notification).setContentTitle(getString(R.string.app_name)).setContentText(text)
+        .setContentIntent(open).setOngoing(true).setSilent(true).setShowWhen(false)
+        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
+    ServiceCompat.startForeground(this, id, notification, if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
+}
+
+/** What is going on, or nothing. */
+fun busyText(trades: Int, offers: Int) = listOfNotNull(
+    (if (trades == 1) tr("1 open trade") else tr("{0} open trades", trades)).takeIf { trades > 0 },
+    (if (offers == 1) tr("1 active offer") else tr("{0} active offers", offers)).takeIf { offers > 0 },
+).joinToString(", ")
+
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val prefs = (context.applicationContext as HavenoApplication).hub.graph?.settings?.now ?: return
-        if (prefs.mode == Mode.Local && prefs.keepRunning) runCatching { BackendService.start(context) }
+        val graph = (context.applicationContext as HavenoApplication).hub.graph ?: return
+        // for the connection to a computer the graph does the same when it opens, but only now Android surely allows it
+        if (graph.wantsNode) runCatching { BackendService.start(context) } else if (graph.session.stays.value) runCatching { OnlineService.start(context) }
     }
 }

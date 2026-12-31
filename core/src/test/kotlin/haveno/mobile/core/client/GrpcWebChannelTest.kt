@@ -94,6 +94,8 @@ class GrpcWebChannelTest {
         assertEquals(listOf(onion, "0123456789abcdef", key), listOf(code.address, code.password, code.key))
         // half a key must not end up in the password
         for (bad in listOf("", key.dropLast(1), key.lowercase(), "$key;x")) assertNull(bad, Pairing.parse("$onion;0123456789abcdef;$bad"))
+        // checked with python: base64.b64encode(base64.b32decode(key + "===="))
+        assertEquals("AEQyFMdCVLY1z4RlOlbXxnW+d98ARDIUx0JUtjXPhGU=", Pairing.keyForTor(key))
     }
 
     @Test fun `only a bare onion address gets the port for phones`() {

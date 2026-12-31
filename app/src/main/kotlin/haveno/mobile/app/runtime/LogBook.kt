@@ -1,7 +1,7 @@
 package haveno.mobile.app.runtime
 
 import java.time.LocalTime
-import java.time.temporal.ChronoUnit
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -17,7 +17,7 @@ class LogBook(private val limit: Int = 4000) {
     fun add(source: String, line: String) {
         val clean = line.replace(ansi, "").trimEnd()
         if (clean.isEmpty()) return
-        lines += "${LocalTime.now().truncatedTo(ChronoUnit.SECONDS)} $source  $clean"
+        lines += "${LocalTime.now().format(time)} $source  $clean"
         while (lines.size > limit) lines.removeFirst()
         _count.value++
     }
@@ -28,5 +28,9 @@ class LogBook(private val limit: Int = 4000) {
     @Synchronized
     fun tail(source: String, n: Int): List<String> = lines.filter { it.contains(" $source  ") }.takeLast(n).map { it.substringAfter("  ") }
 
-    private companion object { val ansi = Regex("\u001B\\[[0-9;]*m") }
+    private companion object {
+        val ansi = Regex("\u001B\\[[0-9;]*m")
+        /** With the seconds also on the full minute. */
+        val time: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
+    }
 }

@@ -37,6 +37,7 @@ class Notifier(private val context: Context) {
             NotificationChannel(TRADES, tr("Trades"), NotificationManager.IMPORTANCE_HIGH).apply { description = tr("When a trade needs you or makes progress") },
             NotificationChannel(MESSAGES, tr("Messages"), NotificationManager.IMPORTANCE_HIGH).apply { description = tr("From traders and arbitrators") },
             NotificationChannel(SERVICE, tr("Node running"), NotificationManager.IMPORTANCE_LOW).apply { description = tr("Shown while your Haveno node runs on this phone"); setShowBadge(false) },
+            NotificationChannel(ONLINE, tr("Staying connected"), NotificationManager.IMPORTANCE_LOW).apply { description = tr("Shown while the app stays connected to Haveno on your computer"); setShowBadge(false) },
         ))
     }
 
@@ -136,6 +137,7 @@ class Notifier(private val context: Context) {
 
     companion object {
         const val SERVICE = "service"
+        const val ONLINE = "online"
         private const val TRADES = "trades"
         private const val MESSAGES = "messages"
         private const val ID = 7

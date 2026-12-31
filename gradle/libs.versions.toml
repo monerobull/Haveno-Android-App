@@ -21,6 +21,7 @@ camera = "1.7.0"
 commonsCompress = "1.28.0"
 junit = "4.13.2"
 json = "20250517"
+tor = "0.4.9.18.1"
 bouncycastle = "1.87"
 
 [libraries]
@@ -53,6 +54,7 @@ zxing = { module = "com.google.zxing:core", version.ref = "zxing" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompress" }
 desugar = { module = "com.android.tools:desugar_jdk_libs_nio", version.ref = "desugar" }
 bouncycastle-pgp = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "bouncycastle" }
+tor = { module = "info.guardianproject:tor-android", version.ref = "tor" }
 json = { module = "org.json:json", version.ref = "json" }
 junit = { module = "junit:junit", version.ref = "junit" }
 

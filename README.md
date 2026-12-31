@@ -21,8 +21,8 @@ No company in the middle, no account to register. Everything runs over Tor.
 </div>
 
 > [!WARNING]
-> **This is an early version.** Whole trades were tested on a private test network, but not
-> yet over Tor with real waiting times. Do not trust it with money you cannot afford to lose.
+> **This is an early version.** The important work, like your wallet and your trades, is done by
+> Haveno's own software, which the app only controls. Start with small amounts and make a backup.
 
 ## Get the app
 
@@ -42,17 +42,20 @@ Networks release new versions of Haveno more often than this app changes. Under 
 installs them when you say so. Daemons of RetoSwap are only accepted with RetoSwap's signature. There is no way back to an older version, so make a backup first.
 
 The app also tells you when there is a new version of itself, with a link to the download. It looks once a day, which you can switch off. If it is connected to your desktop
-client or your own node, it asks through the same Tor proxy that leads there.
+client or your own node, it asks through the same Tor connection that leads there.
 
 ## Ways to use it
 
 - **Everything on your phone.** The app downloads Haveno, Tor and what they need (396 MB, once; 1.6 GB of storage) and runs them itself.
-- **Your desktop client.** Use the account you have in Haveno on your computer, over Tor with [Orbot](https://orbot.app). Easy on battery and storage, but the
-  computer has to stay on. In Haveno, go to *Account → Mobile*, choose *Enable mobile access* and scan the code with the app. This needs a version of Haveno that has
+- **Your desktop client.** Use the account you have in Haveno on your computer, over Tor. Easy on battery and storage, but the computer has to stay on. In Haveno, go to *Account → Mobile*, choose *Enable mobile access* and scan the code with the app. This needs a version of Haveno that has
   this page ([haveno#3020](https://github.com/haveno-dex/haveno/pull/3020), not released yet). The seed words, backups, the account password and the Monero nodes stay with the desktop client.
-- **Your own node**, under *Advanced*. Connect to a Haveno daemon at home or on a server, also over Tor with Orbot. If it shows a QR code, like
+- **Your own node**, under *Advanced*. Connect to a Haveno daemon at home or on a server, also over Tor. If it shows a QR code, like
   [Haveno-remote-node](https://github.com/atsamd21/Haveno-remote-node), you can scan it. Here the app also does backups, the account password and the
   Monero nodes.
+
+For the last two, the app has its own small Tor, so there is nothing else to install. While the app is closed, it connects about every 15 minutes to look for news. During
+an open trade, and while an instant crypto offer of yours is online, it stays connected and shows a quiet notification. *More → Connection → Always stay connected* does that all the time. If you prefer [Orbot](https://orbot.app), or
+your internet provider blocks Tor, choose Orbot when you connect.
 
 You need Android 10 or newer on a 64-bit phone.
 
@@ -142,7 +145,7 @@ The app is then in `app/build/outputs/apk/debug`.
 ### Publish a release
 
 1. Raise `versionName` in `app/build.gradle.kts` and `app.build` in `app.properties`, and describe the release in `docs/releases/VERSION.md`.
-2. Push that to `main`, then the tag: `git tag v0.2.3 && git push origin v0.2.3`.
+2. Push that to `main`, then the tag: `git tag v0.2.4 && git push origin v0.2.4`.
 
 GitHub then tests, builds, signs and publishes the app. The key is in the environment `release` of the repository, as the secrets `RELEASE_KEYSTORE` (in base64) and
 `RELEASE_KEY_PASSWORD`, with the fingerprint of its certificate in the variable `RELEASE_CERTIFICATE`.
@@ -164,6 +167,7 @@ This app is under the [GNU AGPL v3](LICENSE), like Haveno itself. It is not endo
 - [atsamd21](https://github.com/atsamd21) for the [original app](https://github.com/atsamd21/Haveno-app), and for the builds of the
   [daemon](https://github.com/atsamd21/haveno), its [Linux environment](https://github.com/atsamd21/rootfs) and
   [proot](https://github.com/atsamd21/proot) (GPL-2.0) this app uses
+- [Tor](https://www.torproject.org) (BSD), built for Android by the [Guardian Project](https://github.com/guardianproject/tor-android)
 - [Ionicons](https://ionic.io/ionicons) for the icons (MIT)
 
 ## Support development

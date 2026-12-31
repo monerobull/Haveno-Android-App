@@ -129,7 +129,7 @@ fun ChatScreen(tradeId: String, kind: ChatKind) {
                         DropdownMenuItem({ Text(tr("Picture or file")) }, { choosing = false; pickFile() })
                     }
                 }
-                OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), placeholder = { Text(tr("Message"), color = palette.soft) }, maxLines = 5, enabled = !sending,
+                OutlinedTextField(draft, { draft = it }, Modifier.weight(1f).noAutofill(), placeholder = { Text(tr("Message"), color = palette.soft) }, maxLines = 5, enabled = !sending,
                     shape = RoundedCornerShape(20.dp), keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))
                 IconButton({ send() }, enabled = connected && !sending && (draft.isNotBlank() || files.isNotEmpty())) {
                     if (sending) CircularProgressIndicator(Modifier.padding(10.dp), strokeWidth = 2.dp)

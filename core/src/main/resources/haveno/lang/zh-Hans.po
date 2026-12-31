@@ -1772,8 +1772,8 @@ msgid "Password changed"
 msgstr "密码已更改"
 
 #: More.kt
-msgid "Protects your wallet and data on the node, and opens your backups. The app made up a random one and enters it for you. You can choose your own."
-msgstr "保护节点上的钱包和数据，并用于打开备份。应用生成了一个随机密码并自动为您输入。您也可以自行设置。"
+msgid "Protects your wallet and data on the node, and opens your backups. The app knows the current one and enters it for you. You can choose your own."
+msgstr "保护节点上的钱包和数据，并用于打开您的备份。应用知道当前密码，会替您输入。您可以自行设置密码。"
 
 #: More.kt
 msgid "New password"
@@ -1832,8 +1832,8 @@ msgid "Project page"
 msgstr "项目主页"
 
 #: More.kt
-msgid "Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone."
-msgstr "图标：Ionicons（MIT）。proot（GPL-2.0）在此手机上运行节点。"
+msgid "Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone. Tor (BSD) connects to your computer."
+msgstr "图标：Ionicons（MIT）。proot（GPL-2.0）在此手机上运行节点。Tor（BSD）用于连接您的电脑。"
 
 #: Networks.kt
 msgid "This app is not affiliated with any Haveno network."
@@ -2590,20 +2590,20 @@ msgid "This is not the code from Account, Mobile."
 msgstr "这不是“账户 → 手机”中的配对码。"
 
 #: Setup.kt
-msgid "1. Install Orbot on this phone and turn it on. The connection goes over Tor."
-msgstr "1. 在此手机上安装并开启 Orbot。连接会通过 Tor 进行。"
+msgid "Install Orbot on this phone and turn it on."
+msgstr "在此手机上安装并开启 Orbot。"
 
 #: Setup.kt
-msgid "2. Open the desktop client of {0} on your computer and go to Account, Mobile."
-msgstr "2. 在电脑上打开 {0} 的桌面客户端，进入“账户 → 手机”。"
+msgid "Open the desktop client of {0} on your computer and go to Account, Mobile."
+msgstr "在电脑上打开 {0} 的桌面客户端，进入“账户 → 手机”。"
 
 #: Setup.kt
-msgid "3. Choose “Enable mobile access”, then “Show code”."
-msgstr "3. 选择“启用手机访问”，然后选择“显示配对码”。"
+msgid "Choose “Enable mobile access”, then “Show code”."
+msgstr "选择“启用手机访问”，然后选择“显示配对码”。"
 
 #: Setup.kt
-msgid "4. Scan the code."
-msgstr "4. 扫描配对码。"
+msgid "Scan the code."
+msgstr "扫描二维码。"
 
 #: Setup.kt
 msgid "If there is no Mobile page, your desktop client is too old for this."
@@ -2616,10 +2616,6 @@ msgstr "扫描配对码"
 #: Setup.kt
 msgid "Anyone with this code can spend your money, so never show it to anyone. Your computer has to stay on with Haveno running, or offers go offline and trades do not move on."
 msgstr "任何持有此配对码的人都可以花费您的资金，切勿向任何人展示。您的电脑必须保持开机并运行 Haveno，否则报价会下线，交易也不会继续。"
-
-#: Setup.kt
-msgid "If your computer also shows an authorization key, add it in Orbot under More, Client Authorization."
-msgstr "如果电脑上还显示了授权密钥，请在 Orbot 的 More → Client Authorization 中添加。"
 
 msgid "Authorization key"
 msgstr "授权密钥"
@@ -2651,11 +2647,8 @@ msgstr "将相机对准您节点的配对码。"
 msgid "This is not the code of a Haveno node."
 msgstr "这不是 Haveno 节点的配对码。"
 
-msgid "2. Start your node. It shows a QR code with its address and password."
-msgstr "2. 启动您的节点。它会显示包含地址和密码的二维码。"
-
-msgid "3. Scan the code."
-msgstr "3. 扫描二维码。"
+msgid "Start your node. It shows a QR code with its address and password."
+msgstr "启动您的节点。它会显示包含地址和密码的二维码。"
 
 msgid "Anyone with this code can spend your money, so never show it to anyone."
 msgstr "任何持有此配对码的人都可以花费您的资金，切勿向任何人展示。"
@@ -2842,7 +2835,7 @@ msgstr "例如 abc…xyz.onion"
 
 #: Setup.kt
 msgid "Leave empty to keep the saved one"
-msgstr "留空则保留已保存的密码"
+msgstr "留空则保留已保存的内容"
 
 #: Setup.kt
 msgid "Tor proxy"
@@ -4722,3 +4715,127 @@ msgstr "长度必须为 15 到 34 个字符。"
 #. Not in the code. What the node says about a detail of a payment account that is wrong
 msgid "SEPA is not supported in this country"
 msgstr "该国家或地区不支持 SEPA"
+
+#: Setup.kt
+msgid "Android can keep the app from staying connected unless you allow it to run in the background."
+msgstr "除非您允许应用在后台运行，否则 Android 可能会使其无法保持连接。"
+
+#: Setup.kt
+msgid "Tor cannot lead to this phone itself. Choose Orbot below and leave the proxy empty."
+msgstr "Tor 无法连接到此手机本身。请在下方选择 Orbot，并将代理留空。"
+
+#: Setup.kt
+msgid "A key has 52 letters and digits"
+msgstr "密钥由 52 个字母和数字组成"
+
+#: Setup.kt
+msgid "Only if you were given one"
+msgstr "仅在您获得了密钥时填写"
+
+#: Setup.kt
+msgid "Connect through"
+msgstr "连接方式"
+
+#: Setup.kt
+msgid "Tor in this app"
+msgstr "应用内置的 Tor"
+
+#: Setup.kt
+msgid "Nothing else to install"
+msgstr "无需安装其他应用"
+
+#: Setup.kt
+msgid "If you use it anyway, or if your internet provider blocks Tor"
+msgstr "适合已在使用 Orbot，或网络运营商屏蔽 Tor 的情况"
+
+#: Setup.kt
+msgid "While the app is closed it looks for news every 15 minutes or so. Android may delay that. During an open trade, and while an instant crypto offer of yours is online, it stays connected."
+msgstr "应用关闭时，大约每 15 分钟检查一次新动态。Android 可能会延迟检查。在交易进行期间，或您的即时加密货币报价在线时，应用会保持连接。"
+
+#: More.kt
+msgid "This connection uses Orbot. The app now has its own Tor: scan a new code to use it."
+msgstr "此连接使用 Orbot。应用现已内置 Tor：扫描新的配对码即可使用。"
+
+#: More.kt
+msgid "This connection uses Orbot. The app now has its own Tor: choose it with the address and password."
+msgstr "此连接使用 Orbot。应用现已内置 Tor：可在更改地址或密码的页面中选择。"
+
+#: OnlineService.kt
+msgid "Connecting"
+msgstr "正在连接"
+
+#: Session.kt
+msgid "Starting Tor"
+msgstr "正在启动 Tor"
+
+#: Session.kt
+msgid "The first time this can take a minute."
+msgstr "首次启动可能需要一分钟。"
+
+#: Session.kt
+msgid "No internet connection"
+msgstr "没有网络连接"
+
+#: Session.kt
+msgid "The app connects as soon as your phone is online again."
+msgstr "手机恢复联网后，应用会立即连接。"
+
+#: Session.kt
+msgid "Tor does not get through"
+msgstr "Tor 无法连通"
+
+#: Session.kt
+msgid "The app keeps trying. If your internet provider blocks Tor, use Orbot, which has ways around that. You can choose it under More, Connection."
+msgstr "应用会继续尝试。如果您的网络运营商屏蔽 Tor，请使用能够绕过屏蔽的 Orbot。您可以在“更多 → 连接”中选择它。"
+
+#: Session.kt
+msgid "Tor stopped"
+msgstr "Tor 已停止"
+
+#: Session.kt
+msgid "The app starts it again."
+msgstr "应用会重新启动它。"
+
+#: Session.kt
+msgid "Is Haveno running there with mobile access on? If you made a new code, scan it under More, Connection. The app keeps trying."
+msgstr "电脑上的 Haveno 是否正在运行并已开启手机访问？如果您生成了新配对码，请在“更多 → 连接”中扫描。应用会继续尝试。"
+
+#: Session.kt
+msgid "Is the node running? The app keeps trying."
+msgstr "节点在运行吗？应用会继续尝试。"
+
+#: Notifier.kt
+msgid "Staying connected"
+msgstr "保持连接"
+
+#: Notifier.kt
+msgid "Shown while the app stays connected to Haveno on your computer"
+msgstr "应用与您电脑上的 Haveno 保持连接时显示"
+
+#: More.kt
+msgid "Always stay connected"
+msgstr "始终保持连接"
+
+#: More.kt
+msgid "You hear about news within a minute instead of about every 15. Uses more battery and shows a permanent notification. During trades and while an instant crypto offer is online, the app does this anyway."
+msgstr "一分钟内即可收到新动态，而不是大约每 15 分钟一次。耗电更多，并会显示常驻通知。在交易期间以及即时加密货币报价在线时，应用本来就会保持连接。"
+
+#: More.kt
+msgid "Protects your wallet and data on the node, and opens your backups. The app does not know the current one, so enter it too."
+msgstr "保护节点上的钱包和数据，并用于打开您的备份。应用不知道当前密码，因此也请输入当前密码。"
+
+#: More.kt
+msgid "Current password"
+msgstr "当前密码"
+
+#: More.kt
+msgid "That is not the current password"
+msgstr "这不是当前密码"
+
+#: More.kt
+msgid "Leave empty if there is none"
+msgstr "如果没有密码，请留空"
+
+#: More.kt
+msgid "The password saved on this phone is not the current one. Enter the current one."
+msgstr "此手机上保存的密码不是当前密码。请输入当前密码。"

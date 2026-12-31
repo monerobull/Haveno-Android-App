@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,12 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import haveno.mobile.app.BuildConfig
 import haveno.mobile.app.MainActivity
 import haveno.mobile.app.R
@@ -50,6 +53,7 @@ import haveno.proto.grpc.UrlConnection
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -151,6 +155,17 @@ fun ConnectionScreen() {
                 LinkRow(R.drawable.ic_create_outline, tr("Change address or password"), prefs.remoteUrl) { editing = false }; Line()
                 LinkRow(R.drawable.ic_qr_code_outline, tr("Connect to my desktop client")) { editing = true }
             }
+        }
+        if (!local) {
+            if (prefs.ownTor) {
+                Panel {
+                    Toggle(tr("Always stay connected"), tr("You hear about news within a minute instead of about every 15. Uses more battery and shows a permanent notification. During trades and while an instant crypto offer is online, the app does this anyway."), prefs.alwaysConnected) { on ->
+                        graph.settings.update { copy(alwaysConnected = on) }
+                    }
+                }
+                BatteryPanel(tr("Android can keep the app from staying connected unless you allow it to run in the background."))
+            }
+            else if (prefs.oldOrbot) Small(if (desktop) tr("This connection uses Orbot. The app now has its own Tor: scan a new code to use it.") else tr("This connection uses Orbot. The app now has its own Tor: choose it with the address and password."))
         }
         Group {
             LinkRow(R.drawable.ic_server_outline, tr("Monero nodes"), if (desktop) tr("Chosen in Haveno on your computer") else tr("Choose another one if the wallet does not catch up")) { nav.navigate("nodes") }; Line()
@@ -341,7 +356,21 @@ fun SecurityScreen() {
     var first by remember { mutableStateOf("") }; var second by remember { mutableStateOf("") }
     val key = "password"; val op = operation(key)
     var changed by rememberSaveable { mutableStateOf(false) }
-    OnDone(key) { first = ""; second = ""; changed = true }
+    // The app only knows the password if it made it up or opened the account with it. What it saved can also belong to another node.
+    var ask by rememberSaveable { mutableStateOf(graph.settings.accountPassword == null) }
+    var current by remember { mutableStateOf("") }; var wrong by rememberSaveable { mutableStateOf(false) }
+    val remote = graph.settings.now.mode == Mode.Remote
+    val manager = LocalAutofillManager.current
+    // only a password that is really in use is offered for saving, and it has to be still there at that moment
+    OnDone(key) { changed = true; ask = false; wrong = false; manager?.commit() }
+    LaunchedEffect(changed) { if (changed) { delay(500); first = ""; second = ""; current = "" } }
+    // What was typed but not used is nothing to save. This has to happen before the fields disappear, because Android takes that for the end of the input.
+    DisposableEffect(manager) {
+        val here = nav.currentDestination
+        val leaving = NavController.OnDestinationChangedListener { _, destination, _ -> if (destination != here) manager?.cancel() }
+        nav.addOnDestinationChangedListener(leaving)
+        onDispose { nav.removeOnDestinationChangedListener(leaving); manager?.cancel() }
+    }
     ScrollPage(tr("Security"), { nav.popBackStack() }) {
         Panel {
             Toggle(tr("Lock the app"), if (activity.canLock) tr("Ask for your fingerprint, face or phone PIN") else tr("Set a screen lock on your phone first"), settings.appLock, enabled = activity.canLock || settings.appLock) { on ->
@@ -361,16 +390,28 @@ fun SecurityScreen() {
         if (changed) Notice(tr("Backups made before still open with the old password."), Mood.Good, tr("Password changed"))
         Panel {
             Text(tr("Account password"), style = MaterialTheme.typography.titleMedium)
-            Body(tr("Protects your wallet and data on the node, and opens your backups. The app made up a random one and enters it for you. You can choose your own."), color = palette.soft)
-            Entry(first, { first = it; changed = false }, tr("New password"), keyboard = KeyboardType.Password, hint = tr("At least 8 characters"))
-            Entry(second, { second = it }, tr("Repeat it"), keyboard = KeyboardType.Password, error = if (second.isNotEmpty() && first != second) tr("Not the same") else null)
-            MainButton(tr("Change password"), enabled = connected() && first.length >= 8 && first == second, busy = op is Op.Running) {
-                val new = first
+            Body(if (ask) tr("Protects your wallet and data on the node, and opens your backups. The app does not know the current one, so enter it too.")
+                else tr("Protects your wallet and data on the node, and opens your backups. The app knows the current one and enters it for you. You can choose your own."), color = palette.soft)
+            if (ask) Entry(current, { current = it; wrong = false; changed = false }, tr("Current password"), keyboard = KeyboardType.Password,
+                error = if (wrong) tr("That is not the current password") else null, hint = if (remote) tr("Leave empty if there is none") else null)
+            Entry(first, { first = it; changed = false }, tr("New password"), forPasswordManager = true, keyboard = KeyboardType.Password, hint = tr("At least 8 characters"))
+            Entry(second, { second = it }, tr("Repeat it"), forPasswordManager = true, keyboard = KeyboardType.Password, error = if (second.isNotEmpty() && first != second) tr("Not the same") else null)
+            MainButton(tr("Change password"), enabled = connected() && first.length >= 8 && first == second && (!ask || remote || current.isNotEmpty()), busy = op is Op.Running) {
+                val new = first; val typed = current.takeIf { ask }
                 graph.session.operations.start(key, tr("Changing")) {
-                    val old = graph.settings.accountPassword ?: throw DaemonError(DaemonError.Kind.Rejected, tr("The current password is not stored on this phone"))
+                    val old = (if (typed != null) typed else graph.settings.accountPassword) ?: throw DaemonError(DaemonError.Kind.Rejected, tr("The current password is not stored on this phone"))
                     // kept next to the old one until confirmed, so a lost answer cannot lock anyone out
+                    val unconfirmed = graph.settings.nextAccountPassword
                     graph.settings.nextAccountPassword = new
-                    graph.session.need().changePassword(old, new)
+                    try {
+                        graph.session.need().changePassword(old, new)
+                    } catch (e: DaemonError) {
+                        if (e.kind != DaemonError.Kind.Rejected || e.message?.contains("Incorrect password") != true) throw e
+                        // Nothing was changed now. An earlier change whose answer got lost may have worked, so that password has to stay.
+                        graph.settings.nextAccountPassword = unconfirmed
+                        ask = true; wrong = typed != null
+                        throw DaemonError(DaemonError.Kind.Rejected, if (typed != null) tr("That is not the current password") else tr("The password saved on this phone is not the current one. Enter the current one."))
+                    }
                     graph.settings.accountPassword = new
                     graph.settings.nextAccountPassword = null
                 }
@@ -427,6 +468,6 @@ fun AboutScreen() {
         // for the node on this phone it is on the page of the Haveno version
         if (prefs.mode == Mode.Remote) Panel { Toggle(tr("Check once a day"), if (prefs.desktop) tr("Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your computer.") else tr("Asks GitHub for new versions of this app, and which Haveno versions work with it. The question goes through the same proxy as the connection to your node."), app.checkUpdates) { graph.hub.settings.setCheckUpdates(it) } }
         Notice(NOT_AFFILIATED)
-        Small(tr("Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone."))
+        Small(tr("Icons: Ionicons (MIT). proot (GPL-2.0) runs the node on this phone. Tor (BSD) connects to your computer."))
     }
 }

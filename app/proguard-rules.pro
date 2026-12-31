@@ -8,3 +8,5 @@
 -dontwarn org.brotli.dec.**
 -dontwarn org.objectweb.asm.**
 -dontwarn javax.annotation.**
+# The native part of Tor looks for these by name.
+-keep class org.torproject.jni.** { *; }

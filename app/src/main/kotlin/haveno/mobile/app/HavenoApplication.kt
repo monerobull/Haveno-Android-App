@@ -15,6 +15,8 @@ import haveno.mobile.app.runtime.BackendService
 import haveno.mobile.app.runtime.Installer
 import haveno.mobile.app.runtime.LocalBackend
 import haveno.mobile.app.runtime.LogBook
+import haveno.mobile.app.runtime.OnlineService
+import haveno.mobile.app.runtime.Tor
 import haveno.mobile.app.session.AppUpdates
 import haveno.mobile.app.session.Notifier
 import haveno.mobile.app.session.Op
@@ -89,6 +91,7 @@ class Hub(val app: Application) {
     val releases = Releases(settings)
     val foreground = MutableStateFlow(false)
     val notifier = Notifier(app)
+    val tor = Tor(app, log)
     private val moving = Mutex()
 
     private val _place = MutableStateFlow<Place>(Place.Nowhere)
@@ -178,7 +181,7 @@ class Graph(val hub: Hub, val network: Network) {
     private val folder: File = hub.settings.folderOf(network)
     val settings = Settings(app, hub.settings.fileOf(network), hub.vault)
     val backend = LocalBackend(app, network, folder, settings, scope, log)
-    val session = Session(network, folder, scope, settings, hub.vault, backend, notifier, log, hub.foreground)
+    val session = Session(network, folder, scope, settings, hub.vault, backend, notifier, log, hub.foreground, hub.tor)
 
     val updates = Updates(network, hub.releases, hub.settings, settings, scope, notifier, hub.foreground, log)
 
@@ -200,6 +203,10 @@ class Graph(val hub: Hub, val network: Network) {
 
     fun start() {
         scope.launch { settings.state.map { it.mode == Mode.Remote }.distinctUntilChanged().collect { SyncWorker.schedule(app, it) } }
+        scope.launch {
+            // Android may refuse this while the app is closed. Then it is tried again when the user opens it, and the periodic check goes on meanwhile.
+            combine(session.stays, hub.foreground) { stays, _ -> stays }.collect { if (it) runCatching { OnlineService.start(app) }.onFailure { e -> log.add("app", "Staying connected: $e") } }
+        }
         session.start()
         updates.start()
         appUpdates.start()

@@ -6,10 +6,13 @@ import android.os.SystemClock
 import haveno.mobile.app.data.FileLedgerStore
 import haveno.mobile.app.data.Mode
 import haveno.mobile.app.data.Plan
+import haveno.mobile.app.data.Prefs
 import haveno.mobile.app.data.Settings
 import haveno.mobile.app.data.Vault
 import haveno.mobile.app.runtime.LocalBackend
 import haveno.mobile.app.runtime.LogBook
+import haveno.mobile.app.runtime.Tor
+import haveno.mobile.app.ui.openTrades
 import haveno.mobile.core.client.DaemonError
 import haveno.mobile.core.client.Endpoint
 import haveno.mobile.core.client.HavenoClient
@@ -23,7 +26,9 @@ import haveno.mobile.core.trade.SyncPace
 import haveno.mobile.core.trade.TradeLedger
 import haveno.mobile.core.trade.TradeSync
 import haveno.proto.grpc.GetTradesRequest
+import haveno.proto.grpc.OfferInfo
 import java.io.File
+import java.io.IOException
 import java.net.InetSocketAddress
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -46,7 +51,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -79,6 +86,7 @@ class Session(
     private val notifier: Notifier,
     private val log: LogBook,
     private val foreground: StateFlow<Boolean>,
+    private val tor: Tor,
 ) {
     private val _link = MutableStateFlow<Link>(Link.Off)
     val link: StateFlow<Link> = _link
@@ -136,18 +144,37 @@ class Session(
     val alert = feed(5.minutes) { alert() }
     private val feeds = listOf(offers, myOffers, prices, accounts, balances, transactions, statistics, nodes, alert)
 
-    val activeOffers: Flow<Int> = myOffers.state.map { loaded -> loaded.value.orEmpty().count { it.state == "AVAILABLE" || it.state == "PENDING" } }.distinctUntilChanged()
+    val activeOffers: Flow<Int> = myOffers.state.map { loaded -> loaded.value.orEmpty().count { it.isActive } }.distinctUntilChanged()
 
     private val retry = Channel<Unit>(Channel.CONFLATED)
     private val passwords = Channel<String>(Channel.CONFLATED)
     /** Counts up when the user has paired again, because a new password alone does not show in the settings. */
     private val pairings = MutableStateFlow(0)
+    /** How many periodic checks are running. */
+    private val checks = MutableStateFlow(0)
+
+    /** The app's own Tor stays connected also while the app is closed, because a trade is open, an instant offer waits or the user wants it always. Kept in the settings for the next start. */
+    val stays: StateFlow<Boolean> = settings.state.map { it.staysConnected }.stateIn(scope, SharingStarted.Eagerly, settings.now.staysConnected)
+
+    /** Whether anything needs the app's own Tor now. After the user has left the app it goes on for a moment, because many come right back. */
+    private val torNeeded: Flow<Boolean> = combine(
+        foreground.transformLatest { if (!it) delay(1.minutes); emit(it) }.onStart { emit(foreground.value) },
+        checks, stays, operations.all,
+    ) { open, checks, stays, running -> open || checks > 0 || stays || running.values.any { it is Op.Running } }.distinctUntilChanged()
 
     fun start() {
         // read even when no screen shows them, because the ledger watches for offers that disappear
         scope.launch { myOffers.state.collect { } }
         scope.launch {
-            combine(settings.state.map { Triple(it.mode, it.remoteUrl, it.proxy) }.distinctUntilChanged(), pairings) { way, _ -> way }.collectLatest { (mode, url, proxy) ->
+            combine(ledgerState, link) { ledger, link -> if (link == Link.Ready && ledger.complete) ledger.openTrades() > 0 || ledger.instantOffers() > 0 else null }.collect { busy ->
+                val now = settings.now
+                if (busy == null || now.mode != Mode.Remote) return@collect
+                val with = if (busy) now.remoteUrl else ""
+                if (now.stayWith != with) settings.update { copy(stayWith = with) }
+            }
+        }
+        scope.launch {
+            combine(settings.state.map { Triple(it.mode, it.remoteUrl, it.proxy.takeIf { _ -> !it.ownTor }) }.distinctUntilChanged(), pairings) { way, _ -> way }.collectLatest { (mode, url, proxy) ->
                 _client.value = null
                 _nodeVersion.value = null
                 feeds.forEach { it.reset() }
@@ -215,12 +242,36 @@ class Session(
         }
     }
 
-    private suspend fun runRemote(url: String, proxy: String) {
+    /** [proxy] is null for the app's own Tor. */
+    private suspend fun runRemote(url: String, proxy: String?) {
         val endpoint = Endpoint.parseRemoteUrl(url).map { parsed ->
-            Endpoint.Remote(parsed, settings.remotePassword.orEmpty(), proxyAddress(proxy))
+            Endpoint.Remote(parsed, settings.remotePassword.orEmpty(), proxy?.let(::proxyAddress))
         }.getOrElse { _link.value = Link.Problem(if (settings.now.desktop) say("Check the address of your computer") else say("Check the node address"), Say(it.message.orEmpty())); return }
         openLedger(endpoint.id)
-        stayConnected(endpoint)
+        if (proxy != null) stayConnected(endpoint) else throughOwnTor(endpoint)
+    }
+
+    /** Connects through the Tor in the app, whenever something needs it and the phone has internet. */
+    private suspend fun throughOwnTor(endpoint: Endpoint.Remote) {
+        val starting = Link.Working(say("Starting Tor"), say("The first time this can take a minute."))
+        combine(torNeeded, tor.internet) { needed, internet -> needed to internet }.distinctUntilChanged().collectLatest { (needed, internet) ->
+            _link.value = if (internet == null) Link.Problem(say("No internet connection"), say("The app connects as soon as your phone is online again.")) else starting
+            if (!needed || internet == null) return@collectLatest
+            while (true) {
+                try {
+                    tor.online(endpoint.url.host, settings.remoteKey, { percent, waited ->
+                        _link.value = if (waited < 1.minutes) starting.copy(progress = percent / 100f)
+                            else Link.Problem(say("Tor does not get through"), say("The app keeps trying. If your internet provider blocks Tor, use Orbot, which has ways around that. You can choose it under More, Connection."))
+                    }) { port -> stayConnected(endpoint.copy(proxy = InetSocketAddress("127.0.0.1", port))) }
+                } catch (e: IOException) {
+                    _link.value = Link.Problem(say("Tor stopped"), say("The app starts it again."))
+                } finally {
+                    // whoever waits for the connection must not take the old one for a new one
+                    if (_link.value == Link.Ready) _link.value = starting
+                }
+                withTimeoutOrNull(10.seconds) { retry.receive() }
+            }
+        }
     }
 
     private suspend fun stayConnected(endpoint: Endpoint) {
@@ -251,6 +302,7 @@ class Session(
                 refused = error.kind == DaemonError.Kind.WrongPassword
                 _link.value = Link.Problem(if (!remote) say("Haveno does not answer") else if (settings.now.desktop) say("Cannot reach your computer") else say("Cannot reach your node"), when {
                     remote && !settings.now.desktop && error.kind == DaemonError.Kind.WrongPassword -> say("The node refused the password. Check it under More, Connection.")
+                    remote && settings.now.ownTor && error.outcomeUnknown -> if (settings.now.desktop) say("Is Haveno running there with mobile access on? If you made a new code, scan it under More, Connection. The app keeps trying.") else say("Is the node running? The app keeps trying.")
                     remote && !settings.now.desktop && error.outcomeUnknown -> say("Is the node running, and Orbot connected? The app keeps trying.")
                     error.kind == DaemonError.Kind.WrongPassword -> say("Your computer refused the password. Scan the code again under More, Connection.")
                     remote && error.outcomeUnknown -> say("Is Haveno running there with mobile access on, and is Orbot connected? If you made a new code, scan it under More, Connection. If the code has an authorization key, Orbot needs it too. The app keeps trying.")
@@ -424,7 +476,15 @@ class Session(
     fun ledger(): TradeLedger? = ledger.value
 
     /** For the periodic check in remote mode: true once trades and offers have been read. */
-    suspend fun checkOnce(limit: Duration): Boolean = withTimeoutOrNull(limit) {
+    suspend fun checkOnce(limit: Duration): Boolean {
+        val since = SystemClock.elapsedRealtime()
+        checks.update { it + 1 }
+        try {
+            return look(limit).also { log.add("app", "Looked for news in ${SystemClock.elapsedRealtime() - since} ms: ${if (it) "done" else "no answer"}") }
+        } finally { checks.update { it - 1 } }
+    }
+
+    private suspend fun look(limit: Duration): Boolean = withTimeoutOrNull(limit) {
         retry.trySend(Unit)
         link.first { it == Link.Ready }
         suspend fun readOffers() {
@@ -454,5 +514,12 @@ class Session(
         }
     }
 }
+
+/** Offers of the user for instant crypto trades that can be taken right now. Such a trade has to be done within an hour. */
+fun LedgerState.instantOffers() = offers.values.count { it.paymentMethodId == "BLOCK_CHAINS_INSTANT" && it.isActive }
+
+val OfferInfo.isActive get() = state == "AVAILABLE" || state == "PENDING"
+
+private val Prefs.staysConnected get() = mode == Mode.Remote && ownTor && remoteUrl.isNotEmpty() && (alwaysConnected || stayWith == remoteUrl)
 
 data class Nodes(val all: List<haveno.proto.grpc.UrlConnection>, val current: String?, val autoSwitch: Boolean)

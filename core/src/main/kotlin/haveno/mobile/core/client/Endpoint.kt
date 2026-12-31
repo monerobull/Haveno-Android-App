@@ -4,12 +4,13 @@ import haveno.mobile.core.text.tr
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.security.MessageDigest
+import java.util.Base64
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * What Haveno on a computer shows under Account, Mobile, and a remote node when it starts, also as a QR code: the address and the password for this phone.
- * With [key], Tor only leads to the address if it has that key too. The app cannot use it on its own: it belongs into Orbot.
+ * With [key], Tor only leads to the address if it has that key too: the one in the app gets it from there, Orbot from the user.
  */
 class Pairing private constructor(val address: String, val password: String, val key: String?) {
     companion object {
@@ -19,12 +20,26 @@ class Pairing private constructor(val address: String, val password: String, val
         /** A private x25519 key in base32, the way Tor and Orbot take it. */
         private val keyFormat = Regex("[A-Z2-7]{52}")
 
+        fun isKey(text: String) = keyFormat.matches(text)
+
+        /** The same key the way Tor's control connection wants it, which is base64. */
+        fun keyForTor(key: String): String {
+            require(isKey(key))
+            var bits = 0; var count = 0
+            val bytes = ArrayList<Byte>(32)
+            for (letter in key) {
+                bits = (bits shl 5) or "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(letter); count += 5
+                if (count >= 8) { count -= 8; bytes += (bits shr count).toByte(); bits = bits and ((1 shl count) - 1) }
+            }
+            return Base64.getEncoder().encodeToString(bytes.toByteArray())
+        }
+
         /** Reads `address;password` or `address;password;key`, or returns null if [text] is something else. */
         fun parse(text: String): Pairing? {
             val parts = text.split(';').map { it.trim() }
             if (parts.size !in 2..3 || parts[1].isEmpty() || Endpoint.parseRemoteUrl(parts[0]).isFailure) return null
             val key = parts.getOrNull(2)
-            return if (key == null || keyFormat.matches(key)) Pairing(parts[0], parts[1], key) else null
+            return if (key == null || isKey(key)) Pairing(parts[0], parts[1], key) else null
         }
     }
 }

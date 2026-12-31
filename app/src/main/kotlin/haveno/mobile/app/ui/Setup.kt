@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +47,7 @@ import haveno.mobile.app.R
 import haveno.mobile.app.data.Mode
 import haveno.mobile.app.data.Plan
 import haveno.mobile.app.data.Settings
+import haveno.mobile.app.data.Way
 import haveno.mobile.app.runtime.Artifact
 import haveno.mobile.app.session.Session
 import haveno.mobile.core.client.Endpoint
@@ -288,54 +291,61 @@ private fun RemoteForm(graph: Graph, desktop: Boolean, title: String, action: St
     val known = remember { graph.settings.now.desktop == desktop }
     var address by rememberSaveable { mutableStateOf(if (known) graph.settings.now.remoteUrl else "") }
     var password by rememberSaveable { mutableStateOf("") }
+    var ownTor by rememberSaveable { mutableStateOf(graph.settings.now.ownTor) }
     var proxy by rememberSaveable { mutableStateOf(graph.settings.now.proxy) }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
     var proxyProblem by rememberSaveable { mutableStateOf<String?>(null) }
     var scanning by rememberSaveable { mutableStateOf(false) }
-    var key by rememberSaveable { mutableStateOf<String?>(null) }
+    var key by rememberSaveable { mutableStateOf("") }
+    var keyProblem by rememberSaveable { mutableStateOf<String?>(null) }
     var showKey by rememberSaveable { mutableStateOf(false) }
     val hasPassword = known && graph.settings.remotePassword != null
+    val hasKey = known && graph.settings.remoteKey != null
+    fun take(code: Pairing) {
+        address = code.address; password = code.password; key = code.key.orEmpty(); problem = null; keyProblem = null
+        // with the code the app knows everything it needs to do without Orbot
+        if (graph.settings.now.oldOrbot) ownTor = true
+    }
     fun onAddress(text: String) {
         problem = null
         // everything can be pasted in one go, the way the code has it
-        val code = Pairing.parse(text)
-        address = code?.address ?: text; key = code?.key
-        if (code != null) password = code.password
+        Pairing.parse(text)?.let(::take) ?: run { address = text }
     }
     fun submit() {
         val url = Endpoint.parseRemoteUrl(address)
-        problem = url.exceptionOrNull()?.message
-        proxyProblem = tr("Write the proxy as host:port").takeIf { proxy.isNotBlank() && Session.proxyAddress(proxy) == null }
-        if (problem != null || proxyProblem != null) return
-        if (key != null && !showKey) { showKey = true; return }
+        problem = url.exceptionOrNull()?.message ?: tr("Tor cannot lead to this phone itself. Choose Orbot below and leave the proxy empty.").takeIf { ownTor && url.getOrThrow().host in listOf("127.0.0.1", "localhost") }
+        proxyProblem = tr("Write the proxy as host:port").takeIf { !ownTor && proxy.isNotBlank() && Session.proxyAddress(proxy) == null }
+        val newKey = key.trim().uppercase()
+        keyProblem = tr("A key has 52 letters and digits").takeIf { newKey.isNotEmpty() && !Pairing.isKey(newKey) }
+        if (problem != null || proxyProblem != null || keyProblem != null) return
+        if (!ownTor && newKey.isNotEmpty() && !showKey) { showKey = true; return }
+        val to = url.getOrThrow().toString()
         if (password.isNotEmpty()) graph.settings.remotePassword = password
-        graph.settings.update { copy(remoteUrl = url.getOrThrow().toString(), desktop = desktop, proxy = proxy.trim()) }
+        // a new address never goes with an old key
+        if (newKey.isNotEmpty() || to != graph.settings.now.remoteUrl) graph.settings.remoteKey = newKey.ifEmpty { null }
+        graph.settings.update { copy(remoteUrl = to, desktop = desktop, way = if (ownTor) Way.OwnTor else if (oldOrbot && to == remoteUrl) way else Way.Orbot, proxy = if (ownTor) this.proxy else proxy.trim()) }
         onDone()
     }
     Secret()
     if (scanning) {
         ScanScreen(if (desktop) tr("Point the camera at the code on your computer.") else tr("Point the camera at the code of your node."),
             if (desktop) tr("This is not the code from Account, Mobile.") else tr("This is not the code of a Haveno node."), Pairing::parse, { scanning = false }) { code ->
-            address = code.address; password = code.password; key = code.key; scanning = false
+            take(code); scanning = false
             submit()
         }
         return
     }
-    key?.let { if (showKey) { KeyStep(address, it, { showKey = false }) { submit() }; return } }
+    if (showKey) { KeyStep(address, key.trim().uppercase(), { showKey = false }) { submit() }; return }
     ScrollPage(title, onBack, bottom = if (address.isBlank()) null else ({
         MainButton(action, enabled = password.isNotEmpty() || hasPassword) { submit() }
     })) {
         Panel {
-            Body(tr("1. Install Orbot on this phone and turn it on. The connection goes over Tor."))
-            if (desktop) {
-                Body(tr("2. Open the desktop client of {0} on your computer and go to Account, Mobile.", graph.network.title))
-                Body(tr("3. Choose “Enable mobile access”, then “Show code”."))
-                Body(tr("4. Scan the code."))
-                Small(tr("If there is no Mobile page, your desktop client is too old for this."))
-            } else {
-                Body(tr("2. Start your node. It shows a QR code with its address and password."))
-                Body(tr("3. Scan the code."))
-            }
+            val steps = listOfNotNull(tr("Install Orbot on this phone and turn it on.").takeIf { !ownTor }) + if (desktop) listOf(
+                tr("Open the desktop client of {0} on your computer and go to Account, Mobile.", graph.network.title),
+                tr("Choose “Enable mobile access”, then “Show code”."), tr("Scan the code."),
+            ) else listOf(tr("Start your node. It shows a QR code with its address and password."), tr("Scan the code."))
+            steps.forEachIndexed { i, step -> Body("${i + 1}. $step") }
+            if (desktop) Small(tr("If there is no Mobile page, your desktop client is too old for this."))
         }
         // with an address the button below is the main one
         if (address.isBlank()) MainButton(tr("Scan code")) { scanning = true } else SideButton(tr("Scan code"), Modifier.fillMaxWidth()) { scanning = true }
@@ -343,8 +353,19 @@ private fun RemoteForm(graph: Graph, desktop: Boolean, title: String, action: St
         Heading(tr("Or type it in"))
         Entry(address, ::onAddress, tr("Address"), error = problem, keyboard = KeyboardType.Uri, hint = tr("For example abc…xyz.onion"))
         Entry(password, { password = it }, tr("Password"), keyboard = KeyboardType.Password, hint = if (hasPassword) tr("Leave empty to keep the saved one") else null)
-        if (desktop) Small(tr("If your computer also shows an authorization key, add it in Orbot under More, Client Authorization."))
-        Entry(proxy, { proxy = it; proxyProblem = null }, tr("Tor proxy"), error = proxyProblem, hint = tr("Orbot listens on {0}. Leave empty only for an https address.", Settings.DEFAULT_PROXY))
+        Entry(key, { key = it; keyProblem = null }, tr("Authorization key"), error = keyProblem, keyboard = KeyboardType.Password,
+            hint = if (hasKey) tr("Leave empty to keep the saved one") else tr("Only if you were given one"))
+        Heading(tr("Connect through"))
+        Group {
+            for ((own, name, detail) in listOf(Triple(true, tr("Tor in this app"), tr("Nothing else to install")), Triple(false, "Orbot", tr("If you use it anyway, or if your internet provider blocks Tor")))) {
+                if (!own) Line()
+                Row(Modifier.fillMaxWidth().selectable(ownTor == own, role = Role.RadioButton) { ownTor = own; problem = null; proxyProblem = null }.padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text(name, style = MaterialTheme.typography.bodyLarge); Small(detail) }
+                    if (ownTor == own) Glyph(R.drawable.ic_checkmark, null, tint = palette.accent)
+                }
+            }
+        }
+        if (!ownTor) Entry(proxy, { proxy = it; proxyProblem = null }, tr("Tor proxy"), error = proxyProblem, hint = tr("Orbot listens on {0}. Leave empty only for an https address.", Settings.DEFAULT_PROXY))
     }
 }
 
@@ -376,19 +397,22 @@ private fun ReadyStep(remote: Boolean, onBack: () -> Unit, onStart: () -> Unit) 
                 if (metered) Tag(tr("You are on mobile data"), Mood.Warn)
             }
             BatteryPanel()
+        } else if (graph.settings.now.ownTor) {
+            Notice(tr("While the app is closed it looks for news every 15 minutes or so. Android may delay that. During an open trade, and while an instant crypto offer of yours is online, it stays connected."))
+            BatteryPanel(tr("Android can keep the app from staying connected unless you allow it to run in the background."))
         } else Notice(tr("While the app is closed it looks for news every 15 minutes or so. Android may delay that."))
     }
 }
 
 @Composable
-fun BatteryPanel() {
+fun BatteryPanel(why: String = tr("Other traders can only reach you while Haveno runs. Android stops it after a while unless you allow it to run in the background.")) {
     val context = LocalContext.current
     val power = context.getSystemService(android.os.PowerManager::class.java)
     var exempt by rememberSaveable { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { exempt = power.isIgnoringBatteryOptimizations(context.packageName) }
     Panel {
         Text(tr("Stay online"), style = MaterialTheme.typography.titleMedium)
-        Body(tr("Other traders can only reach you while Haveno runs. Android stops it after a while unless you allow it to run in the background."), color = palette.soft)
+        Body(why, color = palette.soft)
         if (exempt) Tag(tr("Allowed"), Mood.Good)
         else SideButton(tr("Allow in background")) {
             @android.annotation.SuppressLint("BatteryLife")

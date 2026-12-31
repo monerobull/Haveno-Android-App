@@ -68,12 +68,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -282,14 +286,20 @@ fun OpNotice(op: Op?, onDismiss: () -> Unit) {
     if (op is Op.Failed) Notice(op.message, if (op.unknown) Mood.Warn else Mood.Bad, if (op.unknown) tr("Result unknown") else tr("That did not work"), tr("Dismiss"), onDismiss)
 }
 
+/**
+ * Keeps password managers and Android's own autofill away from a field. Pairing codes, seed words and the like must not end up in a password manager,
+ * which often syncs to a cloud. The only exception is the page where users choose a password themselves.
+ */
+fun Modifier.noAutofill() = semantics { contentDataType = ContentDataType.None }
+
 @Composable
 fun Entry(
     value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, hint: String? = null, error: String? = null,
     keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, most: Int = Int.MAX_VALUE, suffix: String? = null, style: TextStyle = MaterialTheme.typography.bodyLarge,
     keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
-    trailing: (@Composable () -> Unit)? = null, enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null, enabled: Boolean = true, forPasswordManager: Boolean = false,
 ) = OutlinedTextField(
-    value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, isError = error != null, enabled = enabled,
+    value, onChange, modifier.fillMaxWidth().then(if (forPasswordManager) Modifier.semantics { contentType = ContentType.Password + ContentType.NewPassword } else Modifier.noAutofill()), label = { Text(label) }, isError = error != null, enabled = enabled,
     supportingText = (error ?: hint)?.let { { Text(it) } }, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else most, textStyle = style.figures(),
     suffix = suffix?.let { { Text(it, color = palette.soft) } }, keyboardOptions = keyboardOptions, trailingIcon = trailing, shape = RoundedCornerShape(12.dp),
 )

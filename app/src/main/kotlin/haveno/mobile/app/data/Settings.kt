@@ -13,14 +13,30 @@ enum class Mode { None, Local, Remote }
 /** What still has to happen with a new installation once the daemon answers. */
 enum class Plan { None, Create, Seed, Backup }
 
+/** What leads to Haveno on another computer. */
+enum class Way {
+    /** The Tor in this app. */
+    OwnTor,
+    /** [Prefs.proxy], because the user wants it so. */
+    Orbot,
+    /** [Prefs.proxy], because 0.2.3 and older knew nothing else. Orbot may have a key that the app does not know, so it stays like this until a new code is scanned. */
+    OrbotBefore,
+}
+
 data class Prefs(
     val mode: Mode,
     val plan: Plan,
     val remoteUrl: String,
     /** Remote mode: whether [remoteUrl] is the desktop client. If not, it is a daemon without a user interface, like everything that 0.2.2 and older saved. */
     val desktop: Boolean,
+    /** Remote mode: how to get to [remoteUrl]. */
+    val way: Way,
     /** host:port of the Tor SOCKS proxy that leads to the computer, or empty for a direct connection. */
     val proxy: String,
+    /** Remote mode: the [remoteUrl] that had an open trade or an instant offer when the app last looked. The app's own Tor then stays connected. */
+    val stayWith: String,
+    /** Remote mode: the app's own Tor stays connected also when nothing is open. */
+    val alwaysConnected: Boolean,
     /** Local mode: whether the node should be running, also after a reboot. */
     val keepRunning: Boolean,
     val currency: String,
@@ -35,7 +51,11 @@ data class Prefs(
     val messageRead: String,
     /** Version of Haveno on the user's computer for which the warning on every tab was put away. */
     val versionAccepted: String,
-)
+) {
+    val ownTor: Boolean get() = way == Way.OwnTor
+    /** Uses Orbot only because there was nothing else. */
+    val oldOrbot: Boolean get() = way == Way.OrbotBefore && proxy == Settings.DEFAULT_PROXY
+}
 
 /** Settings and passwords for one network. [file] belongs to that network alone. */
 class Settings(context: Context, file: String, private val vault: Vault) {
@@ -49,7 +69,10 @@ class Settings(context: Context, file: String, private val vault: Vault) {
         plan = enum("plan", Plan.None),
         remoteUrl = prefs.getString("remoteUrl", "")!!,
         desktop = prefs.getBoolean("desktop", false),
+        way = enum("way", if (enum("mode", Mode.None) == Mode.Remote) Way.OrbotBefore else Way.OwnTor),
         proxy = prefs.getString("proxy", DEFAULT_PROXY)!!,
+        stayWith = prefs.getString("stayWith", "")!!,
+        alwaysConnected = prefs.getBoolean("alwaysConnected", false),
         keepRunning = prefs.getBoolean("keepRunning", true),
         currency = prefs.getString("currency", "")!!,
         seedSaved = prefs.getBoolean("seedSaved", false),
@@ -70,6 +93,7 @@ class Settings(context: Context, file: String, private val vault: Vault) {
         prefs.edit(commit = true) {
             putString("mode", new.mode.name); putString("plan", new.plan.name)
             putString("remoteUrl", new.remoteUrl); putBoolean("desktop", new.desktop); putString("proxy", new.proxy)
+            putString("way", new.way.name); putString("stayWith", new.stayWith); putBoolean("alwaysConnected", new.alwaysConnected)
             putBoolean("keepRunning", new.keepRunning)
             putString("currency", new.currency); putBoolean("seedSaved", new.seedSaved)
             putBoolean("passwordSaved", new.passwordSaved)
@@ -123,6 +147,11 @@ class Settings(context: Context, file: String, private val vault: Vault) {
     var remotePassword: String?
         get() = secret("remote")
         set(value) = setSecret("remote", value)
+
+    /** Opens the onion address of the computer, if it asks for a key. See [haveno.mobile.core.client.Pairing]. */
+    var remoteKey: String?
+        get() = secret("remoteKey")
+        set(value) = setSecret("remoteKey", value)
 
     /** "words|YYYY-MM-DD" until the account has been restored from it. */
     var pendingSeed: String?

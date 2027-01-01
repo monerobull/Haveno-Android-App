@@ -59,6 +59,7 @@ val NOT_AFFILIATED: String get() = tr("This app is not affiliated with any Haven
 
 /** The picture of a network and the background it is made for. Null if the app has none. */
 private fun logo(network: Network): Pair<Int, Color>? = when (network.id) {
+    "agoraswap" -> R.drawable.network_agoraswap to Color.Black
     "retoswap" -> R.drawable.network_retoswap to Color.Black
     "haveno" -> R.drawable.network_haveno to Color.White
     else -> null
